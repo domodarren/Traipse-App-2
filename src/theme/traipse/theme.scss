@@ -1,0 +1,136 @@
+/**************** config ******************/
+
+$site_path: '../';
+
+
+/**************** colors ******************/
+
+$colors: (
+	default: #fd9326, //#fd812b, //#f59531
+
+	primary: #fd9326,
+	accent: #7aaba5,
+
+	background: #6f6f70,
+	content: #4f4f4f,
+	content_faded: lighten(#4f4f4f, 20%),
+
+	error: #e5393f, //darken(#fd9326, 20%),
+	warning: #e5393f, //#c74126
+	text: #fff,
+	hr: lighten(#444, 20%), //lighter content color
+
+	grey: #444,
+	dark_grey: #363636,
+
+	blue: #458bc4,
+	green: #507571, //#aae336,
+	purple: #d74bd0,
+	canary: #f0ea3a, //for some reason, yellow will not work
+);
+
+
+/**************** font ******************/
+
+$font_family: 'Open Sans', Helvetica, Arial, sans-serif;
+$font_family_header: 'Oswald', Arial, sans-serif; //'bebas-neue',
+
+
+/**************** indexes ******************/
+
+$indexes: (
+	default: 1000,
+
+	loading: 5100,
+	modal: 5000,
+	notification: 4900
+);
+
+
+/**************** sizes ******************/
+
+$padding: 20px;
+$padding_small: 2px;
+
+$base_height: 22px; //buttons and input boxes
+
+$page_width: 960px; // - ($padding);
+
+$tablet: 767px;
+$mobile: 479px;
+$desktop: $tablet + 1; //to provide simple shortcut for media queries
+
+$border_radius: 4px;
+$icon_size: 24px;
+
+/**************** core ******************/
+
+//@import 'core/responsive';
+@import 'core/functions';
+//@import 'core/mixins';
+//@import 'core/mixins_custom';
+
+//@import 'core/reset';
+
+//@import 'custom/grid';
+//@import 'custom/btn';
+//@import 'custom/header';
+//@import 'custom/loading';
+
+/**************** custom ******************/
+
+@import 'custom/body';
+
+/*
+@import 'custom/account_upgrade';
+@import 'custom/add_format_block';
+@import 'custom/addressbook_list';
+@import 'custom/affiliate';
+@import 'custom/affiliate_pricing_grid';
+@import 'custom/audio_formats';
+@import 'custom/badge';
+@import 'custom/badge_icon';
+@import 'custom/block_button';
+@import 'custom/body';
+@import 'custom/box';
+@import 'custom/callout';
+@import 'custom/content_block';
+@import 'custom/wrapper';
+
+@import 'custom/conversation';
+@import 'custom/conversation_detail';
+@import 'custom/conversation_list';
+@import 'custom/conversation_list_search';
+
+@import 'custom/credit_card';
+@import 'custom/dashboard';
+//@import 'custom/datalist';
+@import 'custom/datetime_picker';
+@import 'custom/detailed_output';
+@import 'custom/device_list';
+@import 'custom/filter_list';
+@import 'custom/footer';
+@import 'custom/form';
+@import 'custom/formatted_price';
+@import 'custom/help';
+@import 'custom/icon';
+@import 'custom/invite_code';
+@import 'custom/is_logged_in';
+@import 'custom/login';
+@import 'custom/message';
+@import 'custom/modal';
+@import 'custom/nav';
+@import 'custom/notification';
+@import 'custom/page';
+//@import 'custom/pagination';
+@import 'custom/participant';
+@import 'custom/playback_control';
+@import 'custom/signup';
+@import 'custom/split_column';
+@import 'custom/steps';
+@import 'custom/version_spec';
+@import 'custom/well';
+
+@import 'custom/enhanced';
+//@import 'custom/site';
+*/
