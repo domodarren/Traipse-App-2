@@ -10,7 +10,7 @@ export class HomePage {
   link_text: any;
 
   constructor(public navCtrl: NavController) {
-      this.link_text = "DOCS";
+      this.link_text = " DOCS ";
 
 
   }
