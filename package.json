@@ -56,10 +56,14 @@
     "@ionic/cli-plugin-ionic-angular": "1.4.1",
     "@types/node": "^8.0.20",
     "gulp": "^3.9.1",
+    "gulp-clean-css": "^3.7.0",
+    "gulp-rename": "^1.2.2",
+    "gulp-sass": "^3.1.0",
     "ionic": "3.7.0",
     "lodash": "^4.17.4",
     "node-sass": "^4.5.3",
-    "typescript": "2.3.4"
+    "typescript": "2.3.4",
+    "webpack": "^3.5.2"
   },
   "description": "An Ionic project"
 }
