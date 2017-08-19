@@ -1,0 +1,15 @@
+/**************** ion_content ******************/
+
+ion-content {
+	&.primary {
+		background: {
+			color: get_color(primary);
+		}
+	}
+
+	&.dark {
+		background: {
+			color: get_color(dark);
+		}
+	}
+}

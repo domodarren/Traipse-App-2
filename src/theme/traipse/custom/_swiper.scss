@@ -1,0 +1,13 @@
+/**************** swiper ******************/
+
+
+
+/**************** css ******************/
+
+.swiper-pagination-bullet-active {
+	background: {
+		color: get_color(text) !important;
+	}
+
+	opacity: .5 !important;
+}

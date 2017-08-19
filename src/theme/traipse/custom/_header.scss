@@ -1,0 +1,91 @@
+/**************** header ******************/
+
+
+ion-header ion-title {
+	font: {
+		family: $font_family_header;
+	}
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+	position: relative;
+
+	font: {
+		family: $font_family_header;
+	}
+	line: {
+		height: 100% !important;
+	}
+	text: {
+		transform: uppercase;
+	}
+
+	&.divider {
+//		display: inline-block;
+		clear: both;
+		float: left;
+
+		color: get_color(dark);
+		background: {
+			color: get_color(primary);
+		}
+
+		margin: {
+			left: -($content-padding);
+		}
+		padding: {
+			top: ($content-padding / 4);
+			bottom: ($content-padding / 4);
+			left: $content-padding;
+		}
+
+		&:after {
+			content: '';
+			position: absolute;
+			right: -(59px); //overlap to avoid gaps in render engine
+			top: 0px;
+			bottom: 0px;
+			z-index: 100;
+
+			width: 60px; //can be wider if more height is needed (currently supports 2 lines)
+
+			//https://forum.ionicframework.com/t/anyway-to-custom-the-tabbars-icon-with-my-own-svg-file/46131/47
+
+			background: {
+				color: get_color(primary); //currentColor;
+			}
+
+			mask-size: cover; //contain;
+			mask-position: left bottom;
+			mask-repeat: no-repeat;
+			mask-image: url('#{$site_path}images/icon_divider.svg');
+
+//			background: transparent url('#{$site_path}images/icon_divider.svg') no-repeat 0px 0px;
+		}
+	}
+
+	&.secondary {
+		background: {
+			color: get_color(secondary);
+		}
+
+		&:after {
+			background: {
+				color: get_color(secondary);
+			}
+		}
+	}
+
+	.shape_divider {
+		position: absolute;
+		right: -(11px + 8px + 8px);
+		bottom: 0px;
+		z-index: 100;
+
+		height: 100%;
+	}
+}

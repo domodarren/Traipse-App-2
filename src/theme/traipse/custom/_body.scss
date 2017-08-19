@@ -1,15 +1,15 @@
 /**************** body ******************/
 
+.no-scroll .scroll-content {
+	overflow: hidden;
+}
 
-/**************** css ******************/
+.light {
+	color: get_color(text);
+}
 
-.test {
-  color: #f00;
-
-  font: {
-    size: 200%;
-  }
-  text: {
-    transform: uppercase;
-  }
+strong {
+	font: {
+		family: $font_family_header;
+	}
 }

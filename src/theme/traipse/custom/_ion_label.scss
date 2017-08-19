@@ -1,0 +1,19 @@
+/**************** ion_label ******************/
+
+
+/**************** css ******************/
+
+ion-label {
+	.sub {
+		color: darken(get_color(text), 50%);
+
+		font: {
+			size: 12px;
+			style: italic;
+		}
+
+		-font-smoothing: subpixel-antialiased;
+		-webkit-font-smoothing: subpixel-antialiased;
+		-moz-font-smoothing: subpixel-antialiased;
+	}
+}

@@ -1,0 +1,75 @@
+/**************** area_list ******************/
+
+.list-ios > .item-block:first-child {
+	border: {
+		top: 0px !important;
+	}
+}
+
+.list-ios > .item-block:last-child {
+	border: {
+//		bottom: 0px !important;
+	}
+}
+
+.area_list {
+	ion-item,
+	button[ion-item] {
+		color: get_color(text);
+		background: none;
+	}
+
+	.item-block {
+		border: {
+			color: lighten(get_color(primary), 30%) !important;
+		}
+	}
+
+	ion-list {
+		ion-item {
+			border: {
+				color: lighten(get_color(primary), 30%) !important;
+			}
+		}
+	}
+
+	.item-inner {
+		border: {
+			color: lighten(get_color(primary), 30%) !important;
+		}
+	}
+
+	ion-label {
+		font: {
+			family: $font_family_header;
+		}
+
+		ion-badge {
+			font: {
+				family: $font_family;
+			}
+		}
+	}
+
+	.sub {
+		color: lighten(get_color(primary), 30%);
+
+		font: {
+			family: $font_family;
+		}
+	}
+
+	.no_tours {
+		color: lighten(get_color(primary), 30%);
+	}
+}
+
+page-choose_area {
+	ion-toolbar {
+		h4 {
+			text: {
+				transform: none;
+			}
+		}
+	}
+}

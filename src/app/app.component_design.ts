@@ -7,19 +7,26 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { HomePage } from '../pages/home/home_design';
 import { IntroPage } from '../pages/intro/intro_design';
 
+import { ChooseAreaPage } from '../pages/choose_area/choose_area_design';
+
+import { ToursPage } from '../pages/tours/tours_design';
+import { TourList } from '../pages/tour_list/tour_list_design';
+import { TourMap } from '../pages/tour_map/tour_map_design';
+
 @Component({
-  templateUrl: 'app.html'
+	templateUrl: 'app.html'
 })
+
+//********************************************
 export class MyApp {
-  rootPage:any = HomePage;
+	rootPage:any = ChooseAreaPage;
 
-  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
-    platform.ready().then(() => {
-      // Okay, so the platform is ready and our plugins are available.
-      // Here you can do any higher level native things you might need.
-      statusBar.styleDefault();
-      splashScreen.hide();
-    });
-  }
+	constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
+		platform.ready().then(() => {
+			// Okay, so the platform is ready and our plugins are available.
+			// Here you can do any higher level native things you might need.
+			statusBar.styleDefault();
+			splashScreen.hide();
+		});
+	}
 }
-

@@ -1,0 +1,35 @@
+/**************** ion_tabs ******************/
+
+$tabs-background: get_color(background);
+$tabs-ios-background: $tabs-background;
+$tabs-md-background: $tabs-background;
+$tabs-wp-background: $tabs-background;
+
+$tabs-tab-color-active: get_color(text);
+$tabs-ios-tab-color-active: $tabs-tab-color-active;
+$tabs-md-tab-color-active: $tabs-tab-color-active;
+$tabs-wp-tab-color-active: $tabs-tab-color-active;
+
+$tabs-tab-color-inactive: lighten(get_color(background), 50%);
+$tabs-ios-tab-color-inactive: $tabs-tab-color-inactive;
+$tabs-md-tab-color-inactive: $tabs-tab-color-inactive;
+$tabs-wp-tab-color-inactive: $tabs-tab-color-inactive;
+
+$tabs-tab-opacity: 1;
+$tabs-ios-tab-opacity: $tabs-tab-opacity;
+$tabs-md-tab-opacity: $tabs-tab-opacity;
+$tabs-wp-tab-opacity: $tabs-tab-opacity;
+
+/**************** css ******************/
+
+.tab-button {
+	.tab-button-text {
+		text: {
+			transform: uppercase !important;
+		}
+	}
+
+	&[aria-selected=true] {
+		background-color: darken($tabs-background, 10%) !important;
+	}
+}

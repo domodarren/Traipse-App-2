@@ -1,0 +1,29 @@
+/**************** tour_list ******************/
+
+
+
+/**************** css ******************/
+
+.tour_list {
+	margin: {
+		right: -($content-padding) !important;
+		left: -($content-padding) !important;
+	}
+
+	&.secondary {
+		background: {
+			color: get_color(secondary);
+		}
+	}
+
+	button {
+		color: get_color(text);
+	}
+
+	ion-label {
+		padding: {
+			right: ($content-padding * 2); //don't be close to arrow
+			left: $content-padding;
+		}
+	}
+}

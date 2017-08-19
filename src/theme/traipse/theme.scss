@@ -1,39 +1,33 @@
 /**************** config ******************/
 
-$site_path: '../';
+$site_path: '../assets/';
 
 
 /**************** colors ******************/
 
 $colors: (
-	default: #fd9326, //#fd812b, //#f59531
+	//ionic defaults
+	primary: #40b4a8,
+	secondary: #f85c60,
+	danger: #f85c60,
+	light: #273236,
+	dark: #13191b,
 
-	primary: #fd9326,
-	accent: #7aaba5,
+	default: #40b4a8, //same as primary, but used as a backup if no color was specified
 
-	background: #6f6f70,
-	content: #4f4f4f,
-	content_faded: lighten(#4f4f4f, 20%),
-
-	error: #e5393f, //darken(#fd9326, 20%),
-	warning: #e5393f, //#c74126
+	//custom
 	text: #fff,
-	hr: lighten(#444, 20%), //lighter content color
+	background: #273236,
+	primary_dark: #30958b,
 
-	grey: #444,
-	dark_grey: #363636,
-
-	blue: #458bc4,
-	green: #507571, //#aae336,
-	purple: #d74bd0,
-	canary: #f0ea3a, //for some reason, yellow will not work
+	form_background: #36988e,
 );
 
 
 /**************** font ******************/
 
-$font_family: 'Open Sans', Helvetica, Arial, sans-serif;
-$font_family_header: 'Oswald', Arial, sans-serif; //'bebas-neue',
+$font_family: 'Museo Slab 300', Arial, sans-serif;
+$font_family_header: 'Museo Slab 900', Arial, sans-serif;
 
 
 /**************** indexes ******************/
@@ -49,12 +43,9 @@ $indexes: (
 
 /**************** sizes ******************/
 
-$padding: 20px;
-$padding_small: 2px;
-
 $base_height: 22px; //buttons and input boxes
 
-$page_width: 960px; // - ($padding);
+$page_width: 960px; // - ($content-padding);
 
 $tablet: 767px;
 $mobile: 479px;
@@ -67,7 +58,7 @@ $icon_size: 24px;
 
 //@import 'core/responsive';
 @import 'core/functions';
-//@import 'core/mixins';
+@import 'core/mixins';
 //@import 'core/mixins_custom';
 
 //@import 'core/reset';
@@ -77,9 +68,41 @@ $icon_size: 24px;
 //@import 'custom/header';
 //@import 'custom/loading';
 
+
+/**************** ionic ******************/
+
+$content-padding: 20px; //instead of 16px default
+$content-margin: $content-padding;
+
+$background-color: get_color(background);
+$background-ios-color: $background-color;
+$background-md-color: $background-color;
+$background-wp-color: $background-color;
+
+$navbar-height: 60px;
+$navbar-ios-height: $navbar-height;
+$navbar-md-height: $navbar-height;
+$navbar-wp-height: $navbar-height;
+
+$hairlines-width: 1px;
+
 /**************** custom ******************/
 
+@import 'custom/ion_content';
+@import 'custom/ion_input';
+@import 'custom/ion_item';
+@import 'custom/ion_label';
+@import 'custom/ion_list';
+@import 'custom/ion_tabs';
+
+@import 'custom/area_list';
 @import 'custom/body';
+@import 'custom/fonts';
+@import 'custom/header';
+@import 'custom/icons';
+@import 'custom/map';
+@import 'custom/swiper';
+@import 'custom/tour_list';
 
 /*
 @import 'custom/account_upgrade';

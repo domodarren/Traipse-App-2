@@ -1,0 +1,38 @@
+/**************** ion-input ******************/
+
+$text-input-placeholder-color: lighten(get_color(primary), 20%);
+
+ion-input[type="text"] {
+	margin: {
+//		right: -($content-padding / 2);
+//		left: -($content-padding / 2);
+	}
+
+
+	input {
+//		width: 100%;
+		color: get_color(text);
+
+		padding: {
+			right: ($content-padding / 2);
+			left: ($content-padding / 2);
+		}
+
+		font: {
+			family: $font_family_header;
+		}
+	}
+}
+
+.item-input {
+	background: {
+		color: get_color(form_background) !important; //lighten(get_color(background), 10%) !important;
+	}
+
+	margin: {
+		right: -($content-padding / 2);
+		left: -($content-padding / 2);
+	}
+
+	border: 2px solid lighten(get_color(primary), 20%) !important;
+}

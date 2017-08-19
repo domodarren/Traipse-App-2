@@ -1,0 +1,37 @@
+<ion-header>
+	<ion-navbar color="primary">
+		<button ion-button menuToggle>
+			<ion-icon name="traipse-menu" color="text"></ion-icon>
+		</button>
+
+		<ion-title>Traipse</ion-title>
+	</ion-navbar>
+</ion-header>
+
+<ion-menu [content]="content">
+	<ion-header>
+		<ion-toolbar>
+			<ion-title>Menu</ion-title>
+		</ion-toolbar>
+	</ion-header>
+
+	<ion-content>
+		<ion-list>
+			<button ion-item (click)="openPage(homePage)">Home</button>
+			<button ion-item (click)="openPage(friendsPage)">Friends</button>
+			<button ion-item (click)="openPage(eventsPage)">Events</button>
+			<button ion-item (click)="closeMenu()">Close Menu</button>
+		</ion-list>
+	</ion-content>
+</ion-menu>
+
+<ion-nav id="nav" #content [root]="rootPage"></ion-nav>
+
+<ion-content>
+	<ion-tabs tabsPlacement="top" class="tabs-stable tabs-icon-top">
+		<ion-tab [root]="tab_tour_list" tabTitle="My Journey"></ion-tab>
+		<ion-tab [root]="tab_tour_map" tabTitle="Near Me"></ion-tab>
+<!--		<ion-tab [root]="tab3Root"></ion-tab>-->
+	</ion-tabs>
+</ion-content>
+
