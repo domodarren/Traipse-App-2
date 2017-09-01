@@ -1,7 +1,92 @@
 /**************** ion-list ******************/
 
 ion-list {
-	ion-item,
-	button[ion-item] {
+	ion-list-header {
+		min: {
+			height: 0px;
+		}
+
+		background: none !important;
+
+		margin: {
+			bottom: 0px !important;
+		}
+
+		ion-label {
+			color: get_color(faded); //darken(get_color(text), 60%);
+			background: none !important;
+
+			margin: {
+//				top: ($content-padding / 5) !important;
+				bottom: ($content-padding / 5) !important;
+			}
+			padding: {
+				right: $content-padding;
+				left: $content-padding;
+			}
+
+			font: {
+				family: $font_family_header;
+			}
+			letter: {
+				spacing: 0px;
+			}
+		}
+	}
+
+	> button.item-block {
+		> .item-inner {
+			@include svg_background($svg_arrow_forward_grey);
+
+			//added for non-ios support (otherwise it's a mess)
+			background: {
+				position: right 14px center;
+				repeat: no-repeat;
+				size: 14px 14px;
+			}
+		}
+	}
+
+	&.primary {
+		> .item-block {
+			border: {
+				color: get_color(primary_light) !important;
+			}
+
+			> .item-inner {
+				@include svg_background($svg_arrow_forward_light);
+
+				//added for non-ios support (otherwise it's a mess)
+				background: {
+					position: right 14px center;
+					repeat: no-repeat;
+					size: 14px 14px;
+				}
+			}
+		}
+
+		ion-item,
+		button[ion-item] {
+			color: get_color(text);
+			background: none;
+
+			.item-inner {
+				border: {
+					color: get_color(primary_light) !important;
+				}
+
+				fill: {
+					color: get_color(primary_light) !important;
+				}
+			}
+		}
+
+		.sub_label {
+			color: get_color(primary_light);
+
+			font: {
+				family: $font_family;
+			}
+		}
 	}
 }

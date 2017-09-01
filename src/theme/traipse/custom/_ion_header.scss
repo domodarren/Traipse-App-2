@@ -1,0 +1,7 @@
+/**************** ion_header ******************/
+
+ion-header {
+	&:after {
+		background: none !important; //remove .md drop shadow
+	}
+}

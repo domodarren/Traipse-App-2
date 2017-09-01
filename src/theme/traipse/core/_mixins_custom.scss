@@ -1,0 +1,14 @@
+/**************** mixins custom ******************/
+
+//custom svg background to allow !important flag (override ionic icons)
+//	normally, use the built-in sass mixin if adding the first time
+//	@include svg-background-image($svg);
+
+@mixin svg_background($svg) {
+	$url: url-encode($svg);
+
+	background: {
+		repeat: no-repeat;
+		image: url("data:image/svg+xml;charset=utf-8,#{$url}") !important;
+	}
+}

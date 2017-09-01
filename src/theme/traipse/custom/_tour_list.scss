@@ -1,6 +1,7 @@
 /**************** tour_list ******************/
 
 
+$tour_list_icon_size: 18px; //24px;
 
 /**************** css ******************/
 
@@ -16,14 +17,89 @@
 		}
 	}
 
-	button {
-		color: get_color(text);
-	}
+	button[ion-item] {
+		&.ready {
+			//default style, shouldn't need much here
+		}
 
-	ion-label {
-		padding: {
-			right: ($content-padding * 2); //don't be close to arrow
-			left: $content-padding;
+		&.in_progress {
+			ion-label {
+				color: get_color(attention);
+			}
+		}
+
+		&.completed {
+			.sub_label,
+			ion-label {
+				color: get_color(faded);
+			}
+
+			ion-icon {
+				background: {
+					color: get_color(faded);
+				}
+			}
+
+			> .item-inner {
+				@include svg_background($svg_arrow_forward_dark_grey);
+			}
+		}
+
+		ion-icon {
+			float: left;
+		}
+
+		ion-label {
+			color: get_color(text);
+
+			padding: {
+//				right: ($content-padding); //don't be close to arrow
+				left: $content-padding;
+			}
+
+			.label {
+				font: {
+					family: $font_family_header;
+				}
+
+				@include hide_overflow();
+			}
+
+			.sub_label {
+				font: {
+					family: $font_family;
+				}
+			}
 		}
 	}
+
+	.info {
+		padding: {
+			left: $tour_list_icon_size + ($content-padding / 2);
+		}
+
+		font: {
+			family: $font_family_header;
+		}
+	}
+
+	.sub_label {
+		span {
+			white-space: nowrap; //keep together
+
+			& + span {
+				&:before {
+					content: '/';
+
+					padding: {
+						right: 3px; //offset a bit more to balance the look
+						left: 2px;
+					}
+				}
+			}
+		}
+	}
+}
+
+.tour_sponsor {
 }

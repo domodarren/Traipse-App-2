@@ -6,7 +6,7 @@ import { NavController } from 'ionic-angular';
 	templateUrl: 'tour_map.html'
 })
 
-export class TourMapPage {
+export class TourMap {
 	link_text: any;
 
 	constructor(public navCtrl: NavController) {

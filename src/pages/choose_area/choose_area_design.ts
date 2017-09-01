@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { ModalController, NavController } from 'ionic-angular';
+
+import { ModalAreaMissing } from '../modal_area_missing/modal_area_missing_design';
 
 @Component({
 	selector: 'page-choose_area',
@@ -9,17 +11,23 @@ import { NavController } from 'ionic-angular';
 //********************************************
 export class ChooseAreaPage {
 	areas = [];
-	has_search_query: any;
+
+	current_area: any;
 	search_term: any;
+	has_search_query: any;
 
 	constructor(
+		public modalCtrl: ModalController,
 		public navCtrl: NavController,
 	) {
 		this.has_search_query = false;
 
 		//fake a search for chicago
-		this.search_term = 'chicago';
-		this.on_change_search(this.search_term);
+		this.current_area = 'Suffok County, VA';
+		this.search_term = ''; //'chicago';
+
+		//if we started with a search term, then change to show that
+		if (this.search_term) {this.on_change_search(this.search_term);}
 	}
 
 	//*****************
@@ -68,6 +76,13 @@ export class ChooseAreaPage {
 
 	//*****************
 	choose_area(item) {
-		console.log('choose area: ' + item);
+		console.log('------choose area');
+		console.log(item);
+
+		//show modal
+		if (item.tour_quantity == 0) {
+			let myModal = this.modalCtrl.create(ModalAreaMissing, item);
+			myModal.present();
+		}
 	}
 }

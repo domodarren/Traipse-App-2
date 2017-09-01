@@ -1,0 +1,37 @@
+/**************** responsive media queries ******************/
+
+@mixin on_mobile() {
+	@media (max-width: $mobile) {
+		@content;
+	}
+}
+
+@mixin on_tablet() {
+	@media (min-width: $mobile + 1) and (max-width: $tablet) {
+		@content;
+	}
+}
+
+@mixin on_desktop() {
+	@media (min-width: $desktop) {
+		@content;
+	}
+}
+
+@mixin not_mobile() {
+	@media (min-width: $mobile + 1) {
+		@content;
+	}
+}
+
+@mixin not_tablet() {
+	@media (max-width: $mobile), (min-width: $desktop) {
+		@content;
+	}
+}
+
+@mixin not_desktop() {
+	@media (max-width: $tablet) {
+		@content;
+	}
+}

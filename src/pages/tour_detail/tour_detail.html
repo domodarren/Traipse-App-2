@@ -1,0 +1,74 @@
+<ion-content class="light">
+	<div class="tour_sponsor" (click)="view_sponsor()" *ngIf="tour.sponsor && tour.sponsor.image">
+		<div class="sub_label">Sponsored by</div>
+		<div class="image">
+			<a [href]="tour.sponsor.link" *ngIf="tour.sponsor.link">
+				<img src="{{tour.sponsor.image}}">
+			</a>
+			<img src="{{tour.sponsor.image}}" *ngIf="!tour.sponsor.link">
+		</div>
+	</div>
+
+	<ion-slides pager class="image_slideshow" *ngIf="tour.images.length > 0">
+		<ion-slide *ngFor="let item of tour.images">
+			<div class="image" [ngStyle]="{'background-image':format_css_background_url(item.url)}"></div>
+		</ion-slide>
+	</ion-slides>
+
+	<div padding>
+		<h6 class="divider normal_case light">
+			<span *ngIf="tour.category">{{tour.category}}</span>
+			<span *ngIf="tour.time_to_complete" class="emphasis">{{format_time(tour.time_to_complete)}}</span>
+			<span *ngIf="tour.number_of_stops">{{tour.number_of_stops}} stop{{tour.number_of_stops == 1 ? '' : 's'}}</span>
+		</h6>
+
+		<div class="rating small">
+			<div class="rating_amount" [ngStyle]="{'width': tour.rating + '%'}"></div>
+			<div class="rating_background"></div>
+		</div>
+		<h3 no-margin class="normal_case">
+			{{tour.title}}
+			<div class="sub_label" *ngIf="tour.area">{{tour.area}}</div>
+		</h3>
+
+		<ion-grid full *ngIf="tour.status != 'completed'">
+			<ion-row>
+				<ion-col col-2>
+					<button ion-button icon-only full color="faded"><ion-icon name="traipse-close" color="background"></ion-icon></button>
+				</ion-col>
+				<ion-col col-10>
+					<button ion-button full color="secondary">
+						<ion-icon name="traipse-map" icon-large></ion-icon>
+						<span *ngIf="tour.status == 'ready'"> Start the journey</span>
+						<span *ngIf="tour.status == 'in_progress'"> Continue the journey</span>
+					</button>
+				</ion-col>
+			</ion-row>
+		</ion-grid>
+
+		<div class="" *ngIf="tour.description" [innerHTML]="tour.description"></div>
+
+		<h5 class="divider">Stops</h5>
+
+		<ion-list class="stops_list">
+			<div ion-item *ngFor="let item of tour.stops" [ngClass]="item.status">
+				<ion-icon name="traipse-map-pin" color="text" *ngIf="item.type != 'bonus' && item.status != 'completed'"></ion-icon>
+				<ion-icon name="traipse-bonus" color="text" *ngIf="item.type == 'bonus' && item.status != 'completed'"></ion-icon>
+				<ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
+
+				<div class="info">{{item.title}}</div>
+			</div>
+		</ion-list>
+
+		<button ion-button full padding outline color="secondary">Report a problem</button>
+		<p>Sometimes a business changes their hours. If there’s an issue, let us know so we can update the tour and stop information.</p>
+
+		<button ion-button full padding color="secondary">
+			<ion-icon name="traipse-map" icon-large></ion-icon>
+			<span *ngIf="tour.status == 'ready'">Start the journey</span>
+			<span *ngIf="tour.status == 'in_progress'">Continue the journey</span>
+			<span *ngIf="tour.status == 'completed'">Redo the journey</span>
+		</button>
+		<button ion-button full color="faded" class="normal_case">Nah, maybe some other time</button>
+	</div>
+</ion-content>

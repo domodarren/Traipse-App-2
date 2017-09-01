@@ -1,0 +1,199 @@
+/**************** page ******************/
+
+//css for certain pages
+
+/**************** css ******************/
+
+modal-answer {
+	.social {
+		text: {
+			align: right;
+		}
+	}
+}
+
+modal-certificate {
+	.social {
+		text: {
+			align: right;
+		}
+	}
+
+	.banner {
+		margin: {
+			top: $content-padding * 4; //clear ribbon
+		}
+	}
+}
+
+page-challenge {
+	.image_slideshow {
+		height: 38%; //more than normal since the header and footer take up space
+	}
+
+	.question {
+		font: {
+			size: 110%;
+		}
+	}
+
+	.response {
+		ion-input[type="text"] {
+			width: auto;
+
+			margin: {
+				right: -($content-padding / 2);
+				left: -($content-padding / 2);
+			}
+
+			border: 2px solid get_color(primary);
+		}
+	}
+}
+
+page-choose_area {
+	.item-input {
+		background: {
+			color: get_color(form_background) !important;
+		}
+	}
+}
+
+page-countdown {
+	position: relative;
+
+	text: {
+		align: center;
+	}
+
+	.center_message {
+		.message {
+			position: absolute;
+			left: $content-padding;
+			right: $content-padding;
+			top: 50%;
+			z-index: 100;
+
+			margin: {
+				top: -40px; //estimated offset
+			}
+		}
+	}
+
+	.sponsor {
+		overflow: hidden;
+
+		max: {
+			height: 75%;
+		}
+
+		.label {
+			background: {
+				color: get_color(dark);
+			}
+
+			padding: (2px) ($content-padding / 2);
+
+			font: {
+				size: 11px;
+			}
+			text: {
+				align: left;
+			}
+		}
+	}
+
+	.message {
+		margin: {
+			top: $content-padding;
+		}
+	}
+
+	.label {
+		text: {
+			transform: uppercase;
+		}
+	}
+
+	.timer {
+		font: {
+			family: $font_family_header;
+			size: 700%;
+		}
+		text: {
+			transform: uppercase;
+		}
+		line: {
+			height: 100%;
+		}
+	}
+
+	.image {
+		img {
+			width: 100%;
+			height: auto;
+		}
+	}
+}
+
+page-tour {
+	#score {
+		position: absolute; //positioned over the title but i think that's ok
+		right: ($content-padding / 2);
+		bottom: -($content-padding * 2);
+		z-index: 0;
+
+		width: 124px;
+		height: 124px;
+
+		padding: 0px; //remove ratio sizing since we specified a height
+
+		@include box-sizing(border-box);
+		@include background-clip(padding-box);
+
+		&:after {
+			@include opacity(40); //stronger badge symbol
+		}
+	}
+}
+
+page-tour_detail {
+	.tour_sponsor {
+		position: absolute;
+		left: $content-padding / 2;
+		top: 0px;
+		z-index: 1000;
+
+		max: {
+			width: 50%;
+		}
+		width: auto;
+
+		background: {
+			color: rgba(#000, .8);
+		}
+
+		padding: ($content-padding / 5);
+
+		button {
+			height: auto !important;
+		}
+
+		@include border-bottom-radius(4px);
+
+		.sub_label {
+			font: {
+				family: $font_family;
+			}
+		}
+
+		.image {
+			width: 100%;
+			height: auto;
+
+			margin: {
+				top: 4px; //super small padding between label and image
+			}
+		}
+	}
+}

@@ -1,5 +1,7 @@
 /**************** icons ******************/
 
+$url: '';
+
 ion-icon {
 	&[class*="traipse-"] {
 		// Instead of using the font-based icons
@@ -13,8 +15,163 @@ ion-icon {
 		height: 1em;
 	}
 
-	// custom icons
-	&[class*="traipse-menu"] {
-		mask-image: url('#{$site_path}images/icon_menu.svg');
+	&[icon-huge] {
+		width: 2em;
+		height: 2em;
+	}
+
+	&[icon-large] {
+		width: 1.4em;
+		height: 1.4em;
+	}
+
+	&[icon-small] {
+		width: .7em;
+		height: .7em;
+	}
+
+	//custom icons
+	&[class*="traipse-arrow-action"] {
+		$url: url-encode($svg_traipse_arrow_action);
+
+		margin: {
+			right: 2px;
+		}
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	//custom icons
+	&[class*="traipse-arrow-down"] {
+		$url: url-encode($svg_traipse_arrow_down);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	//custom icons
+	&[class*="traipse-arrow"] {
+		$url: url-encode($svg_traipse_arrow_forward);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-asterisk"] {
+		$url: url-encode($svg_traipse_asterisk);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-bonus"] {
+		$url: url-encode($svg_traipse_bonus);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-checkmark"] {
+		$url: url-encode($svg_traipse_checkmark);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-close"] {
+		$url: url-encode($svg_traipse_close);
+
+		margin: {
+			right: 2px;
+		}
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-hint"] {
+		$url: url-encode($svg_traipse_hint);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-leaderboard"] {
+		$url: url-encode($svg_traipse_leaderboard);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-map"] {
+		$url: url-encode($svg_traipse_map);
+
+		margin: {
+			right: 2px;
+		}
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-map-pin"] {
+		$url: url-encode($svg_traipse_map_pin);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-quiz"] {
+		$url: url-encode($svg_traipse_quiz);
+
+		margin: {
+			right: 2px;
+		}
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&.level_icon {
+		position: absolute;
+		right: 4px;
+		top: 4px;
+		bottom: 4px;
+		z-index: 100;
+
+		width: 40px - (4px * 2);
+
+		background: {
+			color: get_color(secondary_dark); // get_color(secondary_dark);
+		}
+
+		padding: {
+			top: 5px;
+		}
+
+		font: {
+			family: $font_family_header;
+			size: 150%;
+		}
+		text: {
+			align: center;
+		}
+
+		@include border-radius((40px - 8) / 2);
+		@include box-sizing(border-box);
+		@include background-clip(padding-box);
 	}
 }

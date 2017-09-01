@@ -1,0 +1,75 @@
+/**************** page ******************/
+
+$rating_star_size: 32px;
+$rating_star_size_small: $rating_star_size / 2;
+$rating_star_url: url-encode($svg_traipse_star);
+$rating_star_outline_url: url-encode($svg_traipse_star_outline);
+
+/**************** css ******************/
+
+.rating {
+	position: relative;
+	display: block !important; //to allow both div and button tags
+
+	width: $rating_star_size * 5;
+	height: $rating_star_size;
+
+	margin: {
+		bottom: 2px; //pad just a little
+		left: -2px; //position so the first star lines up properly
+	}
+
+	&.center {
+		margin: {
+			right: auto;
+			left: auto;
+		}
+	}
+
+	&.small {
+		width: $rating_star_size_small * 5;
+		height: $rating_star_size_small;
+
+		.rating_amount,
+		.rating_background {
+			background: {
+				size: $rating_star_size_small $rating_star_size_small;
+			}
+		}
+	}
+
+	&.outline {
+		.rating_background {
+			background: {
+				image: url("data:image/svg+xml;charset=utf-8,#{$rating_star_outline_url}");
+			}
+
+			@include opacity(50);
+		}
+	}
+
+	.rating_amount,
+	.rating_background {
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 0px;
+		bottom: 0px;
+		z-index: 100;
+
+		background: transparent url("data:image/svg+xml;charset=utf-8,#{$rating_star_url}") repeat-x 0px 0px;
+//		background: transparent url('#{$site_path}images/rating.png') repeat-x 0px 0px;
+		background: {
+			size: $rating_star_size $rating_star_size;
+		}
+	}
+
+	.rating_background {
+		@include opacity(15);
+	}
+
+	.rating_amount {
+		right: auto;
+		z-index: 200; //above the background
+	}
+}

@@ -1,0 +1,103 @@
+<ion-header>
+	<ion-navbar color="dark">
+		<ion-title>Stop Details</ion-title>
+<!--
+		<ion-buttons end>
+			<button ion-button icon-only (click)="dismiss()"><ion-icon icon-small name="traipse-close" color="text"></ion-icon></button>
+		</ion-buttons>
+-->
+	</ion-navbar>
+</ion-header>
+
+<ion-content class="light">
+	<ion-slides pager class="image_slideshow" *ngIf="stop.images.length > 0">
+		<ion-slide *ngFor="let item of stop.images">
+			<div class="image" [ngStyle]="{'background-image':format_css_background_url(item.url)}"></div>
+		</ion-slide>
+	</ion-slides>
+
+	<div padding>
+		<button ion-button full round margin-bottom color="secondary" *ngIf="show_challenge_button">
+			<ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
+
+			Take a Challenge
+
+			<ion-icon end class="level_icon">3</ion-icon>
+		</button>
+
+		<h3 class="normal_case">
+			{{stop.title}}
+		</h3>
+
+		<div class="" *ngIf="stop.description" [innerHTML]="stop.description"></div>
+
+		<div *ngIf="stop.fun_fact">
+			<strong class="primary">Fun Fact</strong>
+			<span [innerHTML]="stop.fun_fact"></span>
+		</div>
+
+		<!-- currently on a tour, only show the stop number and tour details -->
+		<div *ngIf="is_on_tour" margin-top class="emphasis">
+			This is the {{format_ordinal(stop.stop_number)}} stop for the tour<br />
+			<strong>{{tour.title}}</strong>
+		</div>
+
+		<!-- not on a tour, show a list of tours they can start -->
+		<div *ngIf="!is_on_tour">
+			<h5 margin-top class="divider">Available Tours</h5>
+
+			<ion-list class="tour_list">
+				<button ion-item *ngFor="let item of stop.tours" (click)="view_tour_details(item)" [ngClass]="item.status">
+					<ion-icon name="traipse-asterisk" color="text" *ngIf="item.status != 'completed' && item.featured"></ion-icon>
+					<ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
+
+					<div class="info">
+						<div class="label">{{item.title}}</div>
+
+						<div class="sub_label">
+							<div *ngIf="item.status == 'in_progress'">
+								<span>{{item.completed}}% complete</span>
+								<span>{{item.score}} point{{item.score == 1 ? '' : 's'}}</span>
+							</div>
+
+							<div *ngIf="item.status != 'in_progress'">
+								<span *ngIf="item.category">{{item.category}}</span>
+								<span *ngIf="item.time_to_complete">{{format_time(item.time_to_complete)}}</span>
+								<span *ngIf="item.number_of_stops">{{item.number_of_stops}} stop{{item.number_of_stops == 1 ? '' : 's'}}</span>
+							</div>
+						</div>
+					</div>
+				</button>
+			</ion-list>
+		</div>
+
+		<div *ngIf="stop.directions" margin-top>
+			<h5 class="divider">Directions</h5>
+			<div [innerHTML]="stop.directions"></div>
+		</div>
+
+		<div *ngIf="stop.hours" margin-top>
+			<h5 class="divider">Hours</h5>
+			<div [innerHTML]="stop.hours"></div>
+		</div>
+
+		<button ion-button full padding outline margin-top color="secondary">Report a problem</button>
+		<p>Sometimes a business changes their hours. If there’s an issue, let us know so we can update the tour and stop information.</p>
+
+		<div *ngIf="show_challenge_button">
+			<button ion-button full padding color="secondary">
+				<ion-icon icon-huge name="traipse-quiz"></ion-icon>
+				Take a Challenge
+
+				<span *ngIf="stop.status == 'ready'">Start the journey</span>
+				<span *ngIf="stop.status == 'in_progress'">Continue the journey</span>
+				<span *ngIf="stop.status == 'completed'">Redo the journey</span>
+			</button>
+			<button ion-button full color="faded" class="normal_case">Nah, maybe some other time</button>
+		</div>
+
+		<div *ngIf="!show_challenge_button">
+			<button ion-button full color="secondary" class="normal_case">Close</button>
+		</div>
+	</div>
+</ion-content>

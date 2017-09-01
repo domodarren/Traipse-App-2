@@ -1,75 +1,36 @@
 /**************** area_list ******************/
 
-.list-ios > .item-block:first-child {
-	border: {
-		top: 0px !important;
-	}
-}
-
-.list-ios > .item-block:last-child {
-	border: {
-//		bottom: 0px !important;
-	}
-}
-
 .area_list {
-	ion-item,
-	button[ion-item] {
-		color: get_color(text);
-		background: none;
-	}
+	> .item-block {
 
-	.item-block {
-		border: {
-			color: lighten(get_color(primary), 30%) !important;
-		}
-	}
-
-	ion-list {
-		ion-item {
+		&:first-child {
 			border: {
-				color: lighten(get_color(primary), 30%) !important;
+				top: 0px !important;
 			}
 		}
-	}
 
-	.item-inner {
-		border: {
-			color: lighten(get_color(primary), 30%) !important;
-		}
-	}
+		ion-label {
+			position: relative;
 
-	ion-label {
-		font: {
-			family: $font_family_header;
+			padding: 0px;
 		}
 
 		ion-badge {
-			font: {
-				family: $font_family;
-			}
+			float: left;
+		}
+
+		&.no_tours {
+			color: get_color(primary_light);
 		}
 	}
 
-	.sub {
-		color: lighten(get_color(primary), 30%);
+	.info {
+		padding: {
+			left: $badge_size + ($content-padding / 2);
+		}
 
 		font: {
-			family: $font_family;
-		}
-	}
-
-	.no_tours {
-		color: lighten(get_color(primary), 30%);
-	}
-}
-
-page-choose_area {
-	ion-toolbar {
-		h4 {
-			text: {
-				transform: none;
-			}
+			family: $font_family_header;
 		}
 	}
 }

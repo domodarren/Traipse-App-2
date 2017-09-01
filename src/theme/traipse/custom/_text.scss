@@ -1,0 +1,54 @@
+/**************** misc text ******************/
+
+
+/**************** css ******************/
+
+.emphasis {
+//	color: get_color(primary);
+
+	font: {
+		family: $font_family_header;
+		style: italic;
+	}
+
+	-font-smoothing: subpixel-antialiased;
+	-webkit-font-smoothing: subpixel-antialiased;
+	-moz-font-smoothing: subpixel-antialiased;
+
+	strong {
+		color: get_color(secondary);
+	}
+}
+
+.light {
+	color: get_color(text);
+}
+
+.normal_case {
+	text: {
+		transform: none !important;
+	}
+}
+
+.nowrap {
+	white-space: nowrap;
+}
+
+.sub_label {
+	color: darken(get_color(text), 50%);
+
+	font: {
+		size: 12px;
+		style: italic;
+	}
+
+	-font-smoothing: subpixel-antialiased;
+	-webkit-font-smoothing: subpixel-antialiased;
+	-moz-font-smoothing: subpixel-antialiased;
+}
+
+strong {
+	font: {
+		family: $font_family_header;
+	}
+}

@@ -1,0 +1,135 @@
+/**************** banner ******************/
+
+$banner_url: url-encode($svg_traipse_banner);
+
+
+/**************** css ******************/
+
+.banner {
+	position: relative;
+
+	color: get_color(primary);
+	background: transparent url("data:image/svg+xml;charset=utf-8,#{$banner_url}") no-repeat center top;
+	background: {
+		size: 100% auto;
+	}
+
+	margin: {
+		right: -($content-padding);
+		left: -($content-padding);
+	}
+	padding: {
+		bottom: 100% * (170 / 490) * 1.15; //ratio with added 1.15 offset to account for the -margins
+	}
+
+	text: {
+		align: center;
+	}
+
+	&.secondary {
+		color: get_color(secondary);
+	}
+
+	.content {
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 0px;
+		bottom: 0px;
+		z-index: 100;
+	}
+
+	.label {
+		margin: {
+			top: 6%; //use percentages to match svg scaling
+			right: 15%;
+			left: 15%;
+		}
+
+		font: {
+			family: $font_family;
+			size: 11px;
+		}
+		text: {
+			transform: uppercase;
+		}
+
+		-font-smoothing: subpixel-antialiased;
+		-webkit-font-smoothing: subpixel-antialiased;
+		-moz-font-smoothing: subpixel-antialiased;
+	}
+
+	.banner_title {
+		margin: {
+			right: 15%; //use percentages to match svg scaling
+			left: 15%;
+		}
+
+		font: {
+			family: $font_family_header;
+			size: 130%;
+		}
+		line: {
+			height: 100%;
+		}
+	}
+
+	//small screens
+	@media (max-width: 374px) {
+		.label {
+			margin: {
+				top: 5.5%;
+			}
+			font: {
+				size: 10px;
+			}
+		}
+
+		.banner_title {
+			font: {
+				size: 110%;
+			}
+		}
+	}
+
+	@include on_tablet() {
+		.label {
+			margin: {
+				top: 8%;
+			}
+		}
+
+		.banner_title {
+			font: {
+				size: 150%;
+			}
+		}
+	}
+
+	@include on_desktop() {
+		max: {
+			width: $tablet;
+		}
+
+		margin: {
+			left: auto;
+			right: auto;
+		}
+
+		.label {
+			margin: {
+				top: 9%;
+			}
+
+			font: {
+				size: 90%;
+			}
+		}
+
+		.banner_title {
+			font: {
+				size: 180%;
+			}
+		}
+	}
+}

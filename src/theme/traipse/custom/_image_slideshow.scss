@@ -1,0 +1,34 @@
+/**************** image_slideshow ******************/
+
+
+/**************** css ******************/
+
+.image_slideshow {
+	overflow: hidden;
+
+	height: 30%; //about a 1/3 of the screen
+
+	background: {
+		color: get_color(dark);
+	}
+
+	//position images to fill and use background property to center images to fill the area
+	.image {
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 0px;
+		bottom: 0px;
+
+		background: {
+			color: transparent;
+			repeat: no-repeat;
+			position: center;
+		}
+
+		-webkit-background-size: cover;
+		-moz-background-size: cover;
+		-o-background-size: cover;
+		background-size: cover;
+	}
+}

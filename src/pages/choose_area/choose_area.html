@@ -4,11 +4,17 @@
 			<ion-icon name="menu"></ion-icon>
 		</button>
 
-		<ion-title>Traipsing around in</ion-title>
+		<div class="area_selector_button hide_arrow">
+			<div class="label">Traipsing around in</div>
+			<div class="current_area">
+				<ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
+				{{current_area}}
+			</div>
+		</div>
 	</ion-navbar>
 
 	<ion-toolbar color="primary">
-		<h4 padding-horizontal class="light">Every good journey starts with one small step.</h4>
+		<h4 padding-horizontal class="light normal_case">Every good journey starts with one small step.</h4>
 
 		<ion-list padding-horizontal padding-bottom no-margin>
 			<ion-item>
@@ -18,27 +24,28 @@
 	</ion-toolbar>
 </ion-header>
 
-<ion-content padding-horizontal class="primary">
-	<div class="light" [hidden]="has_search_query">
+<ion-content class="primary">
+	<div padding-horizontal *ngIf="!has_search_query">
 		<p>If we don’t have a traipse in your area yet, make sure to request one (and get your friends to do so as well).<p>
 		<p><strong>We love exploring.</strong></p>
 	</div>
 
-	<ion-list class="area_list">
-		<button ion-item *ngFor="let item of areas" (click)="choose_area(item)" color="secondary">
+	<ion-list class="area_list primary">
+		<button padding-horizontal ion-item *ngFor="let item of areas" (click)="choose_area(item)" [ngClass]="item.tour_quantity == 0 ? 'no_tours' : ''">
 			<ion-label class="no_tours">
-				<ion-badge item-start color="secondary">{{item.tour_quantity}}</ion-badge>
+				<ion-badge circle *ngIf="item.tour_quantity" item-start color="secondary">{{item.tour_quantity}}</ion-badge>
 
-				{{item.title}}
+				<div class="info">
+					<div class="label">{{item.title}}</div>
 
-				<div class="sub">
-					{{item.tour_quantity > 0 ? item.tour_quantity + ' tour' + (item.tour_quantity == 0) ? '' : 's' : '-'}}
+					<div class="sub_label" *ngIf="item.tour_quantity">{{item.tour_quantity}} Tour{{item.tour_quantity == 1 ? '' : 's'}}</div>
+					<div class="sub_label" *ngIf="!item.tour_quantity">-</div>
 				</div>
 			</ion-label>
 		</button>
 	</ion-list>
 
-	<ion-infinite-scroll (ionInfinite)="load_more_areas($event)">
+	<ion-infinite-scroll (ionInfinite)="load_more_areas($event)" color="secondary">
 		<ion-infinite-scroll-content></ion-infinite-scroll-content>
 	</ion-infinite-scroll>
 </ion-content>

@@ -3,14 +3,7 @@
 $text-input-placeholder-color: lighten(get_color(primary), 20%);
 
 ion-input[type="text"] {
-	margin: {
-//		right: -($content-padding / 2);
-//		left: -($content-padding / 2);
-	}
-
-
 	input {
-//		width: 100%;
 		color: get_color(text);
 
 		padding: {
@@ -25,14 +18,12 @@ ion-input[type="text"] {
 }
 
 .item-input {
-	background: {
-		color: get_color(form_background) !important; //lighten(get_color(background), 10%) !important;
-	}
+	width: auto !important; //stretch full width
 
 	margin: {
-		right: -($content-padding / 2);
-		left: -($content-padding / 2);
+		right: -($content-padding / 2) !important;
+		left: -($content-padding / 2) !important;
 	}
 
-	border: 2px solid lighten(get_color(primary), 20%) !important;
+	border: 2px solid get_color(primary_light) !important;
 }

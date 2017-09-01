@@ -21,29 +21,73 @@ export class TourList {
 
 		this.tour_data = [
 			{
-				'title': 'Angular',
-				'icon': 'angular',
-				'description': 'A powerful Javascript framework for building single page apps. Angular is open source, and maintained by Google.',
-				'color': '#E63135'
+				'title': 'Explore Staunton',
+				'completed': 82,
+				'score': '185',
+				'status': 'in_progress', //for simplicity, i didn't include all the data points for in_progress items since the template won't show them
+				'featured': true
 			},
 			{
-				'title': 'CSS3',
-				'icon': 'css3',
-				'description': 'The latest version of cascading stylesheets - the styling language of the web!',
-				'color': '#0CA9EA'
+				'title': 'A road less traveled',
+				'completed': 26,
+				'score': '35',
+				'status': 'in_progress'
 			},
 			{
-				'title': 'HTML5',
-				'icon': 'html5',
-				'description': 'The latest version of the web\'s markup language.',
-				'color': '#F46529'
+				'title': 'Tour the lake',
+				'category': 'Exploring',
+				'time_to_complete': 45, //in minutes
+				'number_of_stops': 5,
+				'score': '',
+				'status': 'ready',
+				'featured': true
+			},
+			{
+				'title': 'American Classic',
+				'category': 'Foodie',
+				'time_to_complete': 143, //135, //in minutes
+				'number_of_stops': 6,
+				'score': '',
+				'status': 'ready'
+			},
+			{
+				'title': 'Win a Suffolk Farmer’s Market Gift Card',
+				'category': 'Contest',
+				'time_to_complete': 75, //in minutes
+				'number_of_stops': 8,
+				'score': '275',
+				'status': 'completed'
 			},
 		];
 	}
 
 	//*****************
 	view_tour_details(item) {
+		console.log('-----view tour details for ' + item.title);
 		console.log(item);
-//		this.navCtrl.push(NavigationDetailsPage, { item: item });
+	}
+
+	//*****************
+	//need to make this a global function to avoid copy/pasting into each .ts file
+	format_time(time) {
+		//round to nearest 15 minute mark
+		time = Math.round(time / 15) * 15;
+
+		var label = '';
+
+		var hours = time / 60; //Math.floor(time / 60);
+		var minutes = (time % 60); //ignore any hours
+
+		if (hours >= 1) {
+			//hours
+			label = "" + hours + ' hour';
+			label += (hours == 1) ? '' : 's';
+		} else {
+			//minutes
+			label = "" + minutes + ' minute';
+			label += (minutes == 1) ? '' : 's';
+		}
+
+		return label;
 	}
 }

@@ -17,8 +17,20 @@ $colors: (
 
 	//custom
 	text: #fff,
+	faded: darken(#fff, 60%),
+	selected: #55bcf9,
+	grey: #828c8b,
 	background: #273236,
+	attention: #faef55, //yellow
+
+	primary_light: lighten(#40b4a8, 30%),
 	primary_dark: #30958b,
+	primary_darkest: #1e7169,
+	secondary_light: lighten(#f85c60, 30%),
+	secondary_dark: #bf4145,
+
+	stops_list_color: #30958b,
+	stops_list_background: #1e7169,
 
 	form_background: #36988e,
 );
@@ -43,6 +55,11 @@ $indexes: (
 
 /**************** sizes ******************/
 
+$tablet: 767px;
+$mobile: 479px;
+$desktop: $tablet + 1; //to provide simple shortcut for media queries
+
+/*
 $base_height: 22px; //buttons and input boxes
 
 $page_width: 960px; // - ($content-padding);
@@ -53,23 +70,21 @@ $desktop: $tablet + 1; //to provide simple shortcut for media queries
 
 $border_radius: 4px;
 $icon_size: 24px;
+*/
 
 /**************** core ******************/
 
-//@import 'core/responsive';
 @import 'core/functions';
 @import 'core/mixins';
-//@import 'core/mixins_custom';
+@import 'core/mixins_custom';
+@import 'core/responsive';
 
-//@import 'core/reset';
-
-//@import 'custom/grid';
-//@import 'custom/btn';
-//@import 'custom/header';
-//@import 'custom/loading';
+@import 'core/svg';
 
 
 /**************** ionic ******************/
+
+$alert-min-width: 85%;
 
 $content-padding: 20px; //instead of 16px default
 $content-margin: $content-padding;
@@ -86,74 +101,37 @@ $navbar-wp-height: $navbar-height;
 
 $hairlines-width: 1px;
 
+
 /**************** custom ******************/
 
+@import 'custom/ion_alert';
+@import 'custom/ion_badge';
+@import 'custom/ion_button';
 @import 'custom/ion_content';
+@import 'custom/ion_grid';
+@import 'custom/ion_header';
 @import 'custom/ion_input';
 @import 'custom/ion_item';
-@import 'custom/ion_label';
 @import 'custom/ion_list';
 @import 'custom/ion_tabs';
 
 @import 'custom/area_list';
+@import 'custom/area_selector_button';
+@import 'custom/badge';
+@import 'custom/banner';
 @import 'custom/body';
 @import 'custom/fonts';
 @import 'custom/header';
+@import 'custom/hints';
 @import 'custom/icons';
+@import 'custom/image_slideshow';
+@import 'custom/leaderboard';
 @import 'custom/map';
-@import 'custom/swiper';
-@import 'custom/tour_list';
-
-/*
-@import 'custom/account_upgrade';
-@import 'custom/add_format_block';
-@import 'custom/addressbook_list';
-@import 'custom/affiliate';
-@import 'custom/affiliate_pricing_grid';
-@import 'custom/audio_formats';
-@import 'custom/badge';
-@import 'custom/badge_icon';
-@import 'custom/block_button';
-@import 'custom/body';
-@import 'custom/box';
-@import 'custom/callout';
-@import 'custom/content_block';
-@import 'custom/wrapper';
-
-@import 'custom/conversation';
-@import 'custom/conversation_detail';
-@import 'custom/conversation_list';
-@import 'custom/conversation_list_search';
-
-@import 'custom/credit_card';
-@import 'custom/dashboard';
-//@import 'custom/datalist';
-@import 'custom/datetime_picker';
-@import 'custom/detailed_output';
-@import 'custom/device_list';
-@import 'custom/filter_list';
-@import 'custom/footer';
-@import 'custom/form';
-@import 'custom/formatted_price';
-@import 'custom/help';
-@import 'custom/icon';
-@import 'custom/invite_code';
-@import 'custom/is_logged_in';
-@import 'custom/login';
-@import 'custom/message';
-@import 'custom/modal';
-@import 'custom/nav';
-@import 'custom/notification';
 @import 'custom/page';
-//@import 'custom/pagination';
-@import 'custom/participant';
-@import 'custom/playback_control';
-@import 'custom/signup';
-@import 'custom/split_column';
-@import 'custom/steps';
-@import 'custom/version_spec';
-@import 'custom/well';
-
-@import 'custom/enhanced';
-//@import 'custom/site';
-*/
+@import 'custom/rating';
+@import 'custom/social';
+@import 'custom/spinner';
+@import 'custom/stops_list';
+@import 'custom/swiper';
+@import 'custom/text';
+@import 'custom/tour_list';

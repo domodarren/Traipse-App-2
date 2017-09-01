@@ -1,0 +1,141 @@
+/**************** stops_list ******************/
+
+
+$stops_list_icon_size: 18px; //24px;
+
+/**************** css ******************/
+
+.stops_list {
+	&.pulldown {
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 0px;
+		bottom: 100%;
+		z-index: 4000; //over everything
+
+		overflow-y: scroll;
+
+		background: {
+			color: get_color(stops_list_background);
+		}
+
+		margin: 0px;
+
+		transform: translateZ(0);
+		@include transition(#{bottom .1s ease-in-out});
+
+		&.active {
+			bottom: 0%;
+		}
+
+		.item-block {
+			&.selected {
+				background: {
+					color: get_color(selected);
+				};
+			}
+
+			&.completed {
+				ion-label {
+					color: get_color(stops_list_color);
+				}
+
+				ion-icon {
+					background: {
+						color: get_color(stops_list_color);
+					}
+				}
+			}
+
+			.item-inner {
+				background: none !important;
+			}
+
+			.info {
+//				@include hide_overflow(); //breaks the layout
+			}
+		}
+	}
+
+	button {
+		background: none;
+
+		padding: {
+			top: ($content-padding / 2);
+			bottom: ($content-padding / 2);
+			left: $content-padding;
+		}
+
+		font: {
+			family: $font_family_header;
+		}
+	}
+/*
+	ion-icon[name="traipse-bonus"] {
+		margin: {
+			left: -($content-padding / 5);
+		}
+	}
+
+	ion-icon[name="traipse-checkmark"] {
+		margin: {
+			left: -2px;
+		}
+	}
+*/
+	.item-block {
+		min: {
+			height: 0px;
+		}
+
+		border: 0px !important;
+
+		&:first-child,
+		&:last-child {
+			border: 0px !important;
+		}
+
+		&.completed {
+			ion-label {
+				color: get_color(faded);
+			}
+
+			ion-icon {
+				background: {
+					color: get_color(faded);
+				}
+			}
+		}
+
+		.item-inner {
+			border: 0px !important;
+		}
+
+		ion-icon {
+			float: left;
+
+			font:{
+				family: $font_family_header;
+			}
+		}
+
+		ion-label {
+			color: get_color(text);
+
+			margin: ($content-padding / 4) (0px) !important;
+
+			white-space: normal;
+		}
+	}
+
+	.info {
+		padding: {
+			left: $stops_list_icon_size + ($content-padding / 2);
+		}
+
+		font: {
+//			family: $font_family_header;
+		}
+	}
+}

@@ -5,7 +5,7 @@ import { NavController, Platform } from 'ionic-angular';
 //https://www.joshmorony.com/integrating-native-google-maps-into-an-ionic-2-application/
 
 @Component({
-	selector: 'tour_map',
+	selector: 'page-tour_map',
 	templateUrl: 'tour_map.html'
 })
 

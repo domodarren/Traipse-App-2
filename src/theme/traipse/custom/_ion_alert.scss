@@ -1,0 +1,70 @@
+/**************** ion_alert ******************/
+
+$alert-border-radius: 3px;
+$alert-ios-border-radius: $alert-border-radius;
+$alert-md-border-radius: $alert-border-radius;
+$alert-wp-border-radius: $alert-border-radius;
+
+ion-alert {
+	.alert-sub-title {
+		text: {
+			transform: none;
+		}
+	}
+
+	.alert-head {
+		padding: {
+			top: ($content-padding) !important;
+			bottom: ($content-padding) !important;
+		}
+	}
+
+	&.primary {
+
+		ion-backdrop {
+			background: {
+				color: get_color(primary);
+			}
+		}
+
+		.alert-wrapper {
+			color: get_color(text) !important;
+			background: {
+				color: get_color(primary) !important;
+			}
+
+			border: 2px solid get_color(text);
+		}
+
+		.alert-sub-title {
+			color: darken(get_color(primary_dark), 10%);
+		}
+
+		.alert-button {
+			color: get_color(text);
+		}
+	}
+
+	.alert-button {
+		&.primary {
+			color: get_color(text);
+			background: {
+				color: get_color(primary);
+			}
+		}
+
+		&.secondary {
+			color: get_color(text);
+			background: {
+				color: get_color(secondary);
+			}
+		}
+
+		&.grey {
+			color: get_color(text);
+			background: {
+				color: get_color(grey);
+			}
+		}
+	}
+}

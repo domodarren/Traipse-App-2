@@ -2,13 +2,38 @@
 
 ion-content {
 	&.primary {
+		color: get_color(text);
+
 		background: {
 			color: get_color(primary);
 		}
 	}
 
-	&.dark {
+	&.secondary {
+		color: get_color(text);
+
 		background: {
+			color: get_color(secondary);
+		}
+	}
+
+	&.light {
+		color: get_color(text);
+	}
+
+	&.dark {
+		color: get_color(text);
+
+		background: {
+			color: get_color(dark);
+		}
+
+		h1.divider,
+		h2.divider,
+		h3.divider,
+		h4.divider,
+		h5.divider,
+		h6.divider {
 			color: get_color(dark);
 		}
 	}

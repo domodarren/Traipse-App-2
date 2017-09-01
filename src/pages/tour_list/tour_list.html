@@ -1,15 +1,32 @@
 <ion-content padding class="dark">
-	<h5 class="divider">My Journey<br />2 lines</h5>
-
-	<h5 class="divider secondary">Available Tours</h5>
+	<h5>[[ convert this to a partial ]]</h5>
 
 	<ion-list class="tour_list">
 		<ion-list-header>Tours Near Me</ion-list-header>
-		<button ion-item *ngFor="let item of tour_data" (click)="view_tour_details(item)" icon-start>
-<!--			<ion-icon [name]="'logo-' + item.icon" [ngStyle]="{'color': item.color}" item-start></ion-icon>
-			<ion-icon [name]="checkmark"></ion-icon>-->
-			{{ item.title }}
-			<div class="sub">1 mile away</div>
+
+		<button ion-item *ngFor="let item of tour_data" (click)="view_tour_details(item)" [ngClass]="item.status">
+			<ion-icon name="traipse-asterisk" color="text" *ngIf="item.status != 'completed' && item.featured"></ion-icon>
+			<ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
+
+			<div class="info">
+				<div class="label">{{item.title}}</div>
+
+				<div class="sub_label">
+					<div *ngIf="item.status == 'in_progress'">
+						<span>{{item.completed}}% complete</span>
+						<span>{{item.score}} point{{item.score == 1 ? '' : 's'}}</span>
+					</div>
+
+					<div *ngIf="item.status != 'in_progress'">
+						<span *ngIf="item.category">{{item.category}}</span>
+						<span *ngIf="item.time_to_complete">{{format_time(item.time_to_complete)}}</span>
+<!--						<span *ngIf="item.time_to_complete <= 60">{{item.time_to_complete % 60}} minute{{item.time_to_complete == 1 ? '' : 's'}}</span> -->
+						<span *ngIf="item.number_of_stops">{{item.number_of_stops}} stop{{item.number_of_stops == 1 ? '' : 's'}}</span>
+					</div>
+				</div>
+			</div>
 		</button>
+
+		<ion-list-header>Completed tours</ion-list-header>
 	</ion-list>
 </ion-content>

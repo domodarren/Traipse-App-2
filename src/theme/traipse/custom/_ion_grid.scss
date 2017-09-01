@@ -1,0 +1,42 @@
+/**************** ion_grid ******************/
+
+ion-grid {
+	&[full] {
+		display: block;
+
+		width: auto;
+
+		margin: {
+			right: -($content-padding / 2); //make the grid feel like it's full width
+			left: -($content-padding / 2);
+		}
+	}
+
+	&[no-padding] {
+		padding: 0px;
+
+		ion-col {
+			padding: 0px;
+		}
+	}
+
+	&[outline] {
+		border: {
+			top: 1px solid get_color(text);
+		}
+
+		ion-col {
+			& + ion-col {
+				border: {
+					left: 1px solid get_color(text);
+				}
+			}
+		}
+	}
+
+	&[fixed_height] {
+		ion-col {
+			height: 75px;
+		}
+	}
+}

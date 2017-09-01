@@ -1,0 +1,25 @@
+/**************** ion_badge ******************/
+
+$badge_size: 24px;
+
+ion-badge {
+	&[block] {
+		@include border-radius(3px);
+	}
+
+	&[circle] {
+		width: $badge_size;
+		height: $badge_size;
+
+		margin: 0px;
+		padding: {
+			top: 5px;
+			left: 0px;
+			right: 0px;
+		}
+
+		@include border-radius($badge_size / 2);
+		@include box-sizing(border-box);
+		@include background-clip(padding-box);
+	}
+}

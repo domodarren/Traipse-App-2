@@ -1,0 +1,41 @@
+/**************** hints ******************/
+
+.hints {
+	margin: {
+		top: $content-padding;
+	}
+
+	.hint {
+		color: get_color(primary);
+
+		& + .hint {
+			margin: {
+				top: $content-padding / 2;
+			}
+		}
+
+		.hint_text {
+			font: {
+				style: italic;
+			}
+
+			-font-smoothing: subpixel-antialiased;
+			-webkit-font-smoothing: subpixel-antialiased;
+			-moz-font-smoothing: subpixel-antialiased;
+		}
+
+		ion-badge {
+			color: get_color(background);
+
+			margin: {
+				right: 2px;
+			}
+			padding: 2px 3px;
+
+			font: {
+				family: $font_family_header;
+				size: 80%;
+			}
+		}
+	}
+}

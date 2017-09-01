@@ -1,0 +1,58 @@
+/**************** leaderboard ******************/
+
+$leaderboard_ribbon_width: 82px;
+$leaderboard_ribbon_url: url-encode($svg_traipse_ribbon);
+
+
+/**************** css ******************/
+
+.leaderboard {
+}
+
+.leaderboard_ribbon {
+	position: absolute;
+	left: $content-padding;
+	top: 0px;
+	z-index: 1000;
+
+	width: $leaderboard_ribbon_width;
+
+	color: get_color(primary);
+	background: transparent url("data:image/svg+xml;charset=utf-8,#{$leaderboard_ribbon_url}") no-repeat left bottom;
+	background: {
+		size: $leaderboard_ribbon_width auto;
+	}
+
+	padding: {
+		top: $content-padding / 2;
+		bottom: $content-padding * 2; //make room for ribbon
+	}
+
+	&.secondary {
+		color: get_color(secondary);
+	}
+
+	.position {
+		margin: {
+			top: -(($content-padding / 2) - 2);
+		}
+
+		font: {
+			family: $font_family_header;
+			size: 135%;
+		}
+	}
+
+	.label {
+		font: {
+			size: 9px;
+		}
+		text: {
+			transform: uppercase;
+		}
+
+		-font-smoothing: subpixel-antialiased;
+		-webkit-font-smoothing: subpixel-antialiased;
+		-moz-font-smoothing: subpixel-antialiased;
+	}
+}

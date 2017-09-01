@@ -1,5 +1,10 @@
 /**************** header ******************/
 
+$divider_url: url-encode($svg_traipse_divider);
+$divider_addon_url: url-encode($svg_traipse_divider_addon);
+
+$divider_start_url: url-encode($svg_traipse_divider_start);
+$divider_end_url: url-encode($svg_traipse_divider_end);
 
 ion-header ion-title {
 	font: {
@@ -11,7 +16,8 @@ h1,
 h2,
 h3,
 h4,
-h5 {
+h5,
+h6 {
 	position: relative;
 
 	font: {
@@ -25,17 +31,18 @@ h5 {
 	}
 
 	&.divider {
-//		display: inline-block;
-		clear: both;
-		float: left;
+		display: inline-block;
+//		clear: left;
+//		float: left;
 
-		color: get_color(dark);
+		color: get_color(background);
 		background: {
 			color: get_color(primary);
 		}
 
 		margin: {
 			left: -($content-padding);
+			bottom: $content-padding;
 		}
 		padding: {
 			top: ($content-padding / 4);
@@ -43,41 +50,194 @@ h5 {
 			left: $content-padding;
 		}
 
+		white-space: nowrap;
+
+		& + .divider {
+			//need to come up with code if this ever happens (probably move to float left and fix padding issues)
+		}
+
+		&.large {
+			padding: {
+				top: ($content-padding / 2);
+				bottom: ($content-padding / 2);
+			}
+		}
+
 		&:after {
 			content: '';
 			position: absolute;
-			right: -(59px); //overlap to avoid gaps in render engine
+			right: -(80px - 1); //overlap to avoid gaps in render engine
 			top: 0px;
 			bottom: 0px;
 			z-index: 100;
 
-			width: 60px; //can be wider if more height is needed (currently supports 2 lines)
+			width: 80px; //can be wider if more height is needed (currently supports 2 lines)
 
 			//https://forum.ionicframework.com/t/anyway-to-custom-the-tabbars-icon-with-my-own-svg-file/46131/47
-
 			background: {
 				color: get_color(primary); //currentColor;
 			}
 
-			mask-size: cover; //contain;
-			mask-position: left bottom;
-			mask-repeat: no-repeat;
-			mask-image: url('#{$site_path}images/icon_divider.svg');
+			mask: {
+				size: cover; //contain;
+				position: left bottom;
+				repeat: no-repeat;
+//				image: url('#{$site_path}images/icon_divider.svg');
+				image: url("data:image/svg+xml;charset=utf-8,#{$divider_url}")
+			}
 
 //			background: transparent url('#{$site_path}images/icon_divider.svg') no-repeat 0px 0px;
+		}
+
+		&.secondary {
+			background: {
+				color: get_color(secondary);
+			}
+
+			&:after {
+				background: {
+					color: get_color(secondary);
+				}
+			}
+
+			.addon,
+			.addon:before,
+			.addon:after {
+				background: {
+					color: get_color(secondary);
+				}
+			}
+		}
+
+		&.grey {
+			background: {
+				color: get_color(grey);
+			}
+
+			&:after {
+				background: {
+					color: get_color(grey);
+				}
+			}
+
+			.addon,
+			.addon:before,
+			.addon:after {
+				background: {
+					color: get_color(grey);
+				}
+			}
+		}
+
+		//only works if header is OVER a background color. otherwise, will need alternative svg graphics
+		.emphasis {
+			position: relative;
+
+			background: {
+				color: get_color(grey);
+			}
+
+			margin: 0px ($content-padding + 4);
+			padding: 8px 1px;
+
+			&:before {
+				content: '';
+				position: absolute;
+				left: -(60px - 1);
+				top: 0px;
+				bottom: 0px;
+				z-index: 0;
+
+				width: 60px;
+
+				background: transparent url("data:image/svg+xml;charset=utf-8,#{$divider_start_url}") no-repeat right top;
+			}
+
+			&:after {
+				content: '';
+				position: absolute;
+				right: -(60px - 1);
+				top: 0px;
+				bottom: 0px;
+				z-index: 0;
+
+				width: 60px;
+
+				background: transparent url("data:image/svg+xml;charset=utf-8,#{$divider_end_url}") no-repeat left bottom;
+			}
+		}
+
+		.addon {
+			position: absolute;
+			left: 100%;
+			top: 0px;
+			bottom: 0px;
+			z-index: 100;
+
+			margin: {
+				left: 54px; //move past the angles
+			}
+			padding: {
+				top: ($content-padding / 4);
+				bottom: ($content-padding / 4);
+			}
+
+			background: {
+				color: get_color(primary);
+			}
+
+			&:before {
+				content: '';
+				position: absolute;
+				left: -(60px - 1);
+				top: 0px;
+				bottom: 0px;
+				z-index: 0;
+
+				width: 60px;
+
+				background: {
+					color: get_color(primary); //currentColor;
+				}
+
+				mask: {
+					size: cover; //contain;
+					position: right top;
+					repeat: no-repeat;
+					image: url("data:image/svg+xml;charset=utf-8,#{$divider_addon_url}");
+				}
+			}
+
+			&:after {
+				content: '';
+				position: absolute;
+				right: -(60px - 1);
+				top: 0px;
+				bottom: 0px;
+				z-index: 0;
+
+				width: 60px;
+
+				background: {
+					color: get_color(primary); //currentColor;
+				}
+
+				mask: {
+					size: cover; //contain;
+					position: left bottom;
+					repeat: no-repeat;
+					image: url("data:image/svg+xml;charset=utf-8,#{$divider_url}")
+				}
+			}
 		}
 	}
 
 	&.secondary {
-		background: {
-			color: get_color(secondary);
-		}
+		color: get_color(secondary);
+	}
 
-		&:after {
-			background: {
-				color: get_color(secondary);
-			}
-		}
+	&.light {
+		color: get_color(text);
 	}
 
 	.shape_divider {
@@ -87,5 +247,17 @@ h5 {
 		z-index: 100;
 
 		height: 100%;
+	}
+
+	.sub_label {
+		font: {
+			family: $font_family;
+		}
+	}
+}
+
+h6 {
+	font: {
+		size: 13px !important;
 	}
 }

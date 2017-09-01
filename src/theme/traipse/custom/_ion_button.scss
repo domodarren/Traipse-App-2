@@ -1,0 +1,187 @@
+/**************** ion_button ******************/
+
+button[ion-button] {
+	overflow: visible; //bad md setting (not sure why it's there, may have to put this back)
+
+	color: get_color(text);
+
+	font: {
+		family: $font_family_header;
+		size: 100%;
+	}
+	text: {
+		transform: uppercase;
+	}
+
+	box-shadow: none;
+
+/*
+	& + button {
+		margin: {
+			top: ($content-padding / 4) !important;
+		}
+	}
+*/
+	&[full] {
+		contain: none;
+	}
+
+	&[fill] {
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 0px;
+		bottom: 0px;
+		z-index: 100;
+	}
+
+	&[padding] {
+		height: auto;
+	}
+
+	&[outline] {
+		border: 2px solid get_color(text);
+	}
+
+	&[color="primary_dark"] {
+		color: get_color(text);
+		background: {
+			color: get_color(primary_dark);
+		}
+	}
+
+	&[color="secondary_dark"] {
+		color: get_color(text);
+		background: {
+			color: get_color(secondary_dark);
+		}
+	}
+
+	&[faded] {
+		&,
+		&[color="primary"] {
+			color: mix(get_color(text), get_color(primary), 50%);
+			border: {
+				color: mix(get_color(text), get_color(primary), 50%);
+			}
+		}
+
+		&[color="secondary"] {
+			color: mix(get_color(text), get_color(secondary), 50%);
+			border: {
+				color: mix(get_color(text), get_color(secondary), 50%);
+			}
+		}
+	}
+
+	ion-icon[name="traipse-quiz"] {
+/*
+		position: absolute;
+		right: -7px; //($content-padding / 4);
+		top: -6px;
+		bottom: -6px;
+		z-index: 90; //below .level_icon if provided
+
+		width: 40px + (6px * 2); //height of button plus padding
+		height: 40px + (6px * 2);
+*/
+	}
+
+	&.bonus_challenge_button {
+		display: inline-block;
+
+		width: auto;
+		height: auto;
+
+		background: {
+			color: rgba(#000, .1);
+		}
+
+		margin: {
+			left: -($content-padding);
+		}
+		padding: ($content-padding / 2) ($content-padding);
+
+		text: {
+			align: left;
+		}
+
+		border: {
+			top: 1px solid rgba(#fff, .4);
+			right: 1px solid rgba(#fff, .4);
+			bottom: 1px solid rgba(#fff, .4);
+		}
+
+		white-space: normal;
+
+		.button-inner {
+			display: block;
+			height: auto;
+		}
+
+		.sub_label {
+			color: mix(get_color(text), get_color(primary), 50%);
+
+			font: {
+				family: $font_family;
+				size: 11px;
+			}
+			text: {
+				transform: none;
+			}
+		}
+	}
+
+	&.stops_list_toggle {
+		color: get_color(stops_list_background);
+		background: {
+			color: get_color(stops_list_color);
+		}
+
+		text: {
+			align: left;
+			transform: none;
+		}
+
+		.button-inner {
+			justify-content: left;
+		}
+
+		.icon_block {
+			float: left;
+
+			width: 40px;
+			height: 100%;
+
+			background: {
+				color: get_color(stops_list_background);
+			}
+
+			ion-icon {
+				position: absolute;
+				left: ($content-padding / 2);
+				right: ($content-padding / 2);
+				top: ($content-padding / 2) - 1;
+				bottom: ($content-padding / 2);
+				z-index: 100;
+
+				background: {
+					color: get_color(text);
+				}
+
+				font: {
+					size: 150%;
+				}
+				text: {
+					align: center;
+				}
+			}
+		}
+
+		.label {
+			margin: {
+				left: ($content-padding / 2);
+			}
+		}
+	}
+}

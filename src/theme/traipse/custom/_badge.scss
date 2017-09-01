@@ -1,0 +1,108 @@
+/**************** badge and wreath ******************/
+
+$badge_size: 120px;
+$badge_url: url-encode($svg_traipse_badge);
+
+$wreath_url: url-encode($svg_traipse_wreath);
+
+/**************** css ******************/
+
+.badge_symbol,
+.wreath {
+	position: relative;
+
+	max: {
+		width: $badge_size;
+	}
+
+	width: 100%;
+
+	color: get_color(text);
+
+	margin: {
+		right: auto;
+		left: auto;
+	}
+	padding: {
+		bottom: 100% * ($badge_size / $badge_size); //ratio
+	}
+
+	text: {
+		align: center;
+	}
+
+	@include box-sizing(border-box);
+	@include background-clip(padding-box);
+
+	&:after {
+		content: '';
+
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 0px;
+		bottom: 0px;
+		z-index: 10;
+
+		background: {
+			color: get_color(text);
+		}
+
+		// Instead of using the font-based icons
+		// We're applying SVG masks
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$badge_url}");
+			repeat: no-repeat;
+			position: 50% 50%;
+			size: contain;
+		}
+
+		@include opacity(20);
+	}
+
+	&.primary {
+		&:after {
+			background: {
+				color: get_color(primary);
+			}
+
+			@include opacity(100);
+		}
+	}
+
+	&.secondary {
+		&:after {
+			background: {
+				color: get_color(secondary);
+			}
+
+			@include opacity(100);
+		}
+	}
+
+	.content {
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 50%;
+		z-index: 100;
+
+		margin: {
+			top: -($content-padding / 2);
+		}
+	}
+
+	h6 {
+		font: {
+			family: $font_family;
+		}
+	}
+}
+
+.wreath {
+	&:after {
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$wreath_url}");
+		}
+	}
+}

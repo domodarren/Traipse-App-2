@@ -1,9 +1,11 @@
 /**************** map ******************/
 
-#map {
-	height: 100%;
+$map_completed_color: darken(get_color(grey), 15%);
 
-	background-color: #ccc;
+$map_forward_size: 24px;
+$map_forward_url: url-encode($svg_traipse_arrow_forward);
+
+#map {
 /*
 	position: absolute;
 	left: 0px;
@@ -12,4 +14,116 @@
 	bottom: 0px;
 	z-index: 100;
 */
+	height: 100%;
+
+//mape image placeholder, delete once map is properly implemted into code
+background: #ece8df url('#{$site_path}images/placeholder/map.jpg') no-repeat center center;
+background: {
+	size: cover;
+}
+}
+
+.map_info {
+	position: fixed;
+	left: 0px;
+	right: 0px;
+	bottom: -375px; //should be enough to cover most/all map blocks. might have to make it more just to be safe. better option is to calculate the height post render
+	z-index: 100;
+
+	background: {
+		color: rgba(#000, .85);
+	}
+
+	transform: translateZ(0);
+	@include transition(#{bottom .1s ease-in-out});
+
+	&.active {
+		bottom: 0px !important;
+	}
+
+	&.completed {
+		color: $map_completed_color;
+
+		ion-badge {
+			background: {
+				color: $map_completed_color;
+			}
+		}
+
+		.divider {
+			background: {
+				color: $map_completed_color;
+			}
+
+			&:after {
+				background: {
+					color: $map_completed_color;
+				}
+			}
+
+			.addon,
+			.addon:before,
+			.addon:after {
+				background: {
+					color: $map_completed_color;
+				}
+			}
+		};
+	}
+
+	.stop_details {
+		cursor: pointer;
+		position: relative;
+
+		padding: {
+			right: $map_forward_size + ($content-padding / 2); //enough room to clear icon
+		}
+
+		&:after {
+			content: '';
+			position: absolute;
+			right: $content-padding / 2;
+			top: 50%;
+			z-index: 100;
+
+			width: $map_forward_size;
+			height: $map_forward_size;
+
+			margin: {
+				top: -($map_forward_size / 2);
+			}
+
+			background: {
+				color: currentColor; //get_color(grey);
+			}
+
+			mask: {
+				size: cover; //contain;
+				position: right top;
+				repeat: no-repeat;
+				image: url("data:image/svg+xml;charset=utf-8,#{$map_forward_url}");
+			}
+		}
+	}
+
+	ion-badge {
+		color: get_color(dark);
+
+		font: {
+			size: 11px;
+		}
+	}
+
+	.divider {
+		position: absolute;
+		left: 0px;
+		bottom: 95%;
+		z-index: 100;
+
+		color: get_color(text) !important;
+
+		margin: {
+			top: -($content-padding * 4) !important;
+		}
+	}
 }

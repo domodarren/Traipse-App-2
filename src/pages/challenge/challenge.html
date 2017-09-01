@@ -1,0 +1,55 @@
+<ion-header>
+	<ion-navbar color="secondary">
+		<ion-title>Challenge</ion-title>
+
+		<ion-buttons end>
+			<h6 no-margin class="normal_case" id="points"><ion-badge block color="secondary_dark">{{humanize_number(challenge.points_shown)}}pt{{challenge.points_shown == 1 ? '' : 's'}}</ion-badge></h6>
+		</ion-buttons>
+	</ion-navbar>
+</ion-header>
+
+<ion-content class="light">
+	<ion-slides [pager]="challenge.images.length > 1" class="image_slideshow" *ngIf="challenge.images.length > 0">
+		<ion-slide *ngFor="let item of challenge.images">
+			<div class="image" [ngStyle]="{'background-image':format_css_background_url(item.url)}"></div>
+		</ion-slide>
+	</ion-slides>
+
+	<div padding-horizontal>
+		<div class="question" [innerHTML]="challenge.question"></div>
+
+		<div class="response" *ngIf="challenge.type == 'input'">
+			<ion-input type="text" placeholder="Enter your answer" [(ngModel)]="response.answer" (keyup.enter)="submit()"></ion-input>
+		</div>
+
+		<div class="hints">
+			<div class="hint" *ngFor="let item of challenge.hints" [hidden]="item.status != 'active'">
+				<ion-badge block color="primary" *ngIf="challenge.points_per_hint">-{{humanize_number(challenge.points_per_hint)}}pt{{challenge.points_per_hint == 1 ? '' : 's'}}</ion-badge>
+				<span class="hint_text" [innerHTML]="item.hint"></span>
+			</div>
+		</div>
+	</div>
+</ion-content>
+
+<ion-footer>
+	<ion-grid no-padding outline fixed_height>
+		<ion-row>
+			<ion-col col-6>
+				<button ion-button full fill padding no-margin color="background" (click)="use_hint()" *ngIf="challenge.hints_left > 0">
+					<ion-icon icon-huge name="traipse-hint"></ion-icon>
+					<div class="label">Hint <ion-badge circle color="secondary">{{challenge.hints_left}}</ion-badge></div>
+				</button>
+				<button ion-button full fill padding no-margin color="background" (click)="give_up()" *ngIf="challenge.hints_left == 0">
+					<ion-icon icon-large name="traipse-close" class="padded_right"></ion-icon>
+					<div class="label">I give up</div>
+				</button>
+			</ion-col>
+			<ion-col col-6>
+				<button ion-button full fill padding no-margin color="secondary" (click)="submit()">
+					<ion-icon icon-large name="traipse-arrow-action"></ion-icon>
+					<div class="label">Submit</div>
+				</button>
+			</ion-col>
+		</ion-row>
+	</ion-grid>
+</ion-footer>

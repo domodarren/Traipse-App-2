@@ -1,0 +1,20 @@
+/**************** social ******************/
+
+
+/**************** css ******************/
+
+.social {
+	.label {
+		font: {
+			family: $font_family_header;
+			size: 85%;
+		}
+		text: {
+			transform: uppercase;
+		}
+	}
+
+	> button {
+		margin: 0px;
+	}
+}
