@@ -38,6 +38,7 @@
 	color: darken(get_color(text), 50%);
 
 	font: {
+		family: $font_family_header;
 		size: 12px;
 		style: italic;
 	}

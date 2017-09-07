@@ -28,6 +28,9 @@ ion-list {
 			font: {
 				family: $font_family_header;
 			}
+			line: {
+				height: 120% !important;
+			}
 			letter: {
 				spacing: 0px;
 			}
@@ -80,7 +83,7 @@ ion-list {
 				}
 			}
 		}
-
+/*
 		.sub_label {
 			color: get_color(primary_light);
 
@@ -88,5 +91,6 @@ ion-list {
 				family: $font_family;
 			}
 		}
+*/
 	}
 }

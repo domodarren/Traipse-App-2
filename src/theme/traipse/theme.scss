@@ -7,8 +7,8 @@ $site_path: '../assets/';
 
 $colors: (
 	//ionic defaults
-	primary: #40b4a8,
-	secondary: #f85c60,
+	primary: #4cb48a, //#40b4a8,
+	secondary: #be1e2d, //#f85c60,
 	danger: #f85c60,
 	light: #273236,
 	dark: #13191b,
@@ -18,29 +18,28 @@ $colors: (
 	//custom
 	text: #fff,
 	faded: darken(#fff, 60%),
-	selected: #55bcf9,
+	selected: lighten(#216598, 20%), //#55bcf9,
 	grey: #828c8b,
 	background: #273236,
 	attention: #faef55, //yellow
 
-	primary_light: lighten(#40b4a8, 30%),
-	primary_dark: #30958b,
+	primary_light: lighten(#4cb48a, 30%),
+	primary_dark: #3d906e, //#30958b,
 	primary_darkest: #1e7169,
-	secondary_light: lighten(#f85c60, 30%),
-	secondary_dark: #bf4145,
+	secondary_light: lighten(#be1e2d, 30%),
+	secondary_dark: #981824, //#bf4145,
 
 	stops_list_color: #30958b,
 	stops_list_background: #1e7169,
 
-	form_background: #36988e,
+	form_background: #3c987f, //#36988e,
 );
 
 
 /**************** font ******************/
 
-$font_family: 'Museo Slab 300', Arial, sans-serif;
-$font_family_header: 'Museo Slab 900', Arial, sans-serif;
-
+$font_family: 'averia serif libre', Times, sans-serif;
+$font_family_header: 'montserrat', Arial, sans-serif;
 
 /**************** indexes ******************/
 
@@ -104,6 +103,8 @@ $hairlines-width: 1px;
 
 /**************** custom ******************/
 
+@import 'custom/fonts'; //before any other css (probably even before any other imports, but will leave here for now)
+
 @import 'custom/ion_alert';
 @import 'custom/ion_badge';
 @import 'custom/ion_button';
@@ -120,7 +121,6 @@ $hairlines-width: 1px;
 @import 'custom/badge';
 @import 'custom/banner';
 @import 'custom/body';
-@import 'custom/fonts';
 @import 'custom/header';
 @import 'custom/hints';
 @import 'custom/icons';

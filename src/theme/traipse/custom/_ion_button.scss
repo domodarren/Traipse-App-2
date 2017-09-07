@@ -7,10 +7,14 @@ button[ion-button] {
 
 	font: {
 		family: $font_family_header;
+		weight: bold;
 		size: 100%;
 	}
 	text: {
 		transform: uppercase;
+	}
+	line: {
+		height: 120% !important;
 	}
 
 	box-shadow: none;
