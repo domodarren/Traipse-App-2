@@ -51,6 +51,10 @@ h6 {
 			left: $content-padding;
 		}
 
+		text: {
+			transform: none;
+		}
+
 		white-space: nowrap;
 
 		& + .divider {
