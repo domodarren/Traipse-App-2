@@ -51,16 +51,21 @@
   },
   "devDependencies": {
     "@ionic/app-scripts": "2.0.2",
+    "@types/localforage": "0.0.34",
     "@types/node": "^8.0.20",
     "gulp": "^3.9.1",
     "gulp-clean-css": "^3.7.0",
     "gulp-rename": "^1.2.2",
     "gulp-sass": "^3.1.0",
     "ionic": "3.9.2",
+    "localforage": "^1.5.0",
     "lodash": "^4.17.4",
     "node-sass": "^4.5.3",
     "typescript": "2.3.4",
     "webpack": "^3.5.2"
+  },
+  "config": {
+    "ionic_webpack": "./webpack.config.js"
   },
   "description": "An Ionic project"
 }

@@ -7,9 +7,7 @@ import { NavController } from 'ionic-angular';
 })
 
 export class TourList {
-	link_text: any;
 
 	constructor(public navCtrl: NavController) {
-		this.link_text = "docs";
 	}
 }

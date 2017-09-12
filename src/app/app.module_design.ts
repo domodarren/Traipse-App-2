@@ -4,6 +4,8 @@ import { IonicApp, IonicErrorHandler, IonicModule } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { StatusBar } from '@ionic-native/status-bar';
 
+import { EnvironmentsModule } from './environments/environments.module';
+
 import { MyApp } from './app.component_design';
 
 //add new pages to this list, the declarations list, and entryComponents below. HomePage name comes from the .ts files in the page folder
@@ -60,12 +62,12 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 	],
 	imports: [
 		BrowserModule,
+        EnvironmentsModule,
 		IonicModule.forRoot(MyApp)
 	],
 	bootstrap: [IonicApp],
 	entryComponents: [
 		MyApp,
-
 		IntroPage,
 
 		HomePage,
@@ -87,7 +89,7 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 		StopDetailPage,
 		ChallengePage,
 		ModalAnswer,
-		ModalCertificate,
+		ModalCertificate
 	],
 	providers: [
 		StatusBar,

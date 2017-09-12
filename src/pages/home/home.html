@@ -6,9 +6,9 @@
 
 		<div class="area_selector_button">
 			<div class="label">Traipsing around in</div>
-			<div class="current_area">
+			<div class="currentArea" (click)="chooseArea()">
 				<ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
-				{{current_area}}
+				{{currentArea}}
 			</div>
 		</div>
 	</ion-navbar>
@@ -23,9 +23,9 @@
 
 	<ion-content>
 		<ion-list>
-			<button ion-item (click)="openPage(homePage)">Home</button>
-			<button ion-item (click)="openPage(friendsPage)">Friends</button>
-			<button ion-item (click)="openPage(eventsPage)">Events</button>
+			<button ion-item (click)="navCtrl.push(homePage)">Home</button>
+			<button ion-item (click)="navCtrl.push(friendsPage)">Friends</button>
+			<button ion-item (click)="navCtrl.push(eventsPage)">Events</button>
 			<button ion-item (click)="closeMenu()">Close Menu</button>
 		</ion-list>
 	</ion-content>
@@ -35,7 +35,7 @@
 
 <ion-content>
 	<ion-tabs tabsPlacement="top" class="tabs-stable tabs-icon-top">
-		<ion-tab [root]="tab_my_journey" tabTitle="My Journey"></ion-tab>
-		<ion-tab [root]="tab_near_me" tabTitle="Near Me"></ion-tab>
+		<ion-tab [root]="tabMyJourney" tabTitle="My Journey"></ion-tab>
+		<ion-tab [root]="tabNearMe" tabTitle="Near Me"></ion-tab>
 	</ion-tabs>
 </ion-content>

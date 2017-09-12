@@ -1,14 +1,16 @@
 <ion-header>
-	<ion-navbar color="primary">
-		<button ion-button icon-only menuToggle>
-			<ion-icon name="menu"></ion-icon>
-		</button>
+    <ion-navbar color="primary">
+        <ion-buttons start>
+            <button ion-button icon-only *ngIf="!hideBackButton" (click)="navCtrl.pop()">
+		        <ion-icon name="close"></ion-icon>
+	        </button>
+        </ion-buttons>
 
-		<div class="area_selector_button hide_arrow">
+		<div class="area_selector_button hide_arrow" *ngIf="currentArea">
 			<div class="label">Traipsing around in</div>
 			<div class="current_area">
 				<ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
-				{{current_area}}
+				{{currentArea}}
 			</div>
 		</div>
 	</ion-navbar>
@@ -18,34 +20,34 @@
 
 		<ion-list padding-horizontal padding-bottom no-margin>
 			<ion-item>
-				<ion-input type="text" placeholder="Enter a city" [(ngModel)]="search_term" (ionChange)="on_change_search(search_term)"></ion-input>
+				<ion-input type="text" placeholder="Enter a city" [(ngModel)]="searchTerm" (ionChange)="onChangeSearch(searchTerm)"></ion-input>
 			</ion-item>
 		</ion-list>
 	</ion-toolbar>
 </ion-header>
 
 <ion-content class="primary">
-	<div padding-horizontal *ngIf="!has_search_query">
+	<div padding-horizontal *ngIf="!hasSearchQuery">
 		<p>If we don’t have a traipse in your area yet, make sure to request one (and get your friends to do so as well).<p>
 		<p><strong>We love exploring.</strong></p>
 	</div>
 
 	<ion-list class="area_list primary">
-		<button padding-horizontal ion-item *ngFor="let item of areas" (click)="choose_area(item)" [ngClass]="item.tour_quantity == 0 ? 'no_tours' : ''">
+		<button padding-horizontal ion-item *ngFor="let item of areas" (click)="chooseArea(item)" [ngClass]="item.num_tours == 0 ? 'no_tours' : ''">
 			<ion-label class="no_tours">
-				<ion-badge circle *ngIf="item.tour_quantity" item-start color="secondary">{{item.tour_quantity}}</ion-badge>
+				<ion-badge circle *ngIf="item.num_tours" item-start color="secondary">{{item.num_tours}}</ion-badge>
 
 				<div class="info">
-					<div class="label">{{item.title}}</div>
+					<div class="label">{{item.name}}</div>
 
-					<div class="sub_label" *ngIf="item.tour_quantity">{{item.tour_quantity}} Tour{{item.tour_quantity == 1 ? '' : 's'}}</div>
-					<div class="sub_label" *ngIf="!item.tour_quantity">-</div>
+					<div class="sub_label" *ngIf="item.num_tours">{{item.num_tours}} Tour{{item.num_tours == 1 ? '' : 's'}}</div>
+					<div class="sub_label" *ngIf="!item.num_tours">-</div>
 				</div>
 			</ion-label>
 		</button>
 	</ion-list>
 
-	<ion-infinite-scroll (ionInfinite)="load_more_areas($event)" color="secondary">
+	<ion-infinite-scroll (ionInfinite)="loadMoreAreas($event)" color="secondary">
 		<ion-infinite-scroll-content></ion-infinite-scroll-content>
 	</ion-infinite-scroll>
 </ion-content>

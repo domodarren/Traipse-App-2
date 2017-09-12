@@ -5,9 +5,9 @@
 	<h5 class="divider">Available Tours</h5>
 
 	<ion-list class="tour_list">
-		<ion-list-header>Tours Near Me</ion-list-header>
+		<ion-list-header *ngIf="showListHeaders">Tours Near Me</ion-list-header>
 
-		<button ion-item *ngFor="let item of tour_data" (click)="view_tour_details(item)" [ngClass]="item.status">
+		<button ion-item *ngFor="let item of tourData" (click)="viewTourDetails(item)" [ngClass]="item.status">
 			<ion-icon name="traipse-asterisk" color="text" *ngIf="item.status != 'completed' && item.featured"></ion-icon>
 			<ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
 
@@ -22,13 +22,13 @@
 
 					<div *ngIf="item.status != 'in_progress'">
 						<span *ngIf="item.category">{{item.category}}</span>
-						<span *ngIf="item.time_to_complete">{{format_time(item.time_to_complete)}}</span>
+						<span *ngIf="item.time_to_complete">{{formatTime(item.time_to_complete)}}</span>
 						<span *ngIf="item.number_of_stops">{{item.number_of_stops}} stop{{item.number_of_stops == 1 ? '' : 's'}}</span>
 					</div>
 				</div>
 			</div>
 		</button>
 
-		<ion-list-header>Completed tours</ion-list-header>
+		<ion-list-header *ngIf="showListHeaders">Completed tours</ion-list-header>
 	</ion-list>
 </ion-content>

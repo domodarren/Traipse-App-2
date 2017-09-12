@@ -1,23 +1,45 @@
 import { Component } from '@angular/core';
-import { Platform } from 'ionic-angular';
+import { Platform, NavController } from 'ionic-angular';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 
+import { TraipseData } from '../traipse-data.service';
+
+// pages
 import { HomePage } from '../pages/home/home';
+import { IntroPage } from '../pages/intro/intro';
+import { MyJourney } from '../pages/my_journey/my_journey';
+import { NearMe } from '../pages/near_me/near_me';
+
+import { ChooseAreaPage } from '../pages/choose_area/choose_area';
+import { ModalAreaMissing } from '../pages/modal_area_missing/modal_area_missing';
+
+import { TourDetailPage } from '../pages/tour_detail/tour_detail';
+
+import { CountdownPage } from '../pages/countdown/countdown';
+import { TourPage } from '../pages/tour/tour'; //active tour page
+
+import { StopDetailPage } from '../pages/stop_detail/stop_detail';
+import { ChallengePage } from '../pages/challenge/challenge';
+import { ModalAnswer } from '../pages/modal_answer/modal_answer';
+import { ModalCertificate } from '../pages/modal_certificate/modal_certificate';
+//partials
+import { TourList } from '../pages/tour_list/tour_list';
+import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. allows us to be able to place a non-interacive version on the TourDetailPage in the future
 
 @Component({
   templateUrl: 'app.html'
 })
 export class MyApp {
-  rootPage:any = HomePage;
+    public rootPage:any = HomePage;
 
-  constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
-    platform.ready().then(() => {
-      // Okay, so the platform is ready and our plugins are available.
-      // Here you can do any higher level native things you might need.
-      statusBar.styleDefault();
-      splashScreen.hide();
-    });
-  }
+    constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
+        platform.ready().then(() => {
+            // Okay, so the platform is ready and our plugins are available.
+            // Here you can do any higher level native things you might need.
+            statusBar.styleDefault();
+            splashScreen.hide();
+        });
+    }
 }
 

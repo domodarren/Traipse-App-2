@@ -12,17 +12,21 @@ import { NearMe } from '../near_me/near_me_design';
 
 //********************************************
 export class HomePage {
-	tab_my_journey: any;
-	tab_near_me: any;
+	tabMyJourney: any;
+	tabNearMe: any;
 
-	current_area: any;
+	currentArea: any;
 
 	constructor(
 		public navCtrl: NavController,
 	) {
-		this.tab_my_journey = MyJourney;
-		this.tab_near_me = NearMe;
+		this.tabMyJourney = MyJourney;
+		this.tabNearMe = NearMe;
 
-		this.current_area = 'Suffok County, VA';
+		this.currentArea = 'Suffok County, VA';
 	}
+
+    chooseArea() {
+        console.log('chooseArea');
+    }
 }

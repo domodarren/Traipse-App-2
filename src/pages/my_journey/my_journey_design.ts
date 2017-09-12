@@ -8,18 +8,17 @@ import { NavController } from 'ionic-angular';
 
 //********************************************
 export class MyJourney {
-	link_text: any;
-	tour_class: any;
+	linkText: any;
+	tourClass: any;
 
-	tour_data = [];
+	tourData = [];
 
 	constructor(
 		public navCtrl: NavController,
 	) {
-		this.link_text = "DOCS";
-		this.tour_class = 'secondary';
+		this.tourClass = 'secondary';
 
-		this.tour_data = [
+		this.tourData = [
 			{
 				'title': 'Explore Staunton',
 				'completed': 82,
@@ -62,14 +61,14 @@ export class MyJourney {
 	}
 
 	//*****************
-	view_tour_details(item) {
+	viewTourDetails(item) {
 		console.log('-----view tour details for ' + item.title);
 		console.log(item);
 	}
 
 	//*****************
 	//need to make this a global function to avoid copy/pasting into each .ts file
-	format_time(time) {
+	formatTime(time) {
 		//round to nearest 15 minute mark
 		time = Math.round(time / 15) * 15;
 

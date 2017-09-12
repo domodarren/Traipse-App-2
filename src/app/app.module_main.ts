@@ -1,35 +1,97 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { ErrorHandler, NgModule } from '@angular/core';
+import { HttpModule } from '@angular/http';
+
 import { IonicApp, IonicErrorHandler, IonicModule } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AndroidPermissions } from '@ionic-native/android-permissions';
 import { Deeplinks } from '@ionic-native/deeplinks';
 
+import { EnvironmentsModule } from './environments/environments.module';
+
 import { MyApp } from './app.component';
 
+import { TraipseData } from '../traipse-data.service';
+
+// pages
+import { IntroPage } from '../pages/intro/intro';
 import { HomePage } from '../pages/home/home';
+import { MyJourney } from '../pages/my_journey/my_journey';
+import { NearMe } from '../pages/near_me/near_me';
+import { ChooseAreaPage } from '../pages/choose_area/choose_area';
+import { ModalAreaMissing } from '../pages/modal_area_missing/modal_area_missing';
+import { TourDetailPage } from '../pages/tour_detail/tour_detail';
+import { CountdownPage } from '../pages/countdown/countdown';
+import { TourPage } from '../pages/tour/tour'; //active tour page
+import { StopDetailPage } from '../pages/stop_detail/stop_detail';
+import { ChallengePage } from '../pages/challenge/challenge';
+import { ModalAnswer } from '../pages/modal_answer/modal_answer';
+import { ModalCertificate } from '../pages/modal_certificate/modal_certificate';
+//partials
+import { TourList } from '../pages/tour_list/tour_list';
+import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. allows us to be able to place a non-interacive version on the TourDetailPage in the future
+
 
 @NgModule({
-  declarations: [
-    MyApp,
-    HomePage
-  ],
-  imports: [
-    BrowserModule,
-    IonicModule.forRoot(MyApp)
-  ],
-  bootstrap: [IonicApp],
-  entryComponents: [
-    MyApp,
-    HomePage
-  ],
-  providers: [
-    StatusBar,
-    SplashScreen,
-    AndroidPermissions,
-    Deeplinks,
-    {provide: ErrorHandler, useClass: IonicErrorHandler}
-  ]
+    declarations: [
+        MyApp,
+        HomePage,
+        IntroPage,
+        MyJourney,
+        NearMe,
+		ChooseAreaPage,
+		ModalAreaMissing,
+		TourDetailPage,
+		TourList,
+		TourMap,
+		CountdownPage,
+		TourPage,
+		StopDetailPage,
+		ChallengePage,
+		ModalAnswer,
+		ModalCertificate,
+    ],
+    imports: [
+        BrowserModule,
+        EnvironmentsModule,
+        HttpModule,
+        IonicModule.forRoot(MyApp)
+    ],
+    bootstrap: [IonicApp],
+    entryComponents: [
+        MyApp,
+		IntroPage,
+
+		MyJourney,
+		NearMe,
+
+		HomePage,
+
+		ChooseAreaPage,
+		ModalAreaMissing,
+
+		TourDetailPage,
+
+		TourList,
+		TourMap,
+
+		CountdownPage,
+
+		TourPage,
+
+		StopDetailPage,
+		ChallengePage,
+		ModalAnswer,
+		ModalCertificate
+    ],
+    providers: [
+        StatusBar,
+        SplashScreen,
+        AndroidPermissions,
+        Deeplinks,
+        TraipseData,
+        {provide: ErrorHandler, useClass: IonicErrorHandler}
+    ]
 })
 export class AppModule {}
