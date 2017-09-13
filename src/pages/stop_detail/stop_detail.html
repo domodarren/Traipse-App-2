@@ -12,12 +12,12 @@
 <ion-content class="light">
 	<ion-slides pager class="image_slideshow" *ngIf="stop.images.length > 0">
 		<ion-slide *ngFor="let item of stop.images">
-			<div class="image" [ngStyle]="{'background-image':format_css_background_url(item.url)}"></div>
+			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(item.url)}"></div>
 		</ion-slide>
 	</ion-slides>
 
 	<div padding>
-		<button ion-button full round margin-bottom color="secondary" *ngIf="show_challenge_button">
+		<button ion-button full round margin-bottom color="secondary" *ngIf="showChallengeButton">
 			<ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
 
 			Take a Challenge
@@ -37,8 +37,8 @@
 		</div>
 
 		<!-- currently on a tour, only show the stop number and tour details -->
-		<div *ngIf="is_on_tour" margin-top class="emphasis">
-			This is the {{format_ordinal(stop.stop_number)}} stop for the tour<br />
+		<div *ngIf="isOnTour" margin-top class="emphasis">
+			This is the {{utils.formatOrdinal(stop.stop_number)}} stop for the tour<br />
 			<strong>{{tour.title}}</strong>
 		</div>
 
@@ -47,7 +47,7 @@
 			<h5 margin-top class="divider">Available Tours</h5>
 
 			<ion-list class="tour_list">
-				<button ion-item *ngFor="let item of stop.tours" (click)="view_tour_details(item)" [ngClass]="item.status">
+				<button ion-item *ngFor="let item of stop.tours" (click)="viewTourDetails(item)" [ngClass]="item.status">
 					<ion-icon name="traipse-asterisk" color="text" *ngIf="item.status != 'completed' && item.featured"></ion-icon>
 					<ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
 
@@ -62,7 +62,7 @@
 
 							<div *ngIf="item.status != 'in_progress'">
 								<span *ngIf="item.category">{{item.category}}</span>
-								<span *ngIf="item.time_to_complete">{{format_time(item.time_to_complete)}}</span>
+								<span *ngIf="item.time_to_complete">{{utils.formatTime(item.time_to_complete)}}</span>
 								<span *ngIf="item.number_of_stops">{{item.number_of_stops}} stop{{item.number_of_stops == 1 ? '' : 's'}}</span>
 							</div>
 						</div>

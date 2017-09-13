@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { HttpModule, Http } from '@angular/http';
+import { Http } from '@angular/http';
 import 'rxjs/add/operator/toPromise';
 
 import { Observable } from 'rxjs/Observable';
@@ -7,7 +7,6 @@ import { BehaviorSubject } from 'rxjs/BehaviorSubject';
 
 import { TraipseGeo } from './traipse-geo.service';
 
-//import * as LocalForage from 'localforage';
 declare var require: Function;
 const lf: any = require('localforage');
 
@@ -24,6 +23,10 @@ export class TraipseData {
 
     currentArea: BehaviorSubject<Object> = new BehaviorSubject(null);
     currentAreaObj: Object = null;
+
+    icons: Object = {
+        mbu: "assets/images/icons/MBU_traipse_color.jpg"
+    };
 
     constructor(
         @Inject(EnvVariables) public envVariables, 
@@ -155,11 +158,28 @@ export class TraipseData {
         .toPromise()
         .then(response => {
             let json = response.json();
-            this.areaBlobs[id] = json['traipseData'];
+            this.areaBlobs[id] = this.processTourIcons(json['traipseData']);
             lf.setItem('cached_areaBlobs', this.areaBlobs);
-            return json['traipseData'];
+            return this.areaBlobs[id];
         })
         .catch(this.handleError);
+    }
+
+    // this is a bit of a hack...
+    private processTourIcons(data) {
+        let template = '<img src="%URL%" width="23" class="tr-icon"></img>';
+        let tours = data['tours'];
+        for(let i=0; i<tours.length; i++) {
+            let matches = tours[i]['name'].match(/^<tr-icon (\w+)>/);
+            if(matches && matches.length > 0) {
+                let icon = this.icons[matches[1]];
+                if(icon) {
+                    tours[i]['name'] = tours[i]['name'].replace(/<tr-icon \w+>/, template.replace('%URL%', icon));
+                }
+            }
+        }
+
+        return data;
     }
 
     private findAreaPath(id: number): string {

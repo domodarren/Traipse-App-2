@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { NavController, Platform } from 'ionic-angular';
-//import { GoogleMap, GoogleMapsEvent, GoogleMapsLatLng } from 'ionic-native';
 
 //https://www.joshmorony.com/integrating-native-google-maps-into-an-ionic-2-application/
 
@@ -11,15 +10,11 @@ import { NavController, Platform } from 'ionic-angular';
 
 //********************************************
 export class NearMe {
-	link_text: any;
-//	map: GoogleMap;
 
 	constructor(
 		public navCtrl: NavController,
 		public platform: Platform
 	) {
-		this.link_text = "DOCS";
-
 		platform.ready().then(() => {
 			this.loadMap();
 		});

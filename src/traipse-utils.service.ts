@@ -36,4 +36,18 @@ export class TraipseUtils {
 	formatCssBackgroundUrl(url) {
 		return "url('" + url + "')";
 	}
+
+	formatOrdinal(number) {
+		//https://stackoverflow.com/questions/13627308/add-st-nd-rd-and-th-ordinal-suffix-to-a-number
+		var suffix = ['th', 'st', 'nd', 'rd'];
+		var v = number % 100;
+
+		return this.humanizeNumber(number) + (suffix[(v-20)%10] || suffix[v] || suffix[0]);
+	}
+
+	humanizeNumber(number) {
+		//https://stackoverflow.com/questions/40661634/formatting-a-number-to-have-commas-at-every-1000-factor
+		return (number).toLocaleString('en');
+	}
+
 }

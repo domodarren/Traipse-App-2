@@ -41,9 +41,13 @@ export class TourDetailPage {
         let that = this;
         let list = [];
         let discard = this.tour['locations'].map(function(locId) {
-            that.traipseData.getLocation(locId).then(loc => list.push(loc));
+            that.traipseData.getLocation(locId).then(loc => {
+                if(loc) {
+                    list.push(loc)
+                }
+            });
         });
-        
+
         this.locations = list;
     }
     

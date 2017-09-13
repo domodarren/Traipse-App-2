@@ -6,7 +6,7 @@ import { TourDetailPage } from '../tour_detail/tour_detail';
 
 @Component({
 	selector: 'page-my_journey',
-	templateUrl: 'my_journey.html'
+    templateUrl: 'my_journey.html'
 })
 
 export class MyJourney {
@@ -25,7 +25,6 @@ export class MyJourney {
         this.tourDetailPage = TourDetailPage;
 
         this.traipseData.getCurrentArea().subscribe(area => {
-            console.log('my_journey saw area', area);
             if(area) this.updateTourData(area);
         });
 	}

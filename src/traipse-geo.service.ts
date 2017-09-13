@@ -4,6 +4,9 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { Injectable, Inject } from '@angular/core';
 import { EnvVariables } from './app/environments/environments.token';
 
+import { Observable } from 'rxjs/Observable';
+import { BehaviorSubject } from 'rxjs/BehaviorSubject';
+
 @Injectable()
 export class TraipseGeo {
     testStartCoords: Object = {
@@ -46,6 +49,21 @@ export class TraipseGeo {
                 }
             };
             return Promise.resolve(response);
+        }
+    }
+    watchPosition() {
+        if(this.whichTest == null) {
+            return this.geolocation.watchPosition();
+        } else {
+            let emitter: BehaviorSubject<Object> = new BehaviorSubject(null);
+            let response = {
+                coords: {
+                    latitude: this.testStartCoords[this.whichTest].lat,
+                    longitude: this.testStartCoords[this.whichTest].lng
+                }
+            };
+            emitter.next(response);
+            return emitter.asObservable();
         }
     }
 

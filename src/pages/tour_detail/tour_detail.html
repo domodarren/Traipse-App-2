@@ -1,3 +1,8 @@
+<ion-header>
+    <ion-navbar color="primary">
+        <div class="bar bar-header" [innerHTML]="tour.name"></div>
+    </ion-navbar>
+</ion-header>
 <ion-content class="light" *ngIf="tour">
 	<div class="tour_sponsor" (click)="view_sponsor()" *ngIf="tour.sponsor && tour.sponsor.image">
 		<div class="sub_label">Sponsored by</div>
@@ -53,7 +58,7 @@
 
 		<h5 class="divider">Stops</h5>
 
-		<ion-list class="stops_list">
+        <ion-list class="stops_list" *ngIf="locations && locations.length > 0">
 			<div ion-item *ngFor="let loc of locations" [ngClass]="loc.status">
 				<ion-icon name="traipse-map-pin" color="text" *ngIf="loc.type != 'bonus' && loc.status != 'completed'"></ion-icon>
 				<ion-icon name="traipse-bonus" color="text" *ngIf="loc.type == 'bonus' && loc.status != 'completed'"></ion-icon>

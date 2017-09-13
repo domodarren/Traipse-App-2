@@ -8,6 +8,8 @@ import { StatusBar } from '@ionic-native/status-bar';
 import { AndroidPermissions } from '@ionic-native/android-permissions';
 import { Deeplinks } from '@ionic-native/deeplinks';
 import { Geolocation } from '@ionic-native/geolocation';
+import { AgmCoreModule } from '@agm/core';
+import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -53,12 +55,16 @@ import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. 
 		StopDetailPage,
 		ChallengePage,
 		ModalAnswer,
-		ModalCertificate,
+		ModalCertificate
     ],
     imports: [
         BrowserModule,
         EnvironmentsModule,
         HttpModule,
+        AgmCoreModule.forRoot({
+            apiKey: 'AIzaSyD2RXPsOgjrrk4eUCoh00fJKeQ2d7oz-8s'
+        }),
+        AgmJsMarkerClustererModule,
         IonicModule.forRoot(MyApp)
     ],
     bootstrap: [IonicApp],

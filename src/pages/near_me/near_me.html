@@ -1,6 +1,20 @@
 <ion-content class="dark no-scroll light">
-	<div id="map">
-		<h3 no-margin padding>[[ map goes here ]]</h3>
-		<h5>[[ convert this to a partial ]]</h5>
-	</div>
+    <agm-map [latitude]="lat" [longitude]="lng" [zoom]="zoom">
+        <agm-marker 
+            iconUrl="assets/images/markers/gpsloc-sm.png"
+            [zIndex]="myZIndex"
+            [latitude]="myLat" 
+            [longitude]="myLng">
+        </agm-marker><!-- me -->
+
+        <agm-marker-cluster imagePath="assets/images/markers/m">
+            <agm-marker *ngFor="let loc of locations" 
+                iconUrl="assets/images/markers/location-incomplete-sm.png"
+                [title]="loc.name"
+                [latitude]="loc.lat" 
+                [longitude]="loc.lng"
+                (markerClick)="openLocation(loc.id)">
+            </agm-marker>
+        </agm-marker-cluster>
+    </agm-map>
 </ion-content>
