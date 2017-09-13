@@ -1,6 +1,6 @@
 <ion-content padding class="dark">
-	<h5 class="divider">Achievements</h5>
-	<div margin text-left>[[ to add later ]]</div>
+	<h5 class="divider" *ngIf="showAchievements">Achievements</h5>
+	<div margin text-left *ngIf="showAchievements">[[ to add later ]]</div>
 
 	<h5 class="divider">Available Tours</h5>
 
@@ -12,7 +12,7 @@
 			<ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
 
 			<div class="info">
-				<div class="label">{{item.title}}</div>
+				<div class="label">{{item.name}}</div>
 
 				<div class="sub_label">
 					<div *ngIf="item.status == 'in_progress'">
@@ -22,8 +22,8 @@
 
 					<div *ngIf="item.status != 'in_progress'">
 						<span *ngIf="item.category">{{item.category}}</span>
-						<span *ngIf="item.time_to_complete">{{formatTime(item.time_to_complete)}}</span>
-						<span *ngIf="item.number_of_stops">{{item.number_of_stops}} stop{{item.number_of_stops == 1 ? '' : 's'}}</span>
+						<span *ngIf="item.duration">{{utils.formatTime(item.duration)}}</span>
+						<span *ngIf="item.locations.length">{{item.locations.length}} stop{{item.locations.length == 1 ? '' : 's'}}</span>
 					</div>
 				</div>
 			</div>

@@ -33,20 +33,22 @@ export class HomePage {
     // ionic's function that will fire when the view loads
     ionViewDidLoad() {
         this.traipseData.getAreas().then(data => {
-            // test that the data is coming back OK
-            this.traipseData.setCurrentArea(data['all'][0].id);
-
-            this.currentArea = data['all'][0].name;
-            this.currentAreaId = data['all'][0].id;
+            if(data['near'] && data['near'].length > 0) {
+                console.log('found NEAR area:',data['near'][0]);
+                this.traipseData.setCurrentArea(data['near'][0].id);
+            } else {
+                this.chooseArea();
+            }
         });
-    }
 
-    ionViewWillEnter() {
-        let area = this.traipseData.getCurrentArea();
-        console.log(area);
-        if(!area) return;
-        this.currentArea = area['name'];
-        this.currentAreaId = area['id'];
+        // this observable subscription maintains the current area
+        this.traipseData.getCurrentArea().subscribe(area => {
+            console.log('got area from observable', area);
+            if(area !== null) {
+                this.currentArea = area['name'];
+                this.currentAreaId = area['id'];
+            }
+        });
     }
 
     chooseArea() {

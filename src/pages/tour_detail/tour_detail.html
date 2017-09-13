@@ -1,4 +1,4 @@
-<ion-content class="light">
+<ion-content class="light" *ngIf="tour">
 	<div class="tour_sponsor" (click)="view_sponsor()" *ngIf="tour.sponsor && tour.sponsor.image">
 		<div class="sub_label">Sponsored by</div>
 		<div class="image">
@@ -9,17 +9,20 @@
 		</div>
 	</div>
 
-	<ion-slides pager class="image_slideshow" *ngIf="tour.images.length > 0">
-		<ion-slide *ngFor="let item of tour.images">
-			<div class="image" [ngStyle]="{'background-image':format_css_background_url(item.url)}"></div>
+    <ion-slides pager class="image_slideshow" *ngIf="tour.image">
+        <ion-slide>
+			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(tour.image)}"></div>
 		</ion-slide>
+        <ion-slide *ngFor="let image of tour.gallery_images">
+			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(image.url)}"></div>
+        </ion-slide>
 	</ion-slides>
 
 	<div padding>
 		<h6 class="divider normal_case light">
 			<span *ngIf="tour.category">{{tour.category}}</span>
-			<span *ngIf="tour.time_to_complete" class="emphasis">{{format_time(tour.time_to_complete)}}</span>
-			<span *ngIf="tour.number_of_stops">{{tour.number_of_stops}} stop{{tour.number_of_stops == 1 ? '' : 's'}}</span>
+			<span *ngIf="tour.duration" class="emphasis">{{utils.formatTime(tour.duration)}}</span>
+			<span *ngIf="tour.locations.length">{{tour.locations.length}} stop{{tour.locations.length == 1 ? '' : 's'}}</span>
 		</h6>
 
 		<div class="rating small">
@@ -51,12 +54,12 @@
 		<h5 class="divider">Stops</h5>
 
 		<ion-list class="stops_list">
-			<div ion-item *ngFor="let item of tour.stops" [ngClass]="item.status">
-				<ion-icon name="traipse-map-pin" color="text" *ngIf="item.type != 'bonus' && item.status != 'completed'"></ion-icon>
-				<ion-icon name="traipse-bonus" color="text" *ngIf="item.type == 'bonus' && item.status != 'completed'"></ion-icon>
-				<ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
+			<div ion-item *ngFor="let loc of locations" [ngClass]="loc.status">
+				<ion-icon name="traipse-map-pin" color="text" *ngIf="loc.type != 'bonus' && loc.status != 'completed'"></ion-icon>
+				<ion-icon name="traipse-bonus" color="text" *ngIf="loc.type == 'bonus' && loc.status != 'completed'"></ion-icon>
+				<ion-icon name="traipse-checkmark" color="text" *ngIf="loc.status == 'completed'"></ion-icon>
 
-				<div class="info">{{item.title}}</div>
+				<div class="info">{{loc.name}}</div>
 			</div>
 		</ion-list>
 
@@ -69,6 +72,6 @@
 			<span *ngIf="tour.status == 'in_progress'">Continue the journey</span>
 			<span *ngIf="tour.status == 'completed'">Redo the journey</span>
 		</button>
-		<button ion-button full color="faded" class="normal_case">Nah, maybe some other time</button>
+		<button ion-button full color="faded" class="normal_case" (click)="navCtrl.pop()">Nah, maybe some other time</button>
 	</div>
 </ion-content>

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
+import { TraipseUtils } from '../../traipse-utils.service';
 
 @Component({
 	selector: 'page-my_journey',
@@ -15,45 +16,46 @@ export class MyJourney {
 
 	constructor(
 		public navCtrl: NavController,
+        public utils: TraipseUtils
 	) {
 		this.tourClass = 'secondary';
 
 		this.tourData = [
 			{
-				'title': 'Explore Staunton',
+				'name': 'Explore Staunton',
 				'completed': 82,
 				'score': '185',
 				'status': 'in_progress', //for simplicity, i didn't include all the data points for in_progress items since the template won't show them
 				'featured': true
 			},
 			{
-				'title': 'A road less traveled',
+				'name': 'A road less traveled',
 				'completed': 26,
 				'score': '35',
 				'status': 'in_progress'
 			},
 			{
-				'title': 'Tour the lake',
+				'name': 'Tour the lake',
 				'category': 'Exploring',
 				'time_to_complete': 45, //in minutes
-				'number_of_stops': 5,
+				'locations': [1,2,3,4,5],
 				'score': '',
 				'status': 'ready',
 				'featured': true
 			},
 			{
-				'title': 'American Classic',
+				'name': 'American Classic',
 				'category': 'Foodie',
 				'time_to_complete': 143, //135, //in minutes
-				'number_of_stops': 6,
+				'locations': [1,2,3,4,5,6],
 				'score': '',
 				'status': 'ready'
 			},
 			{
-				'title': 'Win a Suffolk Farmer’s Market Gift Card',
+				'name': 'Win a Suffolk Farmer’s Market Gift Card',
 				'category': 'Contest',
 				'time_to_complete': 75, //in minutes
-				'number_of_stops': 8,
+				'locations': [1,2,3,4,5,643,4,5],
 				'score': '275',
 				'status': 'completed'
 			},
@@ -64,29 +66,5 @@ export class MyJourney {
 	viewTourDetails(item) {
 		console.log('-----view tour details for ' + item.title);
 		console.log(item);
-	}
-
-	//*****************
-	//need to make this a global function to avoid copy/pasting into each .ts file
-	formatTime(time) {
-		//round to nearest 15 minute mark
-		time = Math.round(time / 15) * 15;
-
-		var label = '';
-
-		var hours = time / 60; //Math.floor(time / 60);
-		var minutes = (time % 60); //ignore any hours
-
-		if (hours >= 1) {
-			//hours
-			label = "" + hours + ' hour';
-			label += (hours == 1) ? '' : 's';
-		} else {
-			//minutes
-			label = "" + minutes + ' minute';
-			label += (minutes == 1) ? '' : 's';
-		}
-
-		return label;
 	}
 }

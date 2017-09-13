@@ -1,5 +1,8 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
+import { TraipseData } from '../../traipse-data.service';
+import { TraipseUtils } from '../../traipse-utils.service';
+import { TourDetailPage } from '../tour_detail/tour_detail';
 
 @Component({
 	selector: 'page-my_journey',
@@ -10,79 +13,36 @@ export class MyJourney {
 	tourClass: string;
     tourData: Array<Object> = [];
     showListHeaders: boolean = false;
+    showAchievements: boolean = false;
+    tourDetailPage: any;
 
-	constructor(public navCtrl: NavController) {
+    constructor(
+        public navCtrl: NavController, 
+        public traipseData: TraipseData,
+        public utils: TraipseUtils
+    ) {
 		this.tourClass = 'secondary';
+        this.tourDetailPage = TourDetailPage;
 
-		this.tourData = [
-			{
-				'title': '123 Explore Staunton',
-				'completed': 82,
-				'score': '185',
-				'status': 'in_progress', //for simplicity, i didn't include all the data points for in_progress items since the template won't show them
-				'featured': true
-			},
-			{
-				'title': 'A road less traveled',
-				'completed': 26,
-				'score': '35',
-				'status': 'in_progress'
-			},
-			{
-				'title': 'Tour the lake',
-				'category': 'Exploring',
-				'time_to_complete': 45, //in minutes
-				'number_of_stops': 5,
-				'score': '',
-				'status': 'ready',
-				'featured': true
-			},
-			{
-				'title': 'American Classic',
-				'category': 'Foodie',
-				'time_to_complete': 143, //135, //in minutes
-				'number_of_stops': 6,
-				'score': '',
-				'status': 'ready'
-			},
-			{
-				'title': 'Win a Suffolk Farmer’s Market Gift Card',
-				'category': 'Contest',
-				'time_to_complete': 75, //in minutes
-				'number_of_stops': 8,
-				'score': '275',
-				'status': 'completed'
-			},
-		];
+        this.traipseData.getCurrentArea().subscribe(area => {
+            console.log('my_journey saw area', area);
+            if(area) this.updateTourData(area);
+        });
 	}
+
+    private updateTourData(area: Object): void {
+        this.traipseData.getToursForArea(area['id']).then(tours => {
+            this.tourData = tours;
+        });
+    }
 
 	//*****************
-	viewTourDetails(item) {
-		console.log('-----view tour details for ' + item.title);
-		console.log(item);
+	viewTourDetails(item: Object) {
+        // this 'parent.parent' nav controller path will be the
+        // root nav controller (since we're in a tab)
+        this.navCtrl.parent.parent.push(this.tourDetailPage, {
+            id: item['id']
+        });
 	}
 
-	//*****************
-	//need to make this a global function to avoid copy/pasting into each .ts file
-	formatTime(time) {
-		//round to nearest 15 minute mark
-		time = Math.round(time / 15) * 15;
-
-		var label = '';
-
-		var hours = time / 60; //Math.floor(time / 60);
-		var minutes = (time % 60); //ignore any hours
-
-		if (hours >= 1) {
-			//hours
-			label = "" + hours + ' hour';
-			label += (hours == 1) ? '' : 's';
-		} else {
-			//minutes
-			label = "" + minutes + ' minute';
-			label += (minutes == 1) ? '' : 's';
-		}
-
-		return label;
-	}
 }

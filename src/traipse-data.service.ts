@@ -2,6 +2,11 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpModule, Http } from '@angular/http';
 import 'rxjs/add/operator/toPromise';
 
+import { Observable } from 'rxjs/Observable';
+import { BehaviorSubject } from 'rxjs/BehaviorSubject';
+
+import { TraipseGeo } from './traipse-geo.service';
+
 //import * as LocalForage from 'localforage';
 declare var require: Function;
 const lf: any = require('localforage');
@@ -11,59 +16,97 @@ import { EnvVariables } from './app/environments/environments.token';
 @Injectable()
 export class TraipseData {
     areas: Object = null;
-    areaBlobs: Object = null;
+    areaBlobs: Object = {};
     areasLocalized: boolean = false;
 
     lat: number = -9999;
     lng: number = -9999;
 
-    currentArea: Object = null; //this is used several views, so store it centrally where we can all agree
+    currentArea: BehaviorSubject<Object> = new BehaviorSubject(null);
+    currentAreaObj: Object = null;
 
-    constructor(@Inject(EnvVariables) public envVariables, private http: Http) {
+    constructor(
+        @Inject(EnvVariables) public envVariables, 
+        private http: Http,
+        private traipseGeo: TraipseGeo
+    ) {
         lf.config({
             name: 'traipse-data'
         });
     }
 
+    // use this to set the area based on UI interaction
+    // updates the currentArea Observable, which basically acts
+    // as a message bus to inform any interested views about changes to
+    // the current area...
     setCurrentArea(areaId: number): void {
         if(!this.areas || !this.areas['all']) return;
 
         for(let i=0; i<this.areas['all'].length; i++) {
             if(this.areas['all'][i].id == areaId) {
-                this.currentArea = this.areas['all'][i];
+                this.currentAreaObj = this.areas['all'][i];
                 break;
             }
         }
+        this.currentArea.next(this.currentAreaObj);
     }
     
-    getCurrentArea(): Object {
-        return this.currentArea;
-    }
-
-    setCoords(lat: number, lng: number): void {
-        this.lat = lat;
-        this.lng = lng;
+    getCurrentArea(): Observable<Object> {
+        return this.currentArea.asObservable();
     }
 
     getToursForArea(areaId: number): Promise<Object[]> {
-        if(!this.areaBlobs || !this.areaBlobs['areaId']) {
-            return this.getArea(areaId).then(data => data['tours'] as Object);
+        if(!this.areaBlobs || !this.areaBlobs[areaId]) {
+            console.log('getToursForArea: asking for network fetch',this.areaBlobs);
+            return this.getArea(areaId).then(data => { 
+                return data['tours'];
+            });
         }
         return Promise.resolve(this.areaBlobs[areaId]['tours']);
     }
 
     getLocationsForArea(areaId: number): Promise<Object[]> {
-        if(!this.areaBlobs || !this.areaBlobs['areaId']) {
-            return this.getArea(areaId).then(data => data['locations'] as Object);
+        if(!this.areaBlobs || !this.areaBlobs[areaId]) {
+            return this.getArea(areaId).then(data => {
+                return data['locations'];
+            });
         }
         return Promise.resolve(this.areaBlobs[areaId]['locations']);
     }
 
+    // gets requested location from the CURRENT area
+    getLocation(locationId: number): Promise<Object> {
+        if(this.currentAreaObj == null) return Promise.resolve(null);
+
+        let areaId = this.currentAreaObj['id'];
+        return this.getLocationsForArea(areaId).then(data => {
+            for(let i=0; i<data.length; i++) {
+                if(data[i]['id'] == locationId) return data[i];
+            }
+            return null; //not found
+        });
+    }
+
+    // gets requested tour by ID - must be in the current area!
+    getTour(tourId: number): Promise<Object> {
+        if(this.currentAreaObj == null) return Promise.resolve(null);
+
+        let areaId = this.currentAreaObj['id'];
+        return this.getToursForArea(areaId).then(data => {
+            for(let i=0; i<data.length; i++) {
+                if(data[i]['id'] == tourId) return data[i];
+            }
+            return null; //not found
+        });
+    }
+
     getArea(id: number): Promise<Object> {
         return this.getAreas().then(data => {
-            if(!this.areaBlobs[id]) {
+            if(!this.areaBlobs || !this.areaBlobs[id]) {
                 return this.getBlobForArea(id)
-                .then(data => data as Object);
+                    .then(data => {
+                        return data;
+                    });
             } else {
                 return Promise.resolve(this.areaBlobs[id]);
             }
@@ -72,21 +115,19 @@ export class TraipseData {
 
     getAreas(force: boolean = false): Promise<Object> {
         if(!this.areas || force) {
-            if(this.lat != -9999 && this.lng != -9999) {
-                return this.getAreaList(this.lat, this.lng);
-            } else {
+            return this.traipseGeo.getPosition().then(resp => {
+                this.lat = resp.coords.latitude;
+                this.lng = resp.coords.longitude;
                 return this.getAreaList();
-            }
+            });
         } else {
             return Promise.resolve(this.areas);
         }
     }
 
-    private getAreaList(lat?: number, lng?: number): Promise<Object> {
+    private getAreaList(): Promise<Object> {
         let areasUrl = this.envVariables.apiEndpoint + '/api/v2/methods/areas';
-        if(lat && lng) {
-            areasUrl = areasUrl + '?lat='+lat+'&lng='+lng;
-        }
+        areasUrl = areasUrl + '?lat='+this.lat+'&lng='+this.lng;
 
         return this.http.get(areasUrl)
         .toPromise()
@@ -108,13 +149,15 @@ export class TraipseData {
         }
 
         let blobUrl = this.envVariables.apiEndpoint + path;
+        console.log(blobUrl);
 
         return this.http.get(blobUrl)
         .toPromise()
         .then(response => {
-            this.areaBlobs['id'] = response['traipseData'];
+            let json = response.json();
+            this.areaBlobs[id] = json['traipseData'];
             lf.setItem('cached_areaBlobs', this.areaBlobs);
-            return response['traipseData'];
+            return json['traipseData'];
         })
         .catch(this.handleError);
     }

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, NavParams } from 'ionic-angular';
 
 @Component({
 	selector: 'page-tour_detail',
@@ -12,12 +12,13 @@ export class TourDetailPage {
 	tour: any;
 
 	constructor(
-		public navCtrl: NavController
+		public navCtrl: NavController,
+        public navParams: NavParams
 	) {
 		this.link_text = "DOCS";
 
 		this.tour = {
-			'title': 'Explore Staunton',
+			'name': 'Explore Staunton',
 			'description': '<p>An introduction to the <strong>City of Staunton</strong> - some of its major landmarks and attractions, as well as a sampling of the local businesses that help make it so unique. While you can take the stops in any order, walking can be minimized if you consult the map view.</p><p><em>NOTE: Some stops may not be available at all times due to store hours. If you encounter a stop that is inaccessible, please skip it and return at a later time to complete the tour.</em></p>',
 			'area': 'Staunton, VA',
 			'category': 'Contest',
@@ -37,16 +38,16 @@ export class TourDetailPage {
 				{'url':'assets/images/placeholder/stop_003.jpg', 'width':320, 'height':240}
 			],
 			'stops': [
-				{'type':'stop', 'title':'The Depot Grille', 'score':0, 'status':'completed'},
-				{'type':'stop', 'title':'Shenandoah Valley Brewing Co.', 'score':0, 'status':'completed'},
-				{'type':'stop', 'title':'Sunspots Gallery with a really long title that should wrap', 'score':0, 'status':'in_progress'},
-				{'type':'stop', 'title':'Elder Antique Cars', 'score':0, 'status':'ready'},
-				{'type':'stop', 'title':'August Co. Courthouse', 'score':0, 'status':'ready'},
-				{'type':'stop', 'title':'PC6-Historic Train Caboose', 'score':0, 'status':'ready'},
-				{'type':'stop', 'title':'The Wine Cellar', 'score':0, 'status':'ready'},
-				{'type':'stop', 'title':'Statler Bros. Tribute', 'score':0, 'status':'ready'},
-				{'type':'bonus', 'title':'Staunton Rail Depot', 'score':0, 'status':'ready'},
-				{'type':'bonus', 'title':'Pufferbellies Toys & Books', 'score':0, 'status':'completed'}
+				{'type':'stop', 'name':'The Depot Grille', 'score':0, 'status':'completed'},
+				{'type':'stop', 'name':'Shenandoah Valley Brewing Co.', 'score':0, 'status':'completed'},
+				{'type':'stop', 'name':'Sunspots Gallery with a really long title that should wrap', 'score':0, 'status':'in_progress'},
+				{'type':'stop', 'name':'Elder Antique Cars', 'score':0, 'status':'ready'},
+				{'type':'stop', 'name':'August Co. Courthouse', 'score':0, 'status':'ready'},
+				{'type':'stop', 'name':'PC6-Historic Train Caboose', 'score':0, 'status':'ready'},
+				{'type':'stop', 'name':'The Wine Cellar', 'score':0, 'status':'ready'},
+				{'type':'stop', 'name':'Statler Bros. Tribute', 'score':0, 'status':'ready'},
+				{'type':'bonus', 'name':'Staunton Rail Depot', 'score':0, 'status':'ready'},
+				{'type':'bonus', 'name':'Pufferbellies Toys & Books', 'score':0, 'status':'completed'}
 			]
 		};
 	}
@@ -77,9 +78,6 @@ export class TourDetailPage {
 
 	//*****************
 	//need to make this a global function to avoid copy/pasting into each .ts file
-	format_css_background_url(url) {
-		return "url('" + url + "')";
-	}
 
 	//*****************
 	view_sponsor(item) {

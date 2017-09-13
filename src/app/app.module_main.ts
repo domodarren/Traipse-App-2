@@ -7,12 +7,15 @@ import { SplashScreen } from '@ionic-native/splash-screen';
 import { StatusBar } from '@ionic-native/status-bar';
 import { AndroidPermissions } from '@ionic-native/android-permissions';
 import { Deeplinks } from '@ionic-native/deeplinks';
+import { Geolocation } from '@ionic-native/geolocation';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
 import { MyApp } from './app.component';
 
 import { TraipseData } from '../traipse-data.service';
+import { TraipseUtils } from '../traipse-utils.service';
+import { TraipseGeo } from '../traipse-geo.service';
 
 // pages
 import { IntroPage } from '../pages/intro/intro';
@@ -90,7 +93,10 @@ import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. 
         SplashScreen,
         AndroidPermissions,
         Deeplinks,
+        Geolocation,
         TraipseData,
+        TraipseUtils,
+        TraipseGeo,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })

@@ -1,1 +1,1 @@
-app.module_design.ts
+app.module_main.ts
