@@ -39,6 +39,10 @@ export class ChallengePage {
         }
     }
 
+    ionViewDidEnter() {
+        this.traipseData.timestampChallenge(this.challenge.id);
+    }
+
     //*****************
     useHint() {
         //activate the next hint
@@ -99,17 +103,22 @@ export class ChallengePage {
         //for the design page, i'm just going to test against the correct_answer (and not walk through the list of answers)
         let isCorrectAnswer = false;
 
+        let solutionId: number;
         switch(this.challenge.challenge_type) {
             case 'text':
-                if (this.challenge.answers.indexOf(this.response.answer.toLowerCase()) > -1) {isCorrectAnswer = true;}
+                for(let sol of this.challenge.solutions) {
+                    if(sol.text.toLowerCase() == this.response.answer.toLowerCase()) {
+                        solutionId = sol.id;
+                        isCorrectAnswer = true;
+                        break;
+                    }
+                }
+                //if (this.challenge.answers.indexOf(this.response.answer.toLowerCase()) > -1) {isCorrectAnswer = true;}
                 break;
         }
 
         //not correct, show invalid popup and reduce score
         if (!isCorrectAnswer) {
-            //reduce score (not sure if darren wants to do this or not)
-            if (this.challenge.points > 100) {this.updatePoints(this.challenge.points - 100);}
-
             var buttons = [];
             if (this.challenge.hints_left > 0) {
                 buttons.push({
@@ -143,7 +152,9 @@ export class ChallengePage {
             return;
         }
 
-        this.traipseData.solveChallenge(this.challenge.id);
+        //
+
+        this.traipseData.solveChallenge(this.challenge.id, solutionId);
 
         //show answer modal
         let myModal = this.modalCtrl.create(ModalAnswer, {

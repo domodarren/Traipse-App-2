@@ -52,6 +52,13 @@ export class HomePage {
             if(area !== null) {
                 this.currentArea = area['name'];
                 this.currentAreaId = area['id'];
+
+                // load user data - will silently do nothing if not logged in
+                // if we're waiting to be logged in, it should work by now
+                this.traipseData
+                    .loadData()
+                    .then(() => console.log('player data load'))
+                    .catch((e) => console.log('data load failed',e));
             }
         });
     }

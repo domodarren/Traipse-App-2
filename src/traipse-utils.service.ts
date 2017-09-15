@@ -1,5 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { EnvVariables } from './app/environments/environments.token';
+import { Headers } from '@angular/http';
 
 @Injectable()
 export class TraipseUtils {
@@ -49,5 +50,11 @@ export class TraipseUtils {
 		//https://stackoverflow.com/questions/40661634/formatting-a-number-to-have-commas-at-every-1000-factor
 		return (number).toLocaleString('en');
 	}
+
+    postHeaders() {
+        let headers = new Headers();
+        headers.append('Content-Type', 'application/x-www-form-urlencoded');
+        return headers;
+    }
 
 }

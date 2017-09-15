@@ -13,6 +13,7 @@ import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 import { HaversineService } from 'ng2-haversine';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { Facebook } from '@ionic-native/facebook';
+import { Device } from '@ionic-native/device';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -44,6 +45,8 @@ import { AccountPage } from '../pages/account/account';
 import { Login } from '../pages/login/login';
 import { Signup } from '../pages/signup/signup';
 
+declare var require: Function;
+const lf: any = require('localforage');
 
 @NgModule({
     declarations: [
@@ -120,7 +123,14 @@ import { Signup } from '../pages/signup/signup';
         HaversineService,
         Facebook,
         GooglePlus,
+        Device,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })
-export class AppModule {}
+export class AppModule {
+    constructor() {
+        lf.config({
+            name: 'traipse-data'
+        });
+    }
+}

@@ -16,7 +16,6 @@ export class MyJourney {
     tourData: Array<Object> = [];
     showListHeaders: boolean = false;
     showAchievements: boolean = false;
-    loggedIn: boolean = true;
 
     loading: any;
     tourDetailPage: any;
@@ -45,10 +44,6 @@ export class MyJourney {
             }
         });
 	}
-
-    ionViewWillEnter() {
-        this.loggedIn = this.traipseUser.isLoggedIn();
-    }
 
     private updateTourData(area: Object): void {
         this.traipseData.getToursForArea(area['id']).then(tours => {
