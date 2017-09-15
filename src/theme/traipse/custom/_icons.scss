@@ -97,6 +97,30 @@ ion-icon {
 		}
 	}
 
+	&[class*="traipse-facebook"] {
+		$url: url-encode($svg_traipse_facebook);
+
+		margin: {
+			right: 2px;
+		}
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-google"] {
+		$url: url-encode($svg_traipse_google);
+
+		margin: {
+			right: 2px;
+		}
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
 	&[class*="traipse-hint"] {
 		$url: url-encode($svg_traipse_hint);
 
@@ -133,8 +157,28 @@ ion-icon {
 		}
 	}
 
+	&[class*="traipse-menu"] {
+		$url: url-encode($svg_traipse_menu);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
 	&[class*="traipse-quiz"] {
 		$url: url-encode($svg_traipse_quiz);
+
+		margin: {
+			right: 2px;
+		}
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-twitter"] {
+		$url: url-encode($svg_traipse_twitter);
 
 		margin: {
 			right: 2px;

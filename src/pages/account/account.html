@@ -1,0 +1,16 @@
+<ion-header>
+	<ion-navbar color="primary">
+		<button ion-button menuToggle>
+			<ion-icon name="menu" color="text"></ion-icon>
+		</button>
+
+		<ion-title>My Account</ion-title>
+	</ion-navbar>
+</ion-header>
+
+<ion-content>
+	<ion-tabs tabsPlacement="top" class="tabs-stable tabs-icon-top">
+		<ion-tab [root]="tabLogin" tabTitle="Login"></ion-tab>
+		<ion-tab [root]="tabSignup" tabTitle="Signup"></ion-tab>
+	</ion-tabs>
+</ion-content>

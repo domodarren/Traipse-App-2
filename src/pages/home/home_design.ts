@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { App, MenuController, NavController } from 'ionic-angular';
 
 //tab content
 import { MyJourney } from '../my_journey/my_journey_design';
@@ -19,11 +19,14 @@ export class HomePage {
 
 	constructor(
 		public navCtrl: NavController,
+		public menu: MenuController
 	) {
 		this.tabMyJourney = MyJourney;
 		this.tabNearMe = NearMe;
 
 		this.currentArea = 'Suffok County, VA';
+
+		menu.enable(true);
 	}
 
     chooseArea() {

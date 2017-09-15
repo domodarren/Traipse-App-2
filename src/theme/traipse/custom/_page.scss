@@ -26,6 +26,53 @@ modal-certificate {
 	}
 }
 
+page-account {
+	.split_buttons {
+		margin: {
+			right: 0px;
+			left: 0px;
+		}
+		padding: 0px;
+
+		ion-row {
+			ion-col:first-child {
+				padding: {
+					left: 0px;
+				}
+			}
+
+			ion-col:last-child {
+				padding: {
+					right: 0px;
+				}
+			}
+		}
+	}
+
+	ion-item {
+		&.item-input {
+			margin: {
+				right: 0px !important;
+				left: 0px !important;
+			}
+		}
+
+		&.item-block {
+			.item-inner {
+				padding: {
+					right: 0px !important;
+				}
+
+				ion-label {
+					margin: {
+						right: 0px !important;
+					}
+				}
+			}
+		}
+	}
+}
+
 page-challenge {
 	.image_slideshow {
 		height: 38%; //more than normal since the header and footer take up space
@@ -56,6 +103,10 @@ page-choose_area {
 		background: {
 			color: get_color(form_background) !important;
 		}
+	}
+
+	.sub_label {
+		color: mix(get_color(text), get_color(primary), 50%);
 	}
 }
 

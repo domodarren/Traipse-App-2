@@ -23,6 +23,7 @@ export class ChooseAreaPage {
 		public navCtrl: NavController,
 	) {
 		this.hasSearchQuery = false;
+		this.hideBackButton = false;
 
 		//fake a search for chicago
 		this.currentArea = 'Suffok County, VA';
