@@ -1,15 +1,181 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { AlertController, ModalController, NavController, NavParams } from 'ionic-angular';
+import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseData } from '../../traipse-data.service';
+import { ModalAnswer } from '../modal_answer/modal_answer';
 
 @Component({
-	selector: 'page-challenge',
-	templateUrl: 'challenge.html'
+    selector: 'page-challenge',
+    templateUrl: 'challenge.html'
 })
 
 export class ChallengePage {
-	link_text: any;
+    challenge: any;
+    response: any;
 
-	constructor(public navCtrl: NavController) {
-		this.link_text = "docs";
-	}
+    showIncorrect: any;
+    scoreTimer: any; //used for score changes
+
+    constructor(
+        public alertCtrl: AlertController,
+        public modalCtrl: ModalController,
+        public navCtrl: NavController,
+        public navParams: NavParams,
+        private utils: TraipseUtils,
+        private traipseData: TraipseData
+    ) {
+        this.scoreTimer = null;
+        this.showIncorrect = false;
+        if(this.navParams.get('challengeData')) {
+            this.challenge = this.decorateChallenge(this.navParams.get('challengeData'));
+        } else {
+            console.log('no challenge data passed, will cause problems');
+        }
+
+        console.log(this.challenge);
+
+        this.response = {
+            'answer': ''
+        }
+    }
+
+    //*****************
+    useHint() {
+        //activate the next hint
+        for(let i=0; i<this.challenge.hints.length; i++) {
+            if (this.challenge.hints[i].status != 'active') {
+                this.challenge.hints[i].status = 'active';
+
+                //reduce score
+                this.updatePoints(this.challenge.points - this.challenge.points_per_hint);
+
+                // tell data store about it
+                this.traipseData.useHint(this.challenge.hints[i].id);
+
+                break;
+            }
+        }
+
+        this.challenge.hints_left--;
+    }
+
+    //*****************
+    updatePoints(points) {
+        //function could be improved on as it can sometimes dip below the value and then back up
+
+        //change to this points right away (to make sure score reflects even if animation isn't done yet)
+        this.challenge.points = points;
+
+        //clear timer
+        this.clearScoreTimer();
+
+        this.scoreTimer = setInterval(() => {
+            var points = Math.floor(this.challenge.points_shown + ((this.challenge.points - this.challenge.points_shown) / 10));
+
+            //close enough, stop timer and set to final score
+            if (points > this.challenge.points - 5 && points < this.challenge.points + 5) {
+                points = this.challenge.points;
+
+                this.clearScoreTimer();
+            }
+
+            this.challenge.points_shown = points;
+        }, 30);
+    }
+
+    //*****************
+    clearScoreTimer() {
+        if (this.scoreTimer) {clearInterval(this.scoreTimer);}
+    }
+
+    //*****************
+    giveUp() {
+        //show modal asking if they really want to give up and informing them that they can continue at a later date
+    }
+
+    //*****************
+    submit() {
+        //did we get it right?
+        //for the design page, i'm just going to test against the correct_answer (and not walk through the list of answers)
+        let isCorrectAnswer = false;
+
+        switch(this.challenge.challenge_type) {
+            case 'text':
+                if (this.challenge.answers.indexOf(this.response.answer.toLowerCase()) > -1) {isCorrectAnswer = true;}
+                break;
+        }
+
+        //not correct, show invalid popup and reduce score
+        if (!isCorrectAnswer) {
+            //reduce score (not sure if darren wants to do this or not)
+            if (this.challenge.points > 100) {this.updatePoints(this.challenge.points - 100);}
+
+            var buttons = [];
+            if (this.challenge.hints_left > 0) {
+                buttons.push({
+                    text: 'Use Hint',
+                    cssClass: 'grey',
+                    handler: () => {
+                        this.useHint();
+                    }
+                });
+            }
+
+            buttons.push({
+                text: 'Try again',
+                cssClass: 'secondary',
+                handler: () => {
+                    //nothing needed to do here
+                }
+            });
+
+            var alertOptions = {
+                title: (this.challenge.hints_left > 0) ? 'Incorrect. Try again.' : 'You never fail until you stop trying.',
+                subTitle: (this.challenge.hints_left > 0) ? 'Or use a hint if you’re stuck.' : '',
+                enableBackdropDismiss: true, //true is default, added here to remember the variable name to control this
+                cssClass: 'primary',
+                buttons: buttons
+            };
+
+            let confirm = this.alertCtrl.create(alertOptions);
+            confirm.present();
+
+            return;
+        }
+
+        this.traipseData.solveChallenge(this.challenge.id);
+
+        //show answer modal
+        let myModal = this.modalCtrl.create(ModalAnswer, {
+            'correctAnswer': this.challenge.correct_answer,
+            'explanation': this.challenge.success_text,
+            'isCorrect': true,
+            'pointsEarned': this.challenge.points,
+            'showBonusButton': true
+        });
+        myModal.onDidDismiss(() => {
+            this.navCtrl.pop();
+        });
+        myModal.present();
+    }
+
+    private decorateChallenge(c: any) {
+        c.points_per_hint = 2;
+        c.points = 25;
+        c.points_shown = 25;
+        for(let i=0;i<c.hints.length;i++) {
+            c.hints[i].status = 'inactive';
+        }
+        c.hints_left = c.hints.length;
+
+        c.answers = [];
+        for(let i=0;i<c.solutions.length;i++) {
+            c.answers.push(c.solutions[i].text);
+            if(c.solutions[i].correct) {
+                c.correct_answer = c.solutions[i].text;
+            }
+        }
+
+        return c;
+    }
 }

@@ -9,6 +9,8 @@ import { TraipseUtils } from '../../traipse-utils.service';
 })
 
 export class TourDetailPage {
+    fromStopPage: boolean = false;
+
     tourId: number;
     tour: Object = null;
     locations: Array<Object> = null;
@@ -27,6 +29,10 @@ export class TourDetailPage {
             return;
         }
 
+        if(navParams.get('fromStop')) {
+            this.fromStopPage = true;
+        }
+
         this.traipseData.getTour(this.tourId).then(tour => {
             console.log('tour data',tour);
             this.tour = tour;
@@ -40,7 +46,7 @@ export class TourDetailPage {
     populateLocations() {
         let that = this;
         let list = [];
-        let discard = this.tour['locations'].map(function(locId) {
+        this.tour['locations'].map(function(locId) {
             that.traipseData.getLocation(locId).then(loc => {
                 if(loc) {
                     list.push(loc)

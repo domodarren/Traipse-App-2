@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { App, NavController } from 'ionic-angular';
+import { App, NavController, Platform } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 
 //tab content
@@ -21,7 +21,8 @@ export class HomePage {
 
     constructor(
         public navCtrl: NavController, 
-        public traipseData: TraipseData
+        public traipseData: TraipseData,
+        public platform: Platform
     ) {
         this.tabMyJourney = MyJourney;
         this.tabNearMe = NearMe;

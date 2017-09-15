@@ -18,6 +18,9 @@ export class TraipseData {
     areaBlobs: Object = {};
     areasLocalized: boolean = false;
 
+    usedHints: Array<number> = [];
+    solvedChallenges: Array<number> = [];
+
     lat: number = -9999;
     lng: number = -9999;
 
@@ -35,6 +38,20 @@ export class TraipseData {
     ) {
         lf.config({
             name: 'traipse-data'
+        });
+
+        // initialize stuff from cached data
+        lf.getItem('cached_usedHints').then(data => {
+            if(data && data.length > 0) {
+                console.log('got usedHints',data);
+                this.usedHints = data
+            }
+        });
+        lf.getItem('cached_solvedChallenges').then(data => {
+            if(data && data.length > 0) {
+                console.log('got solvedChallenges',data);
+                this.solvedChallenges = data
+            }
         });
     }
 
@@ -71,10 +88,10 @@ export class TraipseData {
     getLocationsForArea(areaId: number): Promise<Object[]> {
         if(!this.areaBlobs || !this.areaBlobs[areaId]) {
             return this.getArea(areaId).then(data => {
-                return data['locations'];
+                return this.cloneData(data['locations']);
             });
         }
-        return Promise.resolve(this.areaBlobs[areaId]['locations']);
+        return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['locations']));
     }
 
     // gets requested location from the CURRENT area
@@ -84,7 +101,7 @@ export class TraipseData {
         let areaId = this.currentAreaObj['id'];
         return this.getLocationsForArea(areaId).then(data => {
             for(let i=0; i<data.length; i++) {
-                if(data[i]['id'] == locationId) return data[i];
+                if(data[i]['id'] == locationId) return this.cloneData(data[i]);
             }
             return null; //not found
         });
@@ -97,7 +114,7 @@ export class TraipseData {
         let areaId = this.currentAreaObj['id'];
         return this.getToursForArea(areaId).then(data => {
             for(let i=0; i<data.length; i++) {
-                if(data[i]['id'] == tourId) return data[i];
+                if(data[i]['id'] == tourId) return this.cloneData(data[i]);
             }
             return null; //not found
         });
@@ -108,10 +125,10 @@ export class TraipseData {
             if(!this.areaBlobs || !this.areaBlobs[id]) {
                 return this.getBlobForArea(id)
                     .then(data => {
-                        return data;
+                        return this.cloneData(data);
                     });
             } else {
-                return Promise.resolve(this.areaBlobs[id]);
+                return Promise.resolve(this.cloneData(this.areaBlobs[id]));
             }
         });
     }
@@ -119,15 +136,39 @@ export class TraipseData {
     getAreas(force: boolean = false): Promise<Object> {
         if(!this.areas || force) {
             return this.traipseGeo.getPosition().then(resp => {
-                this.lat = resp.coords.latitude;
-                this.lng = resp.coords.longitude;
+                console.log('traipseData position',resp);
+                this.lat = resp['coords']['latitude'];
+                this.lng = resp['coords']['longitude'];
                 return this.getAreaList();
             });
         } else {
-            return Promise.resolve(this.areas);
+            return Promise.resolve(this.cloneData(this.areas));
         }
     }
 
+    useHint(hintId: number) {
+        if(this.usedHints.indexOf(hintId) == -1) {
+            this.usedHints.push(hintId);
+            lf.setItem('cached_usedHints', this.usedHints);
+        }
+    }
+
+    getUsedHints(): Array<number> {
+        return this.usedHints.slice(0);
+    }
+
+    solveChallenge(challengeId: number) {
+        if(this.solvedChallenges.indexOf(challengeId) == -1) {
+            this.solvedChallenges.push(challengeId);
+            lf.setItem('cached_solvedChallenges', this.solvedChallenges);
+        }
+    }
+
+    getSolvedChallenges(): Array<number> {
+        return this.solvedChallenges.slice(0);
+    }
+
+    //******* private methods
     private getAreaList(): Promise<Object> {
         let areasUrl = this.envVariables.apiEndpoint + '/api/v2/methods/areas';
         areasUrl = areasUrl + '?lat='+this.lat+'&lng='+this.lng;
@@ -170,12 +211,15 @@ export class TraipseData {
         let template = '<img src="%URL%" width="23" class="tr-icon"></img>';
         let tours = data['tours'];
         for(let i=0; i<tours.length; i++) {
-            let matches = tours[i]['name'].match(/^<tr-icon (\w+)>/);
+            let matches = tours[i]['name'].match(/^<tr-icon (\w+)>(.+)$/);
             if(matches && matches.length > 0) {
                 let icon = this.icons[matches[1]];
                 if(icon) {
                     tours[i]['name'] = tours[i]['name'].replace(/<tr-icon \w+>/, template.replace('%URL%', icon));
-                }
+                } 
+                tours[i]['name_clean'] = matches[2];
+            } else {
+                tours[i]['name_clean'] = tours[i]['name'];
             }
         }
 
@@ -197,5 +241,13 @@ export class TraipseData {
     private handleError(error: any): Promise<any> {
         console.error('-->TraipseData caught an error:', error);
         return Promise.reject(error.message || error);
+    }
+
+    // quick deep-copy method that we know will work on the kind of data we have here
+    //
+    // it's also reputed to be the fastest way to do this, since JSON methods have native
+    // implementations...
+    private cloneData(data: any) {
+        return JSON.parse(JSON.stringify(data));
     }
 }

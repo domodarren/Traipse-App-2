@@ -5,6 +5,7 @@ import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 import { TraipseGeo } from '../../traipse-geo.service';
 import { TraipseData } from '../../traipse-data.service';
 import { StopDetailPage } from '../stop_detail/stop_detail';
+import { Subscription } from 'rxjs/Subscription';
 
 @Component({
 	selector: 'page-near_me',
@@ -17,14 +18,17 @@ export class NearMe {
 
     myLat: number;
     myLng: number;
-    myZIndex: number = 9999999;
+    myAccuracy: number;
 
+    myZIndex: number = 9999999;
     zoom: number;
 
     locations: Object;
     areaId: number;
 
     stopDetailPage: any;
+
+    geoSub: Subscription;
 
     constructor(
         public navCtrl: NavController, 
@@ -45,21 +49,45 @@ export class NearMe {
                 this.lng = area['lng'];
 
                 this.traipseData.getLocationsForArea(this.areaId).then(locations => {
-                    this.locations = locations;
+                    this.locations = this.filterNoTours(locations);
                 });
             }
         });
+    }
+
+    ionViewWillEnter() {
+        this.traipseGeo.getPosition().then(data => {
+            console.log('near_me initial pos',data);
+            this.myLat = data['coords']['latitude'];
+            this.myLng = data['coords']['longitude'];
+            this.myAccuracy = data['coords']['accuracy'];
+        });
 
         // subscribe to current position updates for the "me" marker
-        this.traipseGeo.watchPosition().subscribe(data => {
+        this.geoSub = this.traipseGeo.watchPosition().subscribe(data => {
+            console.log('near_me current pos',data);
             this.myLat = data.coords.latitude;
             this.myLng = data.coords.longitude;
+            this.myAccuracy = data.coords.accuracy;
         });
+    }
+
+    ionViewWillLeave() {
+        this.geoSub.unsubscribe();
     }
 
     openLocation(locId: number) {
         this.navCtrl.parent.parent.push(this.stopDetailPage, {
-            id: locId
+            stopId: locId
         });
+    }
+
+    private filterNoTours(locs) {
+        for(let i=0; i<locs.length; i++) {
+            if(locs[i]['tours'].length == 0) {
+                locs.splice(i,1);
+            }
+        }
+        return locs;
     }
 }
