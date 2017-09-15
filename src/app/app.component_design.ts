@@ -38,7 +38,7 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 
 //********************************************
 export class MyApp {
-	rootPage:any = ChooseAreaPage;
+	rootPage:any = HomePage;
 
 	constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
 		platform.ready().then(() => {

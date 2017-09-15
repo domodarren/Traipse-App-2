@@ -2,6 +2,17 @@
 
 ion-menu {
 border: 2px solid #f00;
+
+	ion-toolbar {
+		padding: 0px !important;
+
+		.toolbar-background {
+			background: {
+				color: none !important;
+			}
+		}
+	}
+
 	ion-list {
 		.item-inner {
 			padding: {
