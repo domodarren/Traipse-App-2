@@ -1,7 +1,7 @@
 <ion-header>
-    <ion-navbar color="primary">
-        <div class="bar bar-header" [innerHTML]="tour.name"></div>
-    </ion-navbar>
+    <ion-navbar color="dark">
+        <ion-title>{{tour.name_clean}}</ion-title>
+	</ion-navbar>
 </ion-header>
 <ion-content class="light" *ngIf="tour">
 	<div class="tour_sponsor" (click)="view_sponsor()" *ngIf="tour.sponsor && tour.sponsor.image">
@@ -19,7 +19,7 @@
 			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(tour.image)}"></div>
 		</ion-slide>
         <ion-slide *ngFor="let image of tour.gallery_images">
-			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(image.url)}"></div>
+			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(image)}"></div>
         </ion-slide>
 	</ion-slides>
 

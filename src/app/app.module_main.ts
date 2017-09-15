@@ -10,6 +10,7 @@ import { Deeplinks } from '@ionic-native/deeplinks';
 import { Geolocation } from '@ionic-native/geolocation';
 import { AgmCoreModule } from '@agm/core';
 import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
+import { HaversineService } from 'ng2-haversine';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -103,6 +104,7 @@ import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. 
         TraipseData,
         TraipseUtils,
         TraipseGeo,
+        HaversineService,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })
