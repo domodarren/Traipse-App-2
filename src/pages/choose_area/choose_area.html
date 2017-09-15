@@ -2,7 +2,7 @@
     <ion-navbar color="primary">
         <ion-buttons start>
             <button ion-button icon-only *ngIf="!hideBackButton" (click)="navCtrl.pop()">
-		        <ion-icon name="traipse-close" color="text"></ion-icon>
+		        <ion-icon name="close"></ion-icon>
 	        </button>
         </ion-buttons>
 
@@ -33,15 +33,15 @@
 	</div>
 
 	<ion-list class="area_list primary">
-		<button padding-horizontal ion-item *ngFor="let item of areas" (click)="chooseArea(item)" [ngClass]="item.tourQuantity == 0 ? 'no_tours' : ''">
+		<button padding-horizontal ion-item *ngFor="let item of areas" (click)="chooseArea(item)" [ngClass]="item.num_tours == 0 ? 'no_tours' : ''">
 			<ion-label class="no_tours">
-				<ion-badge circle *ngIf="item.tourQuantity" item-start color="secondary">{{item.tourQuantity}}</ion-badge>
+				<ion-badge circle *ngIf="item.num_tours" item-start color="secondary">{{item.num_tours}}</ion-badge>
 
 				<div class="info">
-					<div class="label">{{item.title}}</div>
+					<div class="label">{{item.name}}</div>
 
-					<div class="sub_label" *ngIf="item.tourQuantity">{{item.tourQuantity}} Tour{{item.tourQuantity == 1 ? '' : 's'}}</div>
-					<div class="sub_label" *ngIf="!item.tourQuantity">-</div>
+					<div class="sub_label" *ngIf="item.num_tours">{{item.num_tours}} Tour{{item.num_tours == 1 ? '' : 's'}}</div>
+					<div class="sub_label" *ngIf="!item.num_tours">-</div>
 				</div>
 			</ion-label>
 		</button>

@@ -49,8 +49,8 @@ export class ChooseAreaPage {
 			if (this.hasSearchQuery) {
 				for (let i = 0; i < 10; i++) {
 					this.areas.push({
-						title: this.searchTerm + ' area ' + (this.areas.length + 1),
-						tourQuantity: (Math.random() > .5) ? Math.floor(Math.random() * 20) + 1 : 0
+						name: this.searchTerm + ' area ' + (this.areas.length + 1),
+						num_tours: (Math.random() > .5) ? Math.floor(Math.random() * 20) + 1 : 0
 					});
 				}
 			}
@@ -68,8 +68,8 @@ export class ChooseAreaPage {
 		setTimeout(() => {
 			for (let i = 0; i < 30; i++) {
 				this.areas.push({
-					title: this.searchTerm + ' area ' + (this.areas.length + 1),
-					tourQuantity: Math.floor(Math.random() * 20)
+					name: this.searchTerm + ' area ' + (this.areas.length + 1),
+					num_tours: Math.floor(Math.random() * 20)
 				});
 			}
 
@@ -83,7 +83,7 @@ export class ChooseAreaPage {
 		console.log(item);
 
 		//show modal
-		if (item.tourQuantity == 0) {
+		if (item.num_tours == 0) {
 			let myModal = this.modalCtrl.create(ModalAreaMissing, item);
 			myModal.present();
 		}

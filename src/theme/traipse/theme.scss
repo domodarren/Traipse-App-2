@@ -107,6 +107,10 @@ $navbar-wp-height: $navbar-height;
 
 $hairlines-width: 1px;
 
+$menu-background: get_color(background);
+$menu-ios-background: $menu-background;
+$menu-md-background: $menu-background;
+$menu-wp-background: $menu-background;
 
 /**************** custom ******************/
 
@@ -121,6 +125,7 @@ $hairlines-width: 1px;
 @import 'custom/ion_input';
 @import 'custom/ion_item';
 @import 'custom/ion_list';
+@import 'custom/ion_menu';
 @import 'custom/ion_tabs';
 
 @import 'custom/area_list';
