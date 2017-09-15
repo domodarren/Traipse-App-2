@@ -9,8 +9,8 @@
 	<div class="social">
 		<h6 no-margin>Share on</h6>
 
-		<button ion-button icon-only (click)="post_to_twitter()" color="secondary"><ion-icon name="logo-twitter"></ion-icon></button>
-		<button ion-button icon-only (click)="post_to_facebook()" color="secondary"><ion-icon name="logo-facebook"></ion-icon></button>
+		<button ion-button icon-only (click)="post_to_twitter()" color="secondary"><ion-icon name="traipse-twitter" icon-large></ion-icon></button>
+		<button ion-button icon-only (click)="post_to_facebook()" color="secondary"><ion-icon name="traipse-facebook" icon-large></ion-icon></button>
 	</div>
 
 <!--
@@ -53,7 +53,7 @@ this.parameters = {
 				<div class="wreath">
 					<div class="content">
 						<h2 no-margin>{{parameters.time_to_complete}}</h2>
-						<h6 no-margin>Minutes{{parameters.time_to_complete == 1 ? '' : 's'}}</h6>
+						<h6 no-margin>Minute{{parameters.time_to_complete == 1 ? '' : 's'}}</h6>
 					</div>
 				</div>
 			</ion-col>

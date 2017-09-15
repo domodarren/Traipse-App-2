@@ -50,6 +50,13 @@ ion-list {
 		}
 	}
 
+	&.plain {
+		ion-item {
+			color: get_color(text);
+			background: none;
+		}
+	}
+
 	&.primary {
 		> .item-block {
 			border: {

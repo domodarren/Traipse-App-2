@@ -4,9 +4,12 @@ import { IonicApp, IonicErrorHandler, IonicModule } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { StatusBar } from '@ionic-native/status-bar';
 
+import { AgmCoreModule } from '@agm/core';
+import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 import { EnvironmentsModule } from './environments/environments.module';
 
 import { MyApp } from './app.component_design';
+import { TraipseUtils } from '../traipse-utils.service';
 
 //add new pages to this list, the declarations list, and entryComponents below. HomePage name comes from the .ts files in the page folder
 import { IntroPage } from '../pages/intro/intro_design';
@@ -27,6 +30,10 @@ import { StopDetailPage } from '../pages/stop_detail/stop_detail_design'; //stop
 import { ChallengePage } from '../pages/challenge/challenge_design';
 import { ModalAnswer } from '../pages/modal_answer/modal_answer_design';
 import { ModalCertificate } from '../pages/modal_certificate/modal_certificate_design';
+
+import { AccountPage } from '../pages/account/account_design';
+import { Login } from '../pages/login/login_design';
+import { Signup } from '../pages/signup/signup_design';
 
 //partials
 import { TourList } from '../pages/tour_list/tour_list_design';
@@ -59,11 +66,19 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 		ChallengePage,
 		ModalAnswer,
 		ModalCertificate,
+
+		AccountPage,
+		Login,
+		Signup,
 	],
 	imports: [
 		BrowserModule,
         EnvironmentsModule,
-		IonicModule.forRoot(MyApp)
+		IonicModule.forRoot(MyApp),
+		AgmCoreModule.forRoot({
+            apiKey: 'AIzaSyD2RXPsOgjrrk4eUCoh00fJKeQ2d7oz-8s'
+        }),
+        AgmJsMarkerClustererModule
 	],
 	bootstrap: [IonicApp],
 	entryComponents: [
@@ -89,11 +104,16 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 		StopDetailPage,
 		ChallengePage,
 		ModalAnswer,
-		ModalCertificate
+		ModalCertificate,
+
+		AccountPage,
+		Login,
+		Signup,
 	],
 	providers: [
 		StatusBar,
 		SplashScreen,
+		TraipseUtils,
 		{provide: ErrorHandler, useClass: IonicErrorHandler}
 	]
 })

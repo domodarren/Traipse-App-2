@@ -23,6 +23,10 @@ import { ChallengePage } from '../pages/challenge/challenge_design';
 import { ModalAnswer } from '../pages/modal_answer/modal_answer_design';
 import { ModalCertificate } from '../pages/modal_certificate/modal_certificate_design';
 
+import { AccountPage } from '../pages/account/account_design';
+import { Login } from '../pages/login/login_design';
+import { Signup } from '../pages/signup/signup_design';
+
 //partials
 import { TourList } from '../pages/tour_list/tour_list_design';
 import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/ pins. allows us to be able to place a non-interacive version on the TourDetailPage in the future
@@ -34,7 +38,7 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 
 //********************************************
 export class MyApp {
-	rootPage:any = ChooseAreaPage;
+	rootPage:any = HomePage;
 
 	constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
 		platform.ready().then(() => {
