@@ -1,0 +1,12 @@
+/**************** ion-menu ******************/
+
+ion-menu {
+border: 2px solid #f00;
+	ion-list {
+		.item-inner {
+			padding: {
+				left: $content-padding / 2;
+			}
+		}
+	}
+}
