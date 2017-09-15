@@ -1,14 +1,23 @@
 /**************** ion-menu ******************/
 
 ion-menu {
-border: 2px solid #f00;
-
 	ion-toolbar {
-		padding: 0px !important;
+
+		padding: {
+			left: 0px !important;
+		}
 
 		.toolbar-background {
 			background: {
-				color: none !important;
+				color: get_color(dark);
+			}
+		}
+
+		.toolbar-title {
+			color: get_color(text);
+
+			font: {
+				size: 120%;
 			}
 		}
 	}
@@ -18,6 +27,10 @@ border: 2px solid #f00;
 			padding: {
 				left: $content-padding / 2;
 			}
+		}
+
+		ion-label {
+			color: get_color(text);
 		}
 	}
 }
