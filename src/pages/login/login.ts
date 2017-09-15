@@ -8,7 +8,7 @@ import { TraipseUser } from '../../traipse-user.service';
 })
 
 export class Login {
-    formData: Object = { email: '', password: '' };
+    formData: any = { email: '', password: '' };
 
     constructor(
         public navCtrl: NavController,
@@ -17,8 +17,9 @@ export class Login {
 	}
 
 	login() {
-		console.log('----');
-		console.log(this.formData);
+        this.traipseUser.login(this.formData.email, this.formData.password)
+            .then(email => console.log(email,'logged in successfully'))
+            .catch(err => console.log('login error',err));
 	}
 
 	loginFacebook() {

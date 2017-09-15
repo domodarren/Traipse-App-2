@@ -11,6 +11,8 @@ import { Geolocation } from '@ionic-native/geolocation';
 import { AgmCoreModule } from '@agm/core';
 import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 import { HaversineService } from 'ng2-haversine';
+import { GooglePlus } from '@ionic-native/google-plus';
+import { Facebook } from '@ionic-native/facebook';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -116,6 +118,8 @@ import { Signup } from '../pages/signup/signup';
         TraipseGeo,
         TraipseUser,
         HaversineService,
+        Facebook,
+        GooglePlus,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })

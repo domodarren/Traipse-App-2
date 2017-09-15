@@ -2,8 +2,8 @@
 	<h5 class="divider" *ngIf="showAchievements">Achievements</h5>
 	<div margin text-left *ngIf="showAchievements">[[ to add later ]]</div>
 
-	<h5 class="divider" *ngIf="notLoggedIn">Log In</h5>
-    <div margin text-left *ngIf="notLoggedIn">
+	<h5 class="divider" *ngIf="!loggedIn">Log In</h5>
+    <div margin text-left *ngIf="!loggedIn">
 	    <button ion-button full color="primary" (click)="showAccount()">Log in or sign up</button>
     </div>
 

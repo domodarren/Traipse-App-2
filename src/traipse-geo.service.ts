@@ -62,7 +62,7 @@ export class TraipseGeo {
     getPosition() {
         if(this.whichTest == null) {
             let that = this;
-            let p = new Promise((resolve,reject) => {
+            return new Promise((resolve,reject) => {
                 function testAndReturn() {
                     if(!that.lastLat) {
                         setTimeout(testAndReturn, 100);
@@ -79,7 +79,6 @@ export class TraipseGeo {
                 }
                 testAndReturn();
             });
-            return p;
         } else {
             let response = {
                 coords: {

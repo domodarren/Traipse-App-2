@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, LoadingController } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseUser } from '../../traipse-user.service';
 import { TourDetailPage } from '../tour_detail/tour_detail';
 import { AccountPage } from '../account/account';
 
@@ -15,7 +16,7 @@ export class MyJourney {
     tourData: Array<Object> = [];
     showListHeaders: boolean = false;
     showAchievements: boolean = false;
-    notLoggedIn: boolean = true;
+    loggedIn: boolean = true;
 
     loading: any;
     tourDetailPage: any;
@@ -25,6 +26,7 @@ export class MyJourney {
         public navCtrl: NavController, 
         public loadingCtrl: LoadingController, 
         public traipseData: TraipseData,
+        public traipseUser: TraipseUser,
         public utils: TraipseUtils
     ) {
 		this.tourClass = 'secondary';
@@ -43,6 +45,10 @@ export class MyJourney {
             }
         });
 	}
+
+    ionViewWillEnter() {
+        this.loggedIn = this.traipseUser.isLoggedIn();
+    }
 
     private updateTourData(area: Object): void {
         this.traipseData.getToursForArea(area['id']).then(tours => {
