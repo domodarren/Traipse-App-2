@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
-import { TraipseData } from '../../traipse-data.service';
-import { TraipseUtils } from '../../traipse-utils.service';
-import { TourDetailPage } from '../tour_detail/tour_detail';
+import { TraipseUser } from '../../traipse-user.service';
 
 @Component({
 	selector: 'page-signup',
@@ -10,38 +8,36 @@ import { TourDetailPage } from '../tour_detail/tour_detail';
 })
 
 export class Signup {
-	tourClass: string;
-    tourData: Array<Object> = [];
-    showListHeaders: boolean = false;
-    showAchievements: boolean = false;
-    tourDetailPage: any;
+    formData: Object = { name: '', email: '', password: '' };
 
     constructor(
         public navCtrl: NavController,
-        public traipseData: TraipseData,
-        public utils: TraipseUtils
+        private traipseUser: TraipseUser
     ) {
-		this.tourClass = 'secondary';
-        this.tourDetailPage = TourDetailPage;
-
-        this.traipseData.getCurrentArea().subscribe(area => {
-            if(area) this.updateTourData(area);
-        });
 	}
 
-    private updateTourData(area: Object): void {
-        this.traipseData.getToursForArea(area['id']).then(tours => {
-            this.tourData = tours;
-        });
-    }
-
-	//*****************
-	viewTourDetails(item: Object) {
-        // this 'parent.parent' nav controller path will be the
-        // root nav controller (since we're in a tab)
-        this.navCtrl.parent.parent.push(this.tourDetailPage, {
-            id: item['id']
-        });
+	register() {
+		console.log('----');
+		console.log(this.formData);
 	}
 
+	registerFacebook() {
+		console.log('----facebook');
+	}
+
+	registerGoogle() {
+		console.log('----google');
+	}
+
+	viewTermsOfUse() {
+		console.log('----view terms of use');
+	}
+
+	viewPrivacyPolicy() {
+		console.log('----view privacy policy');
+	}
+
+	viewFAQ() {
+		console.log('----view faq');
+	}
 }

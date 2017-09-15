@@ -23,10 +23,9 @@
 
 	<ion-content>
 		<ion-list>
-			<button ion-item (click)="navCtrl.push(homePage)">Home</button>
-			<button ion-item (click)="navCtrl.push(friendsPage)">Friends</button>
-			<button ion-item (click)="navCtrl.push(eventsPage)">Events</button>
-			<button ion-item (click)="closeMenu()">Close Menu</button>
+			<button ion-item menuClose (click)="navCtrl.push(accountPage)">My account</button>
+			<button ion-item>Log out</button>
+            <!-- <button ion-item menuClose>Close Menu</button> -->
 		</ion-list>
 	</ion-content>
 </ion-menu>

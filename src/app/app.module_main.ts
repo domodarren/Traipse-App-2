@@ -19,6 +19,7 @@ import { MyApp } from './app.component';
 import { TraipseData } from '../traipse-data.service';
 import { TraipseUtils } from '../traipse-utils.service';
 import { TraipseGeo } from '../traipse-geo.service';
+import { TraipseUser } from '../traipse-user.service';
 
 // pages
 import { IntroPage } from '../pages/intro/intro';
@@ -37,6 +38,9 @@ import { ModalCertificate } from '../pages/modal_certificate/modal_certificate';
 //partials
 import { TourList } from '../pages/tour_list/tour_list';
 import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. allows us to be able to place a non-interacive version on the TourDetailPage in the future
+import { AccountPage } from '../pages/account/account';
+import { Login } from '../pages/login/login';
+import { Signup } from '../pages/signup/signup';
 
 
 @NgModule({
@@ -56,7 +60,10 @@ import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. 
 		StopDetailPage,
 		ChallengePage,
 		ModalAnswer,
-		ModalCertificate
+        ModalCertificate,
+        AccountPage,
+        Login,
+        Signup
     ],
     imports: [
         BrowserModule,
@@ -93,7 +100,10 @@ import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. 
 		StopDetailPage,
 		ChallengePage,
 		ModalAnswer,
-		ModalCertificate
+		ModalCertificate,
+        AccountPage,
+        Login,
+        Signup
     ],
     providers: [
         StatusBar,
@@ -104,6 +114,7 @@ import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. 
         TraipseData,
         TraipseUtils,
         TraipseGeo,
+        TraipseUser,
         HaversineService,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]

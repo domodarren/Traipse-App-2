@@ -80,7 +80,7 @@ export class ChooseAreaPage {
     //*****************
     chooseArea(item) {
         //show modal
-        if (item.num_tours == 0) {
+        if(item.num_tours == 0) {
             let myModal = this.modalCtrl.create(ModalAreaMissing, item);
             myModal.present();
         } else {

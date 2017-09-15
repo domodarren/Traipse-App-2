@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
-import { App, NavController, Platform } from 'ionic-angular';
+import { NavController, Platform } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 
 //tab content
 import { MyJourney } from '../my_journey/my_journey';
 import { NearMe } from '../near_me/near_me';
 import { ChooseAreaPage } from '../choose_area/choose_area';
+import { AccountPage } from '../account/account';
 
 @Component({
     selector: 'page-home',
@@ -16,6 +17,8 @@ export class HomePage {
     tabMyJourney: any;
     tabNearMe: any;
     chooseAreaPage: any;
+    accountPage: any;
+
     currentArea: string;
     currentAreaId: number;
 
@@ -27,6 +30,7 @@ export class HomePage {
         this.tabMyJourney = MyJourney;
         this.tabNearMe = NearMe;
         this.chooseAreaPage = ChooseAreaPage;
+        this.accountPage = AccountPage;
 
         this.currentArea = '';
     }
