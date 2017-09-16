@@ -20,10 +20,6 @@ export class TraipseData {
     areaBlobs: Object = {};
     areasLocalized: boolean = false;
 
-    usedHints: Array<number> = [];
-    solvedChallenges: Array<any> = [];
-    openedChallenges: Array<any> = [];
-
     lat: number = -9999;
     lng: number = -9999;
 
@@ -35,6 +31,14 @@ export class TraipseData {
     icons: Object = {
         mbu: "assets/images/icons/MBU_traipse_color.jpg"
     };
+
+    points: number = 0; //will be updated from API after login
+    usedHints: Array<any> = [];
+    solvedChallenges: Array<any> = [];
+    openedChallenges: Array<any> = [];
+    visitedStops: Array<any> = [];
+    startedTours: Array<any> = [];
+    myAreas: Array<any> = [];
 
     constructor(
         @Inject(EnvVariables) public envVariables, 
@@ -58,6 +62,25 @@ export class TraipseData {
                 this.solvedChallenges = data
             }
         });
+        lf.getItem('cached_openedChallenges').then(data => {
+            if(data && data.length > 0) {
+                console.log('got openedChallenges',data);
+                this.openedChallenges = data
+            }
+        });
+        lf.getItem('cached_visitedStops').then(data => {
+            if(data && data.length > 0) {
+                console.log('got visitedStops',data);
+                this.visitedStops = data
+            }
+        });
+        lf.getItem('cached_startedTours').then(data => {
+            if(data && data.length > 0) {
+                console.log('got startedTours',data);
+                this.startedTours = data
+            }
+        });
+        //NOTE myAreas is *not* cached locally - list is only provided by API
     }
 
     // use this to set the area based on UI interaction
@@ -157,21 +180,65 @@ export class TraipseData {
     }
 
     useHint(hintId: number) {
-        if(this.usedHints.indexOf(hintId) == -1) {
-            this.usedHints.push(hintId);
-            lf.setItem('cached_usedHints', this.usedHints);
+        if(!this.hasUsedHint(hintId)) {
+            let data = {id: hintId, saved: false};
+            this.saveHints([hintId])
+                .then(() => {
+                    data['saved'] = true;
+                    this.usedHints.push(data);
+                    lf.setItem('cached_usedHints', this.usedHints);
+                })
+                .catch(() => {
+                    console.log('failed to save hint',hintId,'to server; keeping unsaved in cache');
+                    this.usedHints.push(data);
+                    lf.setItem('cached_usedHints', this.usedHints);
+                });
+        }
+    }
+
+    startTour(tourId: number) {
+        if(this.startedTours.map((t) => t.id).indexOf(tourId) == -1) {
+            let data = {id: tourId, saved: false};
+            this.saveTours([tourId])
+                .then(() => {
+                    data['saved'] = true;
+                    this.startedTours.push(data);
+                    lf.setItem('cached_startedTours', this.startedTours);
+                })
+                .catch(() => {
+                    console.log('failed to save tour',tourId,'to server; keeping in cache');
+                    this.startedTours.push(data);
+                    lf.setItem('cached_startedTours', this.startedTours);
+                });
+        }
+    }
+
+    visitStop(stopId: number) {
+        if(this.startedTours.map((s) => s.id).indexOf(stopId) == -1) {
+            let data = {id: stopId, saved: false};
+            this.saveStops([stopId])
+                .then(() => {
+                    data['saved'] = true;
+                    this.visitedStops.push(data);
+                    lf.setItem('cached_visitedStops', this.visitedStops);
+                })
+                .catch(() => {
+                    console.log('failed to save stop',stopId,'to server; keeping in cache');
+                    this.visitedStops.push(data);
+                    lf.setItem('cached_visitedStops', this.visitedStops);
+                });
         }
     }
 
     getUsedHints(): Array<number> {
-        return this.usedHints.slice(0);
+        return this.usedHints.map((elem) => elem.id);
     }
 
     // to be called when a challenge is first opened
-    timestampChallenge(challengeId: number) {
-        if(!this.findOpenedChallenge(challengeId)) {
+    timestampChallenge(challengeId: number, stopId?: number, tourId?: number) {
+        if(!this.hasOpenedChallenge(challengeId)) {
             let data = {id: challengeId, when: new Date().getTime(), saved: false};
-            this.saveChallenge(challengeId, null, new Date().getTime())
+            this.saveChallenge(challengeId, stopId, tourId, null, new Date().getTime())
                 .then(() => {
                     data['saved'] = true;
                     this.openedChallenges.push(data);
@@ -185,10 +252,11 @@ export class TraipseData {
         }
     }
 
-    solveChallenge(challengeId: number, solutionId: number) {
-        if(!this.findSolvedChallenge(challengeId)) {
-            let data = {id: challengeId, sol_id: solutionId, when: new Date().getTime(), saved: false};
-            this.saveChallenge(challengeId, solutionId, new Date().getTime())
+    solveChallenge(challengeId: number, solutionId: number, stopId?: number, tourId?: number) {
+        if(!this.hasSolvedChallenge(challengeId)) {
+            let ts = new Date().getTime();
+            let data = {id: challengeId, sol_id: solutionId, when: ts, saved: false};
+            this.saveChallenge(challengeId, stopId, tourId, solutionId, ts)
                 .then(() => {
                     data['saved'] = true;
                     this.solvedChallenges.push(data);
@@ -203,7 +271,7 @@ export class TraipseData {
     }
 
     getSolvedChallenges(): Array<number> {
-        return this.solvedChallenges.slice(0);
+        return this.solvedChallenges.map((elem) => elem.id);
     }
 
     // loads data from server and updates our data structures as relevant
@@ -267,25 +335,103 @@ export class TraipseData {
     
     //******* private methods
     private parseUserData(data: any) {
-        // la la la do some stuff
-        console.log('parsing user data',data);
-    }
+        // just set this
+        this.points = data['myData']['points'];
 
-    private findSolvedChallenge(challengeId: number): boolean {
-        for(let c of this.solvedChallenges) {
-            if(c['id'] == challengeId) return true;
+        // extract data types from input
+        let challenges = data['myData']['challenges'];
+        let hints = data['myData']['hints'];
+        let locations = data['myData']['locations'];
+        let tours = data['myData']['tours'];
+        let areas = data['myData']['user_areas'];
+        
+        // make objects for inserting into our local arrays
+        for(let id of challenges) {
+            if(this.hasSolvedChallenge(id)) {
+                continue;
+            }
+            let c = {id: id, sol_id: null, when: null, saved: true};
+            this.solvedChallenges.push(c);
         }
-        return false;
-    }
-
-    private findOpenedChallenge(challengeId: number): boolean {
-        for(let c of this.openedChallenges) {
-            if(c['id'] == challengeId) return true;
+        for(let id of hints) {
+            if(this.hasUsedHint(id)) {
+                continue;
+            }
+            let h = {id: id, saved: true};
+            this.usedHints.push(h);
         }
-        return false;
+        for(let id of locations) {
+            if(this.visitedStops.map((l) => l.id).indexOf(id) != -1) {
+                continue;
+            }
+            let s = {id: id, saved: true};
+            this.visitedStops.push(s);
+        }
+        for(let id of tours) {
+            if(this.startedTours.map((t) => t.id).indexOf(id) != -1) {
+                continue;
+            }
+            let t = {id: id, saved: true};
+            // tour progess will need to be computed using visitedStops 
+            this.startedTours.push(t);
+        }
+        for(let area of areas) {
+            let a = {id: area.area_id, points: area.points, reward_points: area.reward_points};
+            this.myAreas.push(a);
+        }
     }
 
-    private saveChallenge(challengeId: number, solutionId?: number, timestamp?: number): Promise<any> {
+    private hasSolvedChallenge(challengeId: number): boolean {
+        return (this.solvedChallenges.map((c) => c.id).indexOf(challengeId) != -1);
+    }
+    private hasOpenedChallenge(challengeId: number): boolean {
+        return (this.openedChallenges.map((c) => c.id).indexOf(challengeId) != -1);
+    }
+    private hasUsedHint(hintId: number): boolean {
+        return (this.usedHints.map((h) => h.id).indexOf(hintId) != -1);
+    }
+
+    private saveHints(hintIds: Array<number>): Promise<any> {
+        return this.saveIdList('hints',hintIds);
+    }
+    private saveStops(locationIds: Array<number>): Promise<any> {
+        return this.saveIdList('locations',locationIds);
+    }
+    private saveTours(tourIds: Array<number>): Promise<any> {
+        return this.saveIdList('hints',tourIds);
+    }
+    private saveIdList(itemType: string, itemIds: Array<number>): Promise<any> {
+        let allowedTypes = ['tours','locations','hints'];
+
+        return new Promise((resolve,reject) => {
+            if(allowedTypes.indexOf(itemType) == -1) {
+                reject('invalid_type');
+            }
+            if(!this.traipseUser.isLoggedIn()) {
+                reject('login_required');
+            }
+
+            let saveUrl = this.apiBase + '/add_' + itemType;
+
+            let params = this.traipseUser.getAuthParams();
+            let postData = params.toString() + '&' + this.utils.postArrayString('ids',itemIds);
+
+            this.http
+                .post(saveUrl, postData, { headers: this.utils.postHeaders() })
+                .subscribe(
+                    data => {
+                        resolve(data.json());
+                    },
+                    err => {
+                        console.log('network or other issue saving ids',err);
+                        reject(err);
+                    }
+                );
+                        
+        });
+    }
+
+    private saveChallenge(challengeId: number, stopId?: number, tourId?: number, solutionId?: number, timestamp?: number): Promise<any> {
         return new Promise((resolve,reject) => {
             if(!this.traipseUser.isLoggedIn()) {
                 reject('login_required');
@@ -302,6 +448,12 @@ export class TraipseData {
                 params.set('updated_at', timestamp.toString());
             } else if(timestamp) {
                 params.set('created_at', timestamp.toString());
+            }
+            if(tourId) {
+                params.set('tour_id', tourId.toString());
+            }
+            if(stopId) {
+                params.set('location_id', stopId.toString());
             }
 
             this.http

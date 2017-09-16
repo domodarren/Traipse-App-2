@@ -17,6 +17,7 @@ export class StopDetailPage {
 	isOnTour: boolean = false; //controls whether to show the current tour or a list of tours
 	showChallengeButton: boolean = false; //controls whether to show the challenge button or not (not linked to the isOnTour since darren wanted to be able to do a challenge anytime we're on this page)
     fromTourPage: boolean = false;
+    challengeDone: boolean = false;
 
     stopId: number;
     tourId: number;
@@ -46,7 +47,6 @@ export class StopDetailPage {
             this.traipseData.getLocation(this.stopId).then(location => {
                 // get tours
                 location = this.enumerateTours(location);
-                location = this.removeDoneChallenges(location);
                 this.stop = location;
                 console.log('stop_detail stop',this.stop);
                 this.traipseGeo.getPosition().then(data => this.calcGeoFence(data));
@@ -70,6 +70,12 @@ export class StopDetailPage {
             console.log('stop_detail current pos',data);
             this.calcGeoFence(data);
         });
+
+        // has this challenge been done?
+        if(this.stop.challenges && this.stop.challenges[0] &&
+            this.traipseData.getSolvedChallenges().indexOf(this.stop.challenges[0].id) != -1) {
+            this.challengeDone = true;
+        }
     }
 
     ionViewWillLeave() {
@@ -88,7 +94,9 @@ export class StopDetailPage {
     doChallenge() {
         let challengeDataCopy = JSON.parse(JSON.stringify(this.stop.challenges[0]));
         this.navCtrl.push(this.challengePage, {
-            challengeData: challengeDataCopy
+            challengeData: challengeDataCopy,
+            tourId: this.tourId,
+            stopId: this.stopId
         });
     }
 
@@ -98,16 +106,6 @@ export class StopDetailPage {
                 this.traipseData.getTour(loc['tours'][i]).then(tour => {
                     loc['tours'][i] = tour;
                 });
-            }
-        }
-        return loc;
-    }
-
-    private removeDoneChallenges(loc): Object {
-        let doneChallenges = this.traipseData.getSolvedChallenges();
-        for(let i=0; i<loc['challenges'].length; i++) {
-            if(doneChallenges.indexOf(loc['challenges'][i].id) != -1) {
-                loc['challenges'].splice(i,1);
             }
         }
         return loc;

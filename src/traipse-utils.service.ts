@@ -57,4 +57,15 @@ export class TraipseUtils {
         return headers;
     }
 
+    // custom conversion of an array to POST array parameters 
+    postArrayString(fieldName: string, input: Array<any>): string {
+        let output = '';
+        for(let item of input) {
+            output += fieldName + '[]=' + item.toString() + '&';
+        }
+
+        // omit final trailing '&' in return
+        return output.substr(0,output.length-1);
+    }
+    
 }

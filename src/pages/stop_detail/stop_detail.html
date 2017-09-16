@@ -15,13 +15,17 @@
 	</ion-slides>
 
 	<div padding>
-        <button ion-button full round margin-bottom color="secondary" *ngIf="showChallengeButton" (click)="doChallenge()">
+        <button ion-button full round margin-bottom color="secondary" *ngIf="showChallengeButton && !challengeDone" (click)="doChallenge()">
 			<ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
 
 			Take a Challenge
 
             <ion-icon end class="level_icon">{{stop.challenges[0].difficulty}}</ion-icon>
 		</button>
+
+		<div *ngIf="showChallengeButton && challengeDone">
+			<button ion-button full color="secondary" class="normal_case">Challenge completed!</button>
+		</div>
 
 		<h3 class="normal_case">
 			{{stop.name}}
@@ -84,8 +88,8 @@
 		<button ion-button full padding outline margin-top color="secondary">Report a problem</button>
 		<p>Sometimes a business changes their hours. If there’s an issue, let us know so we can update the tour and stop information.</p>
 
-		<div *ngIf="showChallengeButton">
-			<button ion-button full padding color="secondary" (click)="doChallenge()">
+        <div *ngIf="showChallengeButton">
+			<button ion-button full padding *ngIf="!challengeDone" color="secondary" (click)="doChallenge()">
 				<ion-icon icon-huge name="traipse-quiz"></ion-icon>
 				Take a Challenge
 
@@ -93,10 +97,10 @@
 				<span *ngIf="stop.status == 'in_progress'">Continue the journey</span>
 				<span *ngIf="stop.status == 'completed'">Redo the journey</span>
 			</button>
-			<button ion-button full color="faded" class="normal_case" (click)="navCtrl.pop()">Nah, maybe some other time</button>
+			<button ion-button full color="faded" *ngIf="!challengeDone" class="normal_case" (click)="navCtrl.pop()">Nah, maybe some other time</button>
 		</div>
 
-		<div *ngIf="!showChallengeButton">
+		<div *ngIf="!showChallengeButton || challengeDone">
 			<button ion-button full color="secondary" class="normal_case" (click)="navCtrl.pop()">Close</button>
 		</div>
 	</div>

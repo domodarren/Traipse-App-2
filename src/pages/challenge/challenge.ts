@@ -16,6 +16,9 @@ export class ChallengePage {
     showIncorrect: any;
     scoreTimer: any; //used for score changes
 
+    stopId: number;
+    tourId: number;
+
     constructor(
         public alertCtrl: AlertController,
         public modalCtrl: ModalController,
@@ -32,6 +35,9 @@ export class ChallengePage {
             console.log('no challenge data passed, will cause problems');
         }
 
+        this.stopId = this.navParams.get('stopId');
+        this.tourId = this.navParams.get('tourId');
+
         console.log(this.challenge);
 
         this.response = {
@@ -40,7 +46,16 @@ export class ChallengePage {
     }
 
     ionViewDidEnter() {
-        this.traipseData.timestampChallenge(this.challenge.id);
+        this.traipseData.timestampChallenge(this.challenge.id, this.stopId, this.tourId);
+
+        // activate any hints that have been seen
+        let usedHints = this.traipseData.getUsedHints();
+        for(let h of this.challenge.hints) {
+            if(usedHints.indexOf(h.id) != -1) {
+                h.status = 'active';
+                this.updatePoints(this.challenge.points - this.challenge.points_per_hint);
+            }
+        }
     }
 
     //*****************
@@ -152,9 +167,7 @@ export class ChallengePage {
             return;
         }
 
-        //
-
-        this.traipseData.solveChallenge(this.challenge.id, solutionId);
+        this.traipseData.solveChallenge(this.challenge.id, solutionId, this.stopId, this.tourId);
 
         //show answer modal
         let myModal = this.modalCtrl.create(ModalAnswer, {
