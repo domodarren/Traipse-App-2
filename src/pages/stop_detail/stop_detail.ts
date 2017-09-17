@@ -3,10 +3,12 @@ import { NavController, NavParams } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseGeo } from '../../traipse-geo.service';
 import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseUser } from '../../traipse-user.service';
 import { Subscription } from 'rxjs/Subscription';
 import { HaversineService, GeoCoord } from 'ng2-haversine';
 import { TourDetailPage } from '../tour_detail/tour_detail';
 import { ChallengePage } from '../challenge/challenge';
+import { AccountPage } from '../account/account';
 
 @Component({
 	selector: 'page-stop_detail',
@@ -16,20 +18,24 @@ import { ChallengePage } from '../challenge/challenge';
 export class StopDetailPage {
 	isOnTour: boolean = false; //controls whether to show the current tour or a list of tours
 	showChallengeButton: boolean = false; //controls whether to show the challenge button or not (not linked to the isOnTour since darren wanted to be able to do a challenge anytime we're on this page)
-    fromTourPage: boolean = false;
+    fromTourDetailPage: boolean = false;
     challengeDone: boolean = false;
 
     stopId: number;
     tourId: number;
-    tour: any;
     stop: any;
+    tourName: string;
+    stopNumber: number;
     distanceFromStop: number;
-    geoFenceDistance: number = 250; //meters
+    geoFenceDistance: number = 1250; //meters
 
     geoSub: Subscription;
 
     tourDetailPage: any;
     challengePage: any;
+    accountPage: any;
+
+    loggedIn: boolean = false;
 
     constructor(
         public navCtrl: NavController,
@@ -37,10 +43,12 @@ export class StopDetailPage {
         private traipseData: TraipseData,
         private traipseGeo: TraipseGeo,
         private utils: TraipseUtils,
+        private traipseUser: TraipseUser,
         private hvService: HaversineService
     ) {
         this.tourDetailPage = TourDetailPage;
         this.challengePage = ChallengePage;
+        this.accountPage = AccountPage;
 
         if(typeof navParams.get('stopId') == 'number') {
             this.stopId = navParams.get('stopId');
@@ -57,9 +65,11 @@ export class StopDetailPage {
         if(typeof navParams.get('tourId') == 'number') {
             this.isOnTour = true;
             this.tourId = navParams.get('tourId');
+            this.stopNumber = navParams.get('stopNumber');
+            this.tourName = navParams.get('tourName');
         } 
-        if(typeof navParams.get('fromTour')) {
-            this.fromTourPage = true;
+        if(navParams.get('fromTourDetail')) {
+            this.fromTourDetailPage = true;
         }
 	}
 
@@ -76,6 +86,8 @@ export class StopDetailPage {
             this.traipseData.getSolvedChallenges().indexOf(this.stop.challenges[0].id) != -1) {
             this.challengeDone = true;
         }
+
+        this.loggedIn = this.traipseUser.isLoggedIn();
     }
 
     ionViewWillLeave() {
@@ -89,6 +101,10 @@ export class StopDetailPage {
             id: tourId,
             fromStop: true
         });
+    }
+
+    showLogin() {
+        this.navCtrl.push(this.accountPage);
     }
 
     doChallenge() {
@@ -108,6 +124,9 @@ export class StopDetailPage {
                 });
             }
         }
+        //TODO: fix this thing's async problem!
+        //loc['tours'] = this.utils.calcTourStatus(loc['tours'], this.traipseData.getVisitedStops());
+
         return loc;
     }
 

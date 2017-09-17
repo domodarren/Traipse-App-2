@@ -14,7 +14,7 @@
 
 	<div class="explanation" *ngIf="parameters.explanation" [innerHTML]="parameters.explanation"></div>
 
-	<button ion-button full margin-bottom (click)="viewBonusChallenge()" class="bonus_challenge_button">
+	<button *ngIf="parameters.showBonusButton" ion-button full margin-bottom (click)="viewBonusChallenge()" class="bonus_challenge_button">
 		View Bonus Challenge <ion-icon name="traipse-bonus"></ion-icon>
 		<div class="sub_label">You’ve unlocked a clue for a bonus challenge!</div>
 	</button>

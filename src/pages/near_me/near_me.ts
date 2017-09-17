@@ -8,8 +8,8 @@ import { StopDetailPage } from '../stop_detail/stop_detail';
 import { Subscription } from 'rxjs/Subscription';
 
 @Component({
-	selector: 'page-near_me',
-	templateUrl: 'near_me.html'
+    selector: 'page-near_me',
+    templateUrl: 'near_me.html'
 })
 
 export class NearMe {
@@ -30,6 +30,9 @@ export class NearMe {
 
     geoSub: Subscription;
 
+    incompleteMarker: string = "assets/images/markers/location-incomplete-sm.png";
+    completeMarker: string = "assets/images/markers/location-complete-sm.png";
+
     constructor(
         public navCtrl: NavController, 
         private traipseGeo: TraipseGeo, 
@@ -37,7 +40,7 @@ export class NearMe {
     ) {
         this.stopDetailPage = StopDetailPage;
         this.zoom = 11;
-	}
+    }
 
     ionViewDidLoad() {
         // this observable subscription maintains the current area (we're updated whenever it changes)
@@ -80,6 +83,16 @@ export class NearMe {
         this.navCtrl.parent.parent.push(this.stopDetailPage, {
             stopId: locId
         });
+    }
+
+    getStopMarker(id) {
+        let completed = (this.traipseData.getVisitedStops().indexOf(id) != -1);
+        
+        if(completed) {
+            return this.completeMarker;
+        } else {
+            return this.incompleteMarker;
+        }
     }
 
     private filterNoTours(locs) {

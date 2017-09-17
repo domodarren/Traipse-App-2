@@ -11,29 +11,27 @@ import { NavController, Platform } from 'ionic-angular';
 
 //********************************************
 export class TourPage {
-	link_text: any;
-	current_tour: any;
+	currentTour: any;
 //	map: GoogleMap;
 
-	show_stops_pulldown: any;
+	showStopsPulldown: any;
 	stops: any;
-	selected_stop: any;
-	completed_stops: any;
-	total_stops: any;
+	selectedStop: any;
+	completedStops: any;
+	totalStops: any;
 
 	score: any;
 
-	@ViewChild('stop_list') stop_list_div; //this deeper control is NOT needed. left in here since it's a good reminder if you ever need to link to a specific div
+	@ViewChild('stopList') stopListDiv; //this deeper control is NOT needed. left in here since it's a good reminder if you ever need to link to a specific div
 
 	constructor(
 		public navCtrl: NavController,
 		public platform: Platform
 	) {
-		this.link_text = "DOCS";
 
-		this.current_tour = 'Explore Staunton Tour';
+		this.currentTour = 'Explore Staunton Tour';
 
-		this.show_stops_pulldown = false;
+		this.showStopsPulldown = false;
 		this.stops = [
 			{'stop_number':0, 'type':'stop', 'title':'The Depot Grille', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'completed'},
 			{'stop_number':1, 'type':'stop', 'title':'Shenandoah Valley Brewing Co.', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'completed'},
@@ -47,9 +45,9 @@ export class TourPage {
 			{'stop_number':9, 'type':'bonus', 'title':'Staunton Rail Depot', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Historical', 'score':0, 'status':'ready'},
 			{'stop_number':10, 'type':'bonus', 'title':'Pufferbellies Toys & Books', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Store', 'score':0, 'status':'completed'}
 		];
-		this.selected_stop = {};
-		this.completed_stops = 4; //not counting bonus
-		this.total_stops = 9; //not counting bonus
+		this.selectedStop = 0;
+		this.completedStops = 4; //not counting bonus
+		this.totalStops = 9; //not counting bonus
 
 		this.score = 3325;
 
@@ -93,28 +91,28 @@ export class TourPage {
 	}
 
 	//*****************
-	toggle_stop_list(id) {
-		this.show_stops_pulldown = !this.show_stops_pulldown;
+	toggleStopList(id) {
+		this.showStopsPulldown = !this.showStopsPulldown;
 	}
 
 	//*****************
-	select_stop(item) {
+	selectStop(item) {
 		//in the real app, you'll want to determine if bonus or not to determine if we should allow a click. and if so, if the click should immediately open the challenge page since there's no map pin
-		this.selected_stop = this.stops[item.stop_number];
-		this.show_stops_pulldown = false;
+		this.selectedStop = this.stops[item.stopNumber];
+		this.showStopsPulldown = false;
 	}
 
 	//*****************
-	next_stop() {
-		var stop_number = (this.selected_stop) ? this.selected_stop.stop_number : 0;
+	nextStop() {
+		var stopNumber = (this.selectedStop) ? this.selectedStop.stopNumber : 0;
 
 		//in the real app, we might want to walk through list until we find the next uncompleted stop?
 		//for the design page we're just going to go to the next in the list
-		stop_number++;
-		if (stop_number >= this.stops.length) {stop_number = 0;}
+		stopNumber++;
+		if (stopNumber >= this.stops.length) {stopNumber = 0;}
 
 		//select this stop
-		this.select_stop(this.stops[stop_number]);
+		this.selectStop(this.stops[stopNumber]);
 	}
 
 	//*****************

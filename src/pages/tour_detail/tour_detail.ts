@@ -3,9 +3,12 @@ import { NavController, NavParams } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUtils } from '../../traipse-utils.service';
 
+import { StopDetailPage } from '../stop_detail/stop_detail';
+import { TourPage } from '../tour/tour';
+
 @Component({
-	selector: 'page-tour_detail',
-	templateUrl: 'tour_detail.html'
+    selector: 'page-tour_detail',
+    templateUrl: 'tour_detail.html'
 })
 
 export class TourDetailPage {
@@ -15,12 +18,18 @@ export class TourDetailPage {
     tour: Object = null;
     locations: Array<Object> = null;
 
+    stopDetailPage: any;
+    tourPage: any;
+
     constructor(
         public navCtrl: NavController, 
         public navParams: NavParams,
         public traipseData: TraipseData, 
         public utils: TraipseUtils
     ) {
+        this.stopDetailPage = StopDetailPage;
+        this.tourPage = TourPage;
+
         if(typeof navParams.get('id') == 'number') {
             this.tourId = navParams.get('id');
             console.log('tour id',this.tourId);
@@ -36,11 +45,13 @@ export class TourDetailPage {
         this.traipseData.getTour(this.tourId).then(tour => {
             console.log('tour data',tour);
             this.tour = tour;
+            //TODO: make this work correctly
+            this.tour['status'] = 'ready';
             this.populateLocations();
 
             console.log(this.locations);
         });
-	}
+    }
 
     // check out the nice (terrible?) use of Array.map()
     populateLocations() {
@@ -55,6 +66,24 @@ export class TourDetailPage {
         });
 
         this.locations = list;
+    }
+
+    // open stop detail page
+    showStop(stopId: number) {
+        if(this.fromStopPage) return;
+
+        this.navCtrl.push(this.stopDetailPage, {
+            stopId: stopId,
+            fromTourDetail: true
+        });
+    }
+
+    // start the tour
+    startTour(tourId: number) {
+        this.navCtrl.popToRoot();
+        this.navCtrl.push(this.tourPage, {
+            id: tourId
+        });
     }
     
 

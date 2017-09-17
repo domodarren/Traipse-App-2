@@ -54,6 +54,7 @@ export class ChallengePage {
             if(usedHints.indexOf(h.id) != -1) {
                 h.status = 'active';
                 this.updatePoints(this.challenge.points - this.challenge.points_per_hint);
+                this.challenge.hints_left--;
             }
         }
     }
@@ -168,6 +169,11 @@ export class ChallengePage {
         }
 
         this.traipseData.solveChallenge(this.challenge.id, solutionId, this.stopId, this.tourId);
+        // also set stop as 'visited' once challenge is solved
+        this.traipseData.visitStop(this.stopId);
+
+        let showBonus = false;
+        if(this.tourId) showBonus = true;
 
         //show answer modal
         let myModal = this.modalCtrl.create(ModalAnswer, {
@@ -175,7 +181,7 @@ export class ChallengePage {
             'explanation': this.challenge.success_text,
             'isCorrect': true,
             'pointsEarned': this.challenge.points,
-            'showBonusButton': true
+            'showBonusButton': showBonus
         });
         myModal.onDidDismiss(() => {
             this.navCtrl.pop();
@@ -185,8 +191,8 @@ export class ChallengePage {
 
     private decorateChallenge(c: any) {
         c.points_per_hint = 2;
-        c.points = 25;
-        c.points_shown = 25;
+        c.points = c.difficulty*2;
+        c.points_shown = c.difficulty*2;
         for(let i=0;i<c.hints.length;i++) {
             c.hints[i].status = 'inactive';
         }

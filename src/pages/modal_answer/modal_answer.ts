@@ -20,6 +20,7 @@ export class ModalAnswer {
         private utils: TraipseUtils
 	) {
 		this.parameters = params.data;
+        console.log(this.parameters);
 	}
 
 	//*****************

@@ -9,7 +9,7 @@
 
         <agm-marker-cluster imagePath="assets/images/markers/m">
             <agm-marker *ngFor="let loc of locations" 
-                iconUrl="assets/images/markers/location-incomplete-sm.png"
+                [iconUrl]="getStopMarker(loc.id)"
                 [title]="loc.name"
                 [latitude]="loc.lat" 
                 [longitude]="loc.lng"

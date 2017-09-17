@@ -47,7 +47,7 @@ export class MyJourney {
 
     private updateTourData(area: Object): void {
         this.traipseData.getToursForArea(area['id']).then(tours => {
-            this.tourData = tours;
+            this.tourData = this.utils.calcTourStatus(tours, this.traipseData.getVisitedStops());
             this.loading.dismiss();
         });
     }

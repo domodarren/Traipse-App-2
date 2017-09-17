@@ -230,10 +230,6 @@ export class TraipseData {
         }
     }
 
-    getUsedHints(): Array<number> {
-        return this.usedHints.map((elem) => elem.id);
-    }
-
     // to be called when a challenge is first opened
     timestampChallenge(challengeId: number, stopId?: number, tourId?: number) {
         if(!this.hasOpenedChallenge(challengeId)) {
@@ -272,6 +268,14 @@ export class TraipseData {
 
     getSolvedChallenges(): Array<number> {
         return this.solvedChallenges.map((elem) => elem.id);
+    }
+
+    getVisitedStops(): Array<number> {
+        return this.visitedStops.map((elem) => elem.id);
+    }
+
+    getUsedHints(): Array<number> {
+        return this.usedHints.map((elem) => elem.id);
     }
 
     // loads data from server and updates our data structures as relevant
