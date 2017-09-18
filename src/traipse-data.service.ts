@@ -125,7 +125,7 @@ export class TraipseData {
     }
 
     // gets requested location from the CURRENT area
-    getLocation(locationId: number): Promise<Object> {
+    getStop(locationId: number): Promise<Object> {
         if(this.currentAreaObj == null) return Promise.resolve(null);
 
         let areaId = this.currentAreaObj['id'];

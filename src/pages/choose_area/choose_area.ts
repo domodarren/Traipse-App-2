@@ -10,7 +10,8 @@ import { ModalAreaMissing } from '../modal_area_missing/modal_area_missing';
 })
 
 export class ChooseAreaPage {
-    areas: Array<Object>;
+    areas: any;
+    allAreas: any;
 
     currentArea: string = '';
     searchTerm: string = '';
@@ -37,32 +38,21 @@ export class ChooseAreaPage {
 
     ionViewDidLoad() {
         this.traipseData.getAreas().then(data => {
-            this.areas = data['all'];
+            this.allAreas = data['all'];
+            // copy master area list in
+            this.areas = this.filterAreas(null);
             console.log(this.areas);
         });
     }
 
-    onChangeSearch(term) {
+    onChangeSearch() {
         if (!this.searchTerm) {
-            this.hasSearchQuery = (this.searchTerm) ? true : false;
-            this.areas = [];
+            this.hasSearchQuery = false;
+            this.areas = this.filterAreas(null);
             return;
         }
 
-        //fake search for now
-        setTimeout(() => {
-            this.hasSearchQuery = (this.searchTerm) ? true : false;
-            this.areas = [];
-
-            if (this.hasSearchQuery) {
-                for (let i = 0; i < 10; i++) {
-                    this.areas.push({
-                        title: this.searchTerm + ' area ' + (this.areas.length + 1),
-                        tourQuantity: (Math.random() > .5) ? Math.floor(Math.random() * 20) + 1 : 0
-                    });
-                }
-            }
-        }, 500);
+        this.areas = this.filterAreas(this.searchTerm);
     }
 
     //*****************
@@ -81,11 +71,30 @@ export class ChooseAreaPage {
     chooseArea(item) {
         //show modal
         if(item.num_tours == 0) {
-            let myModal = this.modalCtrl.create(ModalAreaMissing, item);
-            myModal.present();
+            return;
+            //let myModal = this.modalCtrl.create(ModalAreaMissing, item);
+            //myModal.present();
         } else {
             this.traipseData.setCurrentArea(item.id);
             this.navCtrl.pop();
         }
     }
+
+    private filterAreas(term: string) {
+        let areas = JSON.parse(JSON.stringify(this.allAreas));
+        if(!term) return areas;
+
+        // filter
+        let output = [];
+        let exp = new RegExp(term, "i");
+        for(let i=0; i<areas.length; i++) {
+            let matches = areas[i].name.match(exp);
+            if(matches != null) {
+                output.push(areas[i]);
+            }
+        }
+
+        return output;
+    }
+
 }

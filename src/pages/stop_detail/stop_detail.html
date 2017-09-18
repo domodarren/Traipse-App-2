@@ -55,7 +55,7 @@
 
             <ion-list class="tour_list">
                 <ng-template ngFor let-item [ngForOf]="stop.tours">
-                <button ion-item *ngIf="item" (click)="viewTourDetails(item.id)" [ngClass]="item.status">
+                <button ion-item *ngIf="item && item.name_clean" (click)="viewTourDetails(item.id)" [ngClass]="item.status">
                     <ion-icon name="traipse-asterisk" color="text" *ngIf="item.status != 'completed' && item.featured"></ion-icon>
                     <ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
 

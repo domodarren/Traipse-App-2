@@ -42,7 +42,7 @@
         <ion-grid full *ngIf="tour.status != 'completed'">
             <ion-row>
                 <ion-col col-2>
-                    <button ion-button icon-only full color="faded"><ion-icon name="traipse-close" color="background" (click)="navCtrl.pop()"></ion-icon></button>
+                    <button ion-button icon-only full color="faded" (click)="navCtrl.pop()"><ion-icon name="traipse-close" color="background"></ion-icon></button>
                 </ion-col>
                 <ion-col col-10>
                     <button ion-button full (click)="startTour(tour.id)" color="secondary">

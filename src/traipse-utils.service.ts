@@ -69,27 +69,11 @@ export class TraipseUtils {
     }
 
     // works out completion status of tours and proper sorting
-    calcTourStatus(tours: any, completedList: Array<number>) {
+    calcAllTourStatus(tours: any, completedList: Array<number>) {
         if(!tours) return tours;
 
         for(let i=0; i<tours.length; i++) {
-            let stops = tours[i].locations.length;
-            let visited = 0;
-            for(let stop of tours[i].locations) {
-                if(completedList.indexOf(stop) != -1) {
-                    visited++;
-                }
-            }
-            if(visited == 0) {
-                tours[i].status = 'ready';
-                tours[i].completed = 0;
-            } else if(visited > 0 && visited < stops) {
-                tours[i].status = 'in_progress';
-                tours[i].completed = Math.floor((visited/stops)*100);
-            } else if(visited == stops) {
-                tours[i].status = 'completed';
-                tours[i].completed = 100;
-            }
+            tours[i] = this.calcSingleTourStatus(tours[i], completedList);
         }
 
         tours.sort(function(a,b) {
@@ -117,6 +101,28 @@ export class TraipseUtils {
         });
 
         return tours;
+    }
+
+    calcSingleTourStatus(tour: any, completedList: Array<number>) {
+        let stops = tour.locations.length;
+        let visited = 0;
+        for(let stop of tour.locations) {
+            if(completedList.indexOf(stop) != -1) {
+                visited++;
+            }
+        }
+        if(visited == 0) {
+            tour.status = 'ready';
+            tour.completed = 0;
+        } else if(visited > 0 && visited < stops) {
+            tour.status = 'in_progress';
+            tour.completed = Math.floor((visited/stops)*100);
+        } else if(visited == stops) {
+            tour.status = 'completed';
+            tour.completed = 100;
+        }
+
+        return tour;
     }
     
 }

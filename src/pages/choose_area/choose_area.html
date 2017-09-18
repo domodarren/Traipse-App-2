@@ -33,7 +33,8 @@
 	</div>
 
 	<ion-list class="area_list primary">
-		<button padding-horizontal ion-item *ngFor="let item of areas" (click)="chooseArea(item)" [ngClass]="item.num_tours == 0 ? 'no_tours' : ''">
+        <ng-template ngFor let-item [ngForOf]="areas">
+            <button padding-horizontal ion-item *ngIf="item.num_tours > 0" (click)="chooseArea(item)" [ngClass]="item.num_tours == 0 ? 'no_tours' : ''">
 			<ion-label class="no_tours">
 				<ion-badge circle *ngIf="item.num_tours" item-start color="secondary">{{item.num_tours}}</ion-badge>
 
@@ -45,6 +46,7 @@
 				</div>
 			</ion-label>
 		</button>
+        </ng-template>
 	</ion-list>
 
 	<ion-infinite-scroll (ionInfinite)="loadMoreAreas($event)" color="secondary">

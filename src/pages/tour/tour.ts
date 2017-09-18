@@ -76,7 +76,7 @@ export class TourPage {
             this.populateStops();
 
             // pull lat/lng from first stop
-            this.traipseData.getLocation(tour['locations'][0]).then(loc => {
+            this.traipseData.getStop(tour['locations'][0]).then(loc => {
                 this.lat = loc['lat'];
                 this.lng = loc['lng'];
                 console.log('-->lat:',this.lat,'lng',this.lng);
@@ -199,7 +199,7 @@ export class TourPage {
         let visitedStops = this.traipseData.getVisitedStops();
         let list = [];
         this.tour['locations'].map(function(locId) {
-            that.traipseData.getLocation(locId).then(loc => {
+            that.traipseData.getStop(locId).then(loc => {
                 if(loc) {
                     loc['type'] = 'stop';
                     loc['status'] = (visitedStops.indexOf(loc['id']) == -1) ? 'ready' : 'completed';

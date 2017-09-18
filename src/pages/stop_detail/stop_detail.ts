@@ -52,10 +52,10 @@ export class StopDetailPage {
 
         if(typeof navParams.get('stopId') == 'number') {
             this.stopId = navParams.get('stopId');
-            this.traipseData.getLocation(this.stopId).then(location => {
+            this.traipseData.getStop(this.stopId).then(stop => {
                 // get tours
-                location = this.enumerateTours(location);
-                this.stop = location;
+                stop = this.enumerateTours(stop);
+                this.stop = stop;
                 console.log('stop_detail stop',this.stop);
                 this.traipseGeo.getPosition().then(data => this.calcGeoFence(data));
             });
@@ -117,15 +117,17 @@ export class StopDetailPage {
     }
 
     private enumerateTours(loc): Object {
+        let completedList = this.traipseData.getVisitedStops();
+
         if(loc['tours']) {
             for(let i=0; i<loc['tours'].length; i++) {
                 this.traipseData.getTour(loc['tours'][i]).then(tour => {
-                    loc['tours'][i] = tour;
+                    if(tour) {
+                        loc['tours'][i] = this.utils.calcSingleTourStatus(tour, completedList);
+                    } 
                 });
             }
         }
-        //TODO: fix this thing's async problem!
-        //loc['tours'] = this.utils.calcTourStatus(loc['tours'], this.traipseData.getVisitedStops());
 
         return loc;
     }

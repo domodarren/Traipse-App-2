@@ -58,7 +58,7 @@ export class TourDetailPage {
         let that = this;
         let list = [];
         this.tour['locations'].map(function(locId) {
-            that.traipseData.getLocation(locId).then(loc => {
+            that.traipseData.getStop(locId).then(loc => {
                 if(loc) {
                     list.push(loc)
                 }

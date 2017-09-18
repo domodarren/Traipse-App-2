@@ -7,12 +7,12 @@ import { TourDetailPage } from '../tour_detail/tour_detail';
 import { AccountPage } from '../account/account';
 
 @Component({
-	selector: 'page-my_journey',
+    selector: 'page-my_journey',
     templateUrl: 'my_journey.html'
 })
 
 export class MyJourney {
-	tourClass: string;
+    tourClass: string;
     tourData: Array<Object> = [];
     showListHeaders: boolean = false;
     showAchievements: boolean = false;
@@ -28,7 +28,7 @@ export class MyJourney {
         public traipseUser: TraipseUser,
         public utils: TraipseUtils
     ) {
-		this.tourClass = 'secondary';
+        this.tourClass = 'secondary';
         this.tourDetailPage = TourDetailPage;
         this.accountPage = AccountPage;
 
@@ -43,25 +43,25 @@ export class MyJourney {
                 this.updateTourData(area);
             }
         });
-	}
+    }
 
     private updateTourData(area: Object): void {
         this.traipseData.getToursForArea(area['id']).then(tours => {
-            this.tourData = this.utils.calcTourStatus(tours, this.traipseData.getVisitedStops());
+            this.tourData = this.utils.calcAllTourStatus(tours, this.traipseData.getVisitedStops());
             this.loading.dismiss();
         });
     }
 
-	viewTourDetails(item: Object) {
+    viewTourDetails(item: Object) {
         // this 'parent.parent' nav controller path will be the
         // root nav controller (since we're in a tab)
         this.navCtrl.parent.parent.push(this.tourDetailPage, {
             id: item['id']
         });
-	}
+    }
 
     showAccount() {
         this.navCtrl.parent.parent.push(this.accountPage);
-	}
+    }
 
 }
