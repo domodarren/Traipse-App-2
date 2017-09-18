@@ -13,7 +13,7 @@ $colors: (
 	light: #273236,
 	dark: #13191b,
 
-	default: #40b4a8, //same as primary, but used as a backup if no color was specified
+	default: #4cb48a, //same as primary, but used as a backup if no color was specified
 
 	//custom
 	text: #fff,
@@ -146,4 +146,5 @@ $menu-wp-background: $menu-background;
 @import 'custom/stops_list';
 @import 'custom/swiper';
 @import 'custom/text';
+@import 'custom/tour_header';
 @import 'custom/tour_list';

@@ -1,12 +1,18 @@
 <ion-header>
-    <ion-navbar color="primary">
-        <div class="area_selector_button hide_arrow">
+    <ion-navbar color="primary" [hideBackButton]="true">
+        <div class="tour_header hide_arrow">
             <div class="label">Currently enjoying</div>
             <div class="current_area">
                 <ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
                 {{tour.name_clean}}
             </div>
         </div>
+
+        <ion-buttons start>
+            <button ion-button icon-only (click)="confirmClose()">
+		        <ion-icon icon-small name="traipse-close" color="text"></ion-icon>
+	        </button>
+        </ion-buttons>
     </ion-navbar>
 
     <button ion-button full clear no-padding no-margin color="text" class="stops_list_toggle" (click)="toggleStopList()">
@@ -28,7 +34,13 @@
         <h3 no-margin padding>[[ map goes here ]]</h3>
     </div>
     -->
-    <agm-map [latitude]="lat" [longitude]="lng" [zoom]="zoom" (mapClick)="closeSelected()">
+    <agm-map 
+        [usePanning]="true" 
+        [clickableIcons]="false"
+        [latitude]="lat" 
+        [longitude]="lng" 
+        [zoom]="zoom" 
+        (mapClick)="closeSelected()">
         <agm-marker 
             iconUrl="assets/images/markers/gpsloc-sm.png"
             [zIndex]="myZIndex"
@@ -46,9 +58,13 @@
     </agm-map>
 
     <ion-list no-lines id="stop_list" class="stops_list pulldown" [ngClass]="{'active': showStopsPulldown}">
-        <button ion-item *ngFor="let item of stops; let idx=index" [ngClass]="{'selected':idx == selectedStop, 'completed':item.status == 'completed'}" (click)="selectStop(idx)">
-            <ion-icon color="text" *ngIf="item.type != 'bonus' && item.status != 'completed'">{{idx+1}}</ion-icon>
-            <ion-icon name="traipse-bonus" color="text" *ngIf="item.type == 'bonus' && item.status != 'completed'"></ion-icon>
+        <br />
+        <button ion-item *ngIf="bonusChallenge && !bonusChallenge.disabled" [ngClass]="{'completed':completedStops==0}" (click)="openBonus()">
+            <ion-icon name="traipse-bonus" color="text"></ion-icon>
+            <div class="info">Bonus challenge<span *ngIf="completedStops==0"> (locked)</span><span *ngIf="bonusCompleted"> solved!</span></div>
+        </button>
+        <button ion-item *ngFor="let item of stops; let idx=index" [ngClass]="{'selected':idx == selectedStop && showSelected, 'completed':item.status == 'completed'}" (click)="selectStop(idx)">
+            <ion-icon color="text" *ngIf="item.status != 'completed'">{{idx+1}}</ion-icon>
             <ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
 
             <div class="info">{{item.name}}</div>
@@ -72,7 +88,7 @@
         <ion-grid no-padding outline fixed_height>
             <ion-row>
                 <ion-col>
-                    <button ion-button full fill padding no-margin color="background" (click)="navCtrl.pop()">
+                    <button ion-button full fill padding no-margin color="background" (click)="confirmClose()">
                         <ion-icon icon-large name="traipse-close"></ion-icon>
                         End Tour
                     </button>

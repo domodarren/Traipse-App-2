@@ -17,7 +17,8 @@ export class MyJourney {
     showListHeaders: boolean = false;
     showAchievements: boolean = false;
 
-    loading: any;
+    initialLoading: any;
+    areaLoading: any;
     tourDetailPage: any;
     accountPage: any;
 
@@ -32,13 +33,24 @@ export class MyJourney {
         this.tourDetailPage = TourDetailPage;
         this.accountPage = AccountPage;
 
+        this.initialLoading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Requesting location...'
+        });
+        this.initialLoading.present();
+
         this.traipseData.getCurrentArea().subscribe(area => {
             if(area) {
-                this.loading = this.loadingCtrl.create({
+                if(this.initialLoading) {
+                    this.initialLoading.dismiss();
+                    this.initialLoading = null;
+                }
+
+                this.areaLoading = this.loadingCtrl.create({
                     spinner: 'dots',
                     content: 'Loading data...'
                 });
-                this.loading.present();
+                this.areaLoading.present();
 
                 this.updateTourData(area);
             }
@@ -48,7 +60,7 @@ export class MyJourney {
     private updateTourData(area: Object): void {
         this.traipseData.getToursForArea(area['id']).then(tours => {
             this.tourData = this.utils.calcAllTourStatus(tours, this.traipseData.getVisitedStops());
-            this.loading.dismiss();
+            this.areaLoading.dismiss();
         });
     }
 

@@ -27,7 +27,7 @@ export class StopDetailPage {
     tourName: string;
     stopNumber: number;
     distanceFromStop: number;
-    geoFenceDistance: number = 1250; //meters
+    geoFenceDistance: number = 250; //meters
 
     geoSub: Subscription;
 
@@ -58,6 +58,12 @@ export class StopDetailPage {
                 this.stop = stop;
                 console.log('stop_detail stop',this.stop);
                 this.traipseGeo.getPosition().then(data => this.calcGeoFence(data));
+
+                if(stop['availability']) {
+                    console.log(this.utils.formatAvailability(stop['availability']));
+                } else {
+                    console.log('detected no availability');
+                }
             });
         } else {
             console.log('didn\'t get a stop id, will cause problems');

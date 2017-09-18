@@ -36,14 +36,16 @@
 	<ion-grid no-padding outline fixed_height>
 		<ion-row>
 			<ion-col col-6>
-				<button ion-button full fill padding no-margin color="background" (click)="useHint()" *ngIf="challenge.hints_left > 0">
-					<ion-icon icon-huge name="traipse-hint"></ion-icon>
-					<div class="label">Hint <ion-badge circle color="secondary">{{challenge.hints_left}}</ion-badge></div>
-				</button>
-				<button ion-button full fill padding no-margin color="background" (click)="giveUp()" *ngIf="challenge.hints_left == 0">
-					<ion-icon icon-large name="traipse-close" class="padded_right"></ion-icon>
-					<div class="label">I give up</div>
-				</button>
+                <span *ngIf="!isBonus">
+				    <button ion-button full fill padding no-margin color="background" (click)="useHint()" *ngIf="challenge.hints_left > 0">
+					    <ion-icon icon-huge name="traipse-hint"></ion-icon>
+					    <div class="label">Hint <ion-badge circle color="secondary">{{challenge.hints_left}}</ion-badge></div>
+				    </button>
+				    <button ion-button full fill padding no-margin color="background" (click)="giveUp()" *ngIf="challenge.hints_left == 0">
+					    <ion-icon icon-large name="traipse-close" class="padded_right"></ion-icon>
+					    <div class="label">No hints left</div>
+				    </button>
+                </span>
 			</ion-col>
 			<ion-col col-6>
 				<button ion-button full fill padding no-margin color="secondary" (click)="submit()">

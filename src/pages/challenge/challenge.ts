@@ -19,6 +19,9 @@ export class ChallengePage {
     stopId: number;
     tourId: number;
 
+    isBonus: boolean = false;
+    stopsSolved: number;
+
     constructor(
         public alertCtrl: AlertController,
         public modalCtrl: ModalController,
@@ -29,15 +32,19 @@ export class ChallengePage {
     ) {
         this.scoreTimer = null;
         this.showIncorrect = false;
-        if(this.navParams.get('challengeData')) {
-            this.challenge = this.decorateChallenge(this.navParams.get('challengeData'));
-        } else {
-            console.log('no challenge data passed, will cause problems');
+        if(this.navParams.get('isBonus')) {
+            this.isBonus = true;
+            this.stopsSolved = this.navParams.get('stopsSolved');
         }
 
         this.stopId = this.navParams.get('stopId');
         this.tourId = this.navParams.get('tourId');
 
+        if(this.navParams.get('challengeData')) {
+            this.challenge = this.decorateChallenge(this.navParams.get('challengeData'));
+        } else {
+            console.log('no challenge data passed, will cause problems');
+        }
         console.log(this.challenge);
 
         this.response = {
@@ -48,13 +55,20 @@ export class ChallengePage {
     ionViewDidEnter() {
         this.traipseData.timestampChallenge(this.challenge.id, this.stopId, this.tourId);
 
-        // activate any hints that have been seen
-        let usedHints = this.traipseData.getUsedHints();
-        for(let h of this.challenge.hints) {
-            if(usedHints.indexOf(h.id) != -1) {
-                h.status = 'active';
-                this.updatePoints(this.challenge.points - this.challenge.points_per_hint);
+        // activate any hints that should be revealed - different for bonus v. stop challenge
+        if(this.isBonus) { 
+            for(let i=0; i<this.stopsSolved; i++) {
+                this.challenge.hints[i].status = 'active';
                 this.challenge.hints_left--;
+            }
+        } else {
+            let usedHints = this.traipseData.getUsedHints();
+            for(let h of this.challenge.hints) {
+                if(usedHints.indexOf(h.id) != -1) {
+                    h.status = 'active';
+                    this.updatePoints(this.challenge.points - this.challenge.points_per_hint);
+                    this.challenge.hints_left--;
+                }
             }
         }
     }
@@ -173,26 +187,28 @@ export class ChallengePage {
         this.traipseData.visitStop(this.stopId);
 
         let showBonus = false;
-        if(this.tourId) showBonus = true;
+        if(this.tourId && !this.isBonus) showBonus = true;
 
         //show answer modal
-        let myModal = this.modalCtrl.create(ModalAnswer, {
-            'correctAnswer': this.challenge.correct_answer,
-            'explanation': this.challenge.success_text,
-            'isCorrect': true,
-            'pointsEarned': this.challenge.points,
-            'showBonusButton': showBonus
+        this.navCtrl.pop();
+        this.navCtrl.push(ModalAnswer, {
+            challengeId: this.challenge.id,
+            correctAnswer: this.challenge.correct_answer,
+            explanation: this.challenge.success_text,
+            isCorrect: true,
+            pointsEarned: this.challenge.points,
+            showBonusButton: showBonus,
+            showRating: false,
+            stopId: this.stopId,
+            tourId: this.tourId
         });
-        myModal.onDidDismiss(() => {
-            this.navCtrl.pop();
-        });
-        myModal.present();
     }
 
     private decorateChallenge(c: any) {
-        c.points_per_hint = 2;
-        c.points = c.difficulty*2;
-        c.points_shown = c.difficulty*2;
+        c.points_per_hint = (this.isBonus) ? 0 : 2;
+        let points = (this.isBonus) ? 25 : c.difficulty*2;
+        c.points = points;
+        c.points_shown = points;
         for(let i=0;i<c.hints.length;i++) {
             c.hints[i].status = 'inactive';
         }

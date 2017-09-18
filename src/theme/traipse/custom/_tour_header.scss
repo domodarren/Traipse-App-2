@@ -1,0 +1,61 @@
+/**************** area_selector_button ******************/
+
+.tour_header {
+	cursor: pointer;
+
+	margin: {
+	}
+	padding: {
+		top: $content-padding / 4;
+		left: $content-padding / 2;
+		right: $content-padding / 2;
+		bottom: $content-padding / 2;
+	}
+
+	text: {
+		align: right;
+	}
+
+	&.hide_arrow {
+		cursor: auto;
+
+		padding: {
+			bottom: 0px;
+		}
+
+		.current_area {
+			ion-icon {
+				display: none;
+			}
+		}
+	}
+
+	.label {
+		color: darken(get_color(primary), 25%);
+
+		font: {
+			family: $font_family;
+			size: 85%;
+		}
+		text: {
+			transform: uppercase;
+		}
+
+		-font-smoothing: subpixel-antialiased;
+		-webkit-font-smoothing: subpixel-antialiased;
+		-moz-font-smoothing: subpixel-antialiased;
+	}
+
+	.current_area {
+		display: inline-block;
+
+		color: get_color(text);
+
+		font: {
+			family: $font_family_header;
+			size: 120%;
+		}
+
+//		@include hide_overflow();
+	}
+}

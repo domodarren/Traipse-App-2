@@ -40,6 +40,8 @@ export class TraipseData {
     startedTours: Array<any> = [];
     myAreas: Array<any> = [];
 
+    currentBonusChallenge: any = null; //temporary storage area
+
     constructor(
         @Inject(EnvVariables) public envVariables, 
         private http: Http,
@@ -335,6 +337,14 @@ export class TraipseData {
                 );
 
         });
+    }
+
+    getCurrentBonusChallenge(): any {
+        return this.currentBonusChallenge;
+    }
+    
+    setCurrentBonusChallenge(challenge: any) {
+        this.currentBonusChallenge = this.cloneData(challenge);
     }
     
     //******* private methods

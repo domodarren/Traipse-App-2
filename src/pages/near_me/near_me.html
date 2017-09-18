@@ -1,5 +1,10 @@
 <ion-content class="dark no-scroll light">
-    <agm-map [latitude]="lat" [longitude]="lng" [zoom]="zoom">
+    <agm-map 
+        [usePanning]="true" 
+        [clickableIcons]="false"
+        [latitude]="lat" 
+        [longitude]="lng" 
+        [zoom]="zoom">
         <agm-marker 
             iconUrl="assets/images/markers/gpsloc-sm.png"
             [zIndex]="myZIndex"

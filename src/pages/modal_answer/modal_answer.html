@@ -21,8 +21,8 @@
 
 	<button ion-button color="primary_dark" outline full padding margin-vertical (click)="dismiss()">Continue</button>
 
-	<h6 no-margin text-center>Rate this challenge</h6>
-	<button ion-button clear class="rating outline center" (click)="rateChallenge()">
+	<h6 no-margin text-center *ngIf="parameters.showRating">Rate this challenge</h6>
+	<button ion-button clear class="rating outline center" *ngIf="parameters.showRating" (click)="rateChallenge()">
 		<div class="rating_amount" *ngIf="parameters.rating" [ngStyle]="{'width': parameters.rating + '%'}"></div>
 		<div class="rating_background"></div>
 	</button>

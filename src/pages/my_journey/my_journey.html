@@ -21,7 +21,7 @@
 				<div class="sub_label">
 					<div *ngIf="item.status == 'in_progress'">
 						<span>{{item.completed}}% complete</span>
-						<span>{{item.score}} point{{item.score == 1 ? '' : 's'}}</span>
+						<span *ngIf="item.score">{{item.score}} point{{item.score == 1 ? '' : 's'}}</span>
 					</div>
 
 					<div *ngIf="item.status != 'in_progress'">

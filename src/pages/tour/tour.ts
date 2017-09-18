@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavParams, NavController, Platform } from 'ionic-angular';
+import { AlertController, NavParams, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs/Subscription';
 
 import { TraipseData } from '../../traipse-data.service';
@@ -8,6 +8,7 @@ import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseGeo } from '../../traipse-geo.service';
 
 import { StopDetailPage } from '../stop_detail/stop_detail';
+import { ChallengePage } from '../challenge/challenge';
 
 @Component({
     selector: 'page-tour',
@@ -28,6 +29,7 @@ export class TourPage {
 
     stops: any;
     bonusChallenge: any;
+    bonusCompleted: boolean = false;
 
     score: number = null;
 
@@ -37,8 +39,7 @@ export class TourPage {
     myZIndex: number = 9999999;
     incompleteMarker: string = "assets/images/markers/location-incomplete-sm.png";
     completeMarker: string = "assets/images/markers/location-complete-sm.png";
-    incompleteSelMarker: string = "assets/images/markers/location-incomplete-lg.png";
-    completeSelMarker: string = "assets/images/markers/location-complete-lg.png";
+    selectedMarker: string = "assets/images/markers/location-selected-lg.png";
 
     lat: number;
     lng: number;
@@ -47,9 +48,11 @@ export class TourPage {
     geoSub: Subscription;
 
     stopDetailPage: any;
+    challengePage: any;
 
     constructor(
         public navCtrl: NavController,
+        public alertCtrl: AlertController,
         public navParams: NavParams,
         public traipseData: TraipseData,
         public traipseUser: TraipseUser,
@@ -58,6 +61,7 @@ export class TourPage {
         public platform: Platform
     ) {
         this.stopDetailPage = StopDetailPage;
+        this.challengePage = ChallengePage;
         this.zoom = 15;
 
         if(typeof navParams.get('id') == 'number') {
@@ -73,16 +77,9 @@ export class TourPage {
             this.tour = tour;
 
             this.tour['status'] = 'ready';
+            this.bonusChallenge = tour['challenge'];
+            console.log(this.bonusChallenge);
             this.populateStops();
-
-            // pull lat/lng from first stop
-            this.traipseData.getStop(tour['locations'][0]).then(loc => {
-                this.lat = loc['lat'];
-                this.lng = loc['lng'];
-                console.log('-->lat:',this.lat,'lng',this.lng);
-            });
-
-            console.log(this.stops);
         });
 
         this.currentTour = '';
@@ -108,6 +105,55 @@ export class TourPage {
             this.myLng = data.coords.longitude;
             this.myAccuracy = data.coords.accuracy;
         });
+
+        // updated completed stops count
+        let completed = 0;
+        let myStops = this.stops.map((s) => s.id);
+        this.traipseData.getVisitedStops().map((stop) => {
+            if(myStops.indexOf(stop) != -1) {
+                completed++;
+                this.getStopById(stop)['status'] = 'completed';
+            }
+        });
+        this.completedStops = completed;
+        console.log('calc completed stops:',this.completedStops);
+
+        // cache this - might be needed
+        this.traipseData.setCurrentBonusChallenge({completed: this.completedStops, challenge: this.bonusChallenge});
+
+        // check for completed bonus challenge
+        if(this.traipseData.getSolvedChallenges().indexOf(this.bonusChallenge.id) != -1) {
+            this.bonusCompleted = true;
+        }
+    }
+
+    confirmClose() {
+        let buttons = [
+            {
+                text: 'Yes',
+                cssClass: 'secondary',
+                handler: () => {
+                    this.navCtrl.pop();
+                }
+            },
+            {
+                text: 'No',
+                cssClass: 'grey',
+                role: 'cancel',
+                handler: () => {
+                    // don't do anything
+                }
+            }
+        ];
+
+        var alertOptions = {
+            title: 'Really leave the tour?',
+            enableBackdropDismiss: true, 
+            cssClass: 'primary',
+            buttons: buttons
+        };
+
+        this.alertCtrl.create(alertOptions).present();
     }
 
     ionViewWillLeave() {
@@ -118,12 +164,25 @@ export class TourPage {
         this.showStopsPulldown = !this.showStopsPulldown;
     }
 
+    openBonus() {
+        if(this.completedStops == 0) return;
+        if(this.bonusCompleted) return;
+
+        this.navCtrl.push(this.challengePage, {
+            challengeData: this.bonusChallenge,
+            tourId: this.tourId,
+            isBonus: true,
+            stopsSolved: this.completedStops
+        });
+    }
+
     selectStop(idx) {
         this.selectedStop = idx;
         this.showStopsPulldown = false;
         this.showSelected = true;
 
-        console.log('selected',this.selectedStop);
+        this.lat = this.stops[idx].lat;
+        this.lng = this.stops[idx].lng;
     }
 
     closeSelected() {
@@ -139,6 +198,14 @@ export class TourPage {
         }
     }
 
+    private getStopById(id) {
+        for(let i=0; i<this.stops.length; i++) {
+            if(this.stops[i].id == id) {
+                return this.stops[i];
+            }
+        }
+    }
+
     getStopMarker(id) {
         // get the index of this stop
         let idx: number;
@@ -149,15 +216,11 @@ export class TourPage {
             }
         }
 
-        if(this.stops[idx].status == 'completed') {
-            if(idx == this.selectedStop && this.showSelected) {
-                return this.completeSelMarker;
-            } else {
-                return this.completeMarker;
-            }
+        if(idx == this.selectedStop && this.showSelected) {
+                return this.selectedMarker;
         } else {
-            if(idx == this.selectedStop && this.showSelected) {
-                return this.incompleteSelMarker;
+            if(this.stops[idx].status == 'completed') {
+                return this.completeMarker;
             } else {
                 return this.incompleteMarker;
             }
@@ -198,13 +261,25 @@ export class TourPage {
         let that = this;
         let visitedStops = this.traipseData.getVisitedStops();
         let list = [];
+        let loaded = 0;
         this.tour['locations'].map(function(locId) {
             that.traipseData.getStop(locId).then(loc => {
                 if(loc) {
                     loc['type'] = 'stop';
-                    loc['status'] = (visitedStops.indexOf(loc['id']) == -1) ? 'ready' : 'completed';
-                    if(loc['status'] == 'completed') that.completedStops++;
-                    list.push(loc)
+                    loc['status'] = 'ready';
+                    //if(loc['status'] == 'completed') that.completedStops++;
+                    if(loaded == 0) {
+                        that.lat = loc['lat'];
+                        that.lng = loc['lng'];
+                        console.log('-->lat:',that.lat,'lng',that.lng);
+                    }
+                    loaded++;
+                    list.push(loc);
+                    list.sort((a,b) => {
+                        if(a.position < b.position) return -1;
+                        if(a.position > b.position) return 1;
+                        return 0;
+                    });
                 }
             });
         });

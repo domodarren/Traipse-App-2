@@ -45,7 +45,7 @@
 
         <!-- currently on a tour, only show the stop number and tour details -->
         <div *ngIf="isOnTour" margin-top class="emphasis">
-            This is the {{utils.formatOrdinal(stopNumber)}} stop for the tour<br />
+            This is the {{utils.formatOrdinal(stopNumber+1)}} stop for the tour<br />
             <strong>{{tourName}}</strong>
         </div>
 
@@ -92,9 +92,9 @@
             <div [innerHTML]="stop.directions"></div>
         </div>
 
-        <div *ngIf="stop.hours" margin-top>
+        <div *ngIf="stop.availability" margin-top>
             <h5 class="divider">Hours</h5>
-            <div [innerHTML]="stop.hours"></div>
+            <div [innerHTML]="utils.formatAvailability(stop.availability)"></div>
         </div>
 
         <button *ngIf="!fromTourDetailPage" ion-button full padding outline margin-top color="secondary">Report a problem</button>

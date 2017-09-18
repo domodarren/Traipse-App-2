@@ -48,8 +48,6 @@ export class ChooseAreaPage {
     onChangeSearch() {
         if (!this.searchTerm) {
             this.hasSearchQuery = false;
-            this.areas = this.filterAreas(null);
-            return;
         }
 
         this.areas = this.filterAreas(this.searchTerm);
