@@ -92,7 +92,6 @@ export class TourPage {
 
     ionViewWillEnter() {
         this.traipseGeo.getPosition().then(data => {
-            console.log('tour screen initial pos',data);
             this.myLat = data['coords']['latitude'];
             this.myLng = data['coords']['longitude'];
             this.myAccuracy = data['coords']['accuracy'];
@@ -100,7 +99,6 @@ export class TourPage {
 
         // subscribe to current position updates for the "me" marker
         this.geoSub = this.traipseGeo.watchPosition().subscribe(data => {
-            console.log('tour screen current pos',data);
             this.myLat = data.coords.latitude;
             this.myLng = data.coords.longitude;
             this.myAccuracy = data.coords.accuracy;
@@ -235,10 +233,11 @@ export class TourPage {
         let i = this.selectedStop+1;
         let checked = 0;
         while(search && checked <= this.stops.length) {
+            if(!this.stops[i]) continue;
             if(this.stops[i].status != 'completed') {
                 this.selectStop(i);
                 search = false;
-            } else if(i < this.stops.length) {
+            } else if(i < this.stops.length-1) {
                 i++;
             } else {
                 i = 0;
@@ -259,7 +258,6 @@ export class TourPage {
     
     populateStops() {
         let that = this;
-        let visitedStops = this.traipseData.getVisitedStops();
         let list = [];
         let loaded = 0;
         this.tour['locations'].map(function(locId) {
@@ -267,7 +265,6 @@ export class TourPage {
                 if(loc) {
                     loc['type'] = 'stop';
                     loc['status'] = 'ready';
-                    //if(loc['status'] == 'completed') that.completedStops++;
                     if(loaded == 0) {
                         that.lat = loc['lat'];
                         that.lng = loc['lng'];

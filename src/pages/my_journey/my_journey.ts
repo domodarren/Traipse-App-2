@@ -17,10 +17,12 @@ export class MyJourney {
     showListHeaders: boolean = false;
     showAchievements: boolean = false;
 
-    initialLoading: any;
-    areaLoading: any;
+    initialLoading: any = null;
+    areaLoading: any = null;
     tourDetailPage: any;
     accountPage: any;
+
+    loggedIn: boolean = false;
 
     constructor(
         public navCtrl: NavController, 
@@ -33,12 +35,25 @@ export class MyJourney {
         this.tourDetailPage = TourDetailPage;
         this.accountPage = AccountPage;
 
-        this.initialLoading = this.loadingCtrl.create({
-            spinner: 'dots',
-            content: 'Requesting location...'
-        });
-        this.initialLoading.present();
+        if(this.traipseData.getSlideshowSeen()) {
+            this.initialLoading = this.loadingCtrl.create({
+                spinner: 'dots',
+                content: 'Requesting location...'
+            });
+            this.initialLoading.present();
+        }
+    }
 
+    private updateTourData(area: Object): void {
+        this.traipseData.getToursForArea(area['id']).then(tours => {
+            this.tourData = this.utils.calcAllTourStatus(tours, this.traipseData.getVisitedStops());
+            if(this.areaLoading) {
+                this.areaLoading.dismiss();
+            }
+        });
+    }
+
+    ionViewDidLoad() {
         this.traipseData.getCurrentArea().subscribe(area => {
             if(area) {
                 if(this.initialLoading) {
@@ -46,22 +61,22 @@ export class MyJourney {
                     this.initialLoading = null;
                 }
 
-                this.areaLoading = this.loadingCtrl.create({
-                    spinner: 'dots',
-                    content: 'Loading data...'
-                });
-                this.areaLoading.present();
+                if(this.traipseData.getSlideshowSeen()) {
+                    this.areaLoading = this.loadingCtrl.create({
+                        spinner: 'dots',
+                        content: 'Loading data...'
+                    });
+                    this.areaLoading.present();
+                }
 
                 this.updateTourData(area);
             }
+            this.traipseUser.isLoggedIn().then((status) => this.loggedIn = status);
         });
     }
 
-    private updateTourData(area: Object): void {
-        this.traipseData.getToursForArea(area['id']).then(tours => {
-            this.tourData = this.utils.calcAllTourStatus(tours, this.traipseData.getVisitedStops());
-            this.areaLoading.dismiss();
-        });
+    ionViewWillEnter() {
+        this.traipseUser.isLoggedIn().then((status) => this.loggedIn = status);
     }
 
     viewTourDetails(item: Object) {

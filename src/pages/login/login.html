@@ -1,7 +1,7 @@
 <ion-content padding class="dark">
     <h5 no-margin padding class="light normal_case" *ngIf="errorState">{{errorState}}</h5>
 	<ion-list no-margin class="plain">
-        <span *ngIf="!traipseUser.isLoggedIn()">
+        <span *ngIf="!loggedIn">
 		    <ion-item>
 			    <ion-input type="text" placeholder="Email" [(ngModel)]="formData.email"></ion-input>
 		    </ion-item>
@@ -35,7 +35,7 @@
 			    </ion-grid>
 		    </ion-item>
         </span>
-        <span *ngIf="traipseUser.isLoggedIn()">
+        <span *ngIf="loggedIn">
             <p no-margin class="light normal_case">Logged in as <span [innerHTML]="traipseUser.getEmail()"></span></p>
 		    <ion-item>
 			    <button ion-button full padding color="primary" (click)="logout()">Logout</button>

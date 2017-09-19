@@ -18,7 +18,7 @@ export class TraipseGeo {
             abingdon: { lat: 36.7085557, lng: -82.0037734 },
             winchester: { lat: 39.185183, lng: -78.165199}
     };
-    whichTest: string = null;
+    whichTest: string = 'staunton';
 
     lastLat: number;
     lastLng: number;
@@ -35,7 +35,7 @@ export class TraipseGeo {
     }
 
     private startMonitoring() {
-        this.geolocation.watchPosition().subscribe(resp => {
+        this.geolocation.watchPosition({enableHighAccuracy: true}).subscribe(resp => {
             //console.log('positionWatcher',resp);
             this.lastLat = resp.coords.latitude;
             this.lastLng = resp.coords.longitude;
@@ -84,7 +84,7 @@ export class TraipseGeo {
                 coords: {
                     latitude: this.testStartCoords[this.whichTest].lat,
                     longitude: this.testStartCoords[this.whichTest].lng,
-                    accuracy: 10
+                    accuracy: 5000
                 }
             };
             return Promise.resolve(response);
@@ -100,7 +100,7 @@ export class TraipseGeo {
                 coords: {
                     latitude: this.testStartCoords[this.whichTest].lat,
                     longitude: this.testStartCoords[this.whichTest].lng,
-                    accuracy: 10
+                    accuracy: 5000
                 }
             };
             emitter.next(response);

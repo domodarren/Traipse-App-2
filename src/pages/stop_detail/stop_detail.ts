@@ -27,7 +27,7 @@ export class StopDetailPage {
     tourName: string;
     stopNumber: number;
     distanceFromStop: number;
-    geoFenceDistance: number = 250; //meters
+    geoFenceDistance: number = 1250; //meters
 
     geoSub: Subscription;
 
@@ -93,7 +93,9 @@ export class StopDetailPage {
             this.challengeDone = true;
         }
 
-        this.loggedIn = this.traipseUser.isLoggedIn();
+        this.traipseUser.isLoggedIn().then((status) => {
+            this.loggedIn = status;
+        });
     }
 
     ionViewWillLeave() {

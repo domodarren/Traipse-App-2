@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseUser } from '../../traipse-user.service';
 
 import { StopDetailPage } from '../stop_detail/stop_detail';
 import { TourPage } from '../tour/tour';
@@ -21,10 +22,13 @@ export class TourDetailPage {
     stopDetailPage: any;
     tourPage: any;
 
+    loggedIn: boolean;
+
     constructor(
         public navCtrl: NavController, 
         public navParams: NavParams,
         public traipseData: TraipseData, 
+        public traipseUser: TraipseUser, 
         public utils: TraipseUtils
     ) {
         this.stopDetailPage = StopDetailPage;
@@ -50,6 +54,12 @@ export class TourDetailPage {
             this.populateLocations();
 
             console.log(this.locations);
+        });
+    }
+
+    ionViewWillEnter() {
+        this.traipseUser.isLoggedIn().then((status) => {
+            this.loggedIn = status;
         });
     }
 

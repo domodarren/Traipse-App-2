@@ -1,11 +1,9 @@
 import { Injectable, Inject } from '@angular/core';
-import { EnvVariables } from './app/environments/environments.token';
 import { Headers } from '@angular/http';
 
 @Injectable()
 export class TraipseUtils {
     constructor(
-        @Inject(EnvVariables) public envVariables
     ) {}
 
     // time is in decimal hours (i.e., 0.75, 1.5, etc)

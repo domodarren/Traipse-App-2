@@ -1,8 +1,8 @@
 <ion-content padding class="dark">
-	<p margin-bottom class="light normal_case" *ngIf="!traipseUser.isLoggedIn()">By registering, you agree to our Terms of Use and Privacy Policy.</p>
+	<p margin-bottom class="light normal_case" *ngIf="!loggedIn">By registering, you agree to our Terms of Use and Privacy Policy.</p>
     <h5 no-margin padding class="light normal_case" *ngIf="errorState">{{errorState}}</h5>
 	<ion-list no-margin class="plain">
-        <span *ngIf="!traipseUser.isLoggedIn()">
+        <span *ngIf="!loggedIn">
 		    <ion-item>
 			    <ion-input type="text" placeholder="Name" [(ngModel)]="formData.name"></ion-input>
 		    </ion-item>
@@ -13,6 +13,10 @@
     
 		    <ion-item margin-top>
 			    <ion-input type="password" placeholder="Password" [(ngModel)]="formData.password"></ion-input>
+		    </ion-item>
+    
+		    <ion-item margin-top>
+			    <ion-input type="password" placeholder="Confirm Password" [(ngModel)]="formData.password2"></ion-input>
 		    </ion-item>
     
 		    <ion-item>
@@ -39,7 +43,7 @@
 			    </ion-grid>
 		    </ion-item>
         </span>
-        <span *ngIf="traipseUser.isLoggedIn()">
+        <span *ngIf="loggedIn">
             <p no-margin class="light normal_case">Logged in as <span [innerHTML]="traipseUser.getEmail()"></span></p>
 		    <ion-item>
 			    <button ion-button full padding color="primary" (click)="logout()">Logout</button>

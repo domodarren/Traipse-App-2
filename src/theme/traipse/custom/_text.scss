@@ -48,6 +48,14 @@
 	-moz-font-smoothing: subpixel-antialiased;
 }
 
+.sans {
+    font-family: $font_family;
+}
+
+.bold {
+    font-weight: bold;
+}
+
 strong {
 	font: {
 		family: $font_family_header;

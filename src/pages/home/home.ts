@@ -3,11 +3,14 @@ import { NavController, Platform } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUser } from '../../traipse-user.service';
 
+import { SplashScreen } from '@ionic-native/splash-screen';
+
 //tab content
 import { MyJourney } from '../my_journey/my_journey';
 import { NearMe } from '../near_me/near_me';
 import { ChooseAreaPage } from '../choose_area/choose_area';
 import { AccountPage } from '../account/account';
+import { IntroPage } from '../intro/intro';
 
 @Component({
     selector: 'page-home',
@@ -19,6 +22,7 @@ export class HomePage {
     tabNearMe: any;
     chooseAreaPage: any;
     accountPage: any;
+    introPage: any;
 
     currentArea: string;
     currentAreaId: number;
@@ -27,18 +31,34 @@ export class HomePage {
         public navCtrl: NavController, 
         public traipseData: TraipseData,
         public traipseUser: TraipseUser,
-        public platform: Platform
+        public platform: Platform,
+        public splashScreen: SplashScreen
     ) {
         this.tabMyJourney = MyJourney;
         this.tabNearMe = NearMe;
         this.chooseAreaPage = ChooseAreaPage;
         this.accountPage = AccountPage;
+        this.introPage = IntroPage;
 
         this.currentArea = '';
+        
+        //start initial load of user data
+        platform.ready().then(() => {
+            //this.splashScreen.hide();
+            this.traipseData
+                .loadData()
+                .then(() => {
+                    this.runAreaInit();
+                })
+                .catch((e) => {
+                    console.log('error loading player data; may cause weird results...:',e);
+                    this.runAreaInit();
+                });
+            });
+
     }
 
-    // ionic's function that will fire when the view loads
-    ionViewDidLoad() {
+    runAreaInit() {
         this.traipseData.getAreas().then(data => {
             if(data['near'] && data['near'].length > 0) {
                 console.log('found NEAR area:',data['near'][0]);
@@ -47,6 +67,13 @@ export class HomePage {
                 this.chooseArea();
             }
         });
+    }
+
+    // ionic's function that will fire when the view loads
+    ionViewDidLoad() {
+        if(!this.traipseData.getSlideshowSeen()) {
+            this.navCtrl.push(this.introPage);
+        }
 
         // this observable subscription maintains the current area
         this.traipseData.getCurrentArea().subscribe(area => {
@@ -54,13 +81,6 @@ export class HomePage {
             if(area !== null) {
                 this.currentArea = area['name'];
                 this.currentAreaId = area['id'];
-
-                // load user data - will silently do nothing if not logged in
-                // if we're waiting to be logged in, it should work by now
-                this.traipseData
-                    .loadData()
-                    .then(() => console.log('player data load'))
-                    .catch((e) => console.log('data load failed',e));
             }
         });
     }

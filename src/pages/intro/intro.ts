@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { NavController, Slides } from 'ionic-angular';
+import { TraipseData } from '../../traipse-data.service';
 
 @Component({
 	selector: 'page-intro',
@@ -7,9 +8,17 @@ import { NavController } from 'ionic-angular';
 })
 
 export class IntroPage {
-	link_text: any;
+    @ViewChild(Slides) slides: Slides;
 
-	constructor(public navCtrl: NavController) {
-		this.link_text = "docs";
+    constructor(
+        private navCtrl: NavController,
+        private traipseData: TraipseData
+    ) {
 	}
+
+    finished() {
+        this.traipseData.setSlideshowSeen(true);
+        this.navCtrl.pop();
+    }
+
 }

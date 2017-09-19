@@ -60,7 +60,6 @@ export class NearMe {
 
     ionViewWillEnter() {
         this.traipseGeo.getPosition().then(data => {
-            console.log('near_me initial pos',data);
             this.myLat = data['coords']['latitude'];
             this.myLng = data['coords']['longitude'];
             this.myAccuracy = data['coords']['accuracy'];
@@ -68,7 +67,6 @@ export class NearMe {
 
         // subscribe to current position updates for the "me" marker
         this.geoSub = this.traipseGeo.watchPosition().subscribe(data => {
-            console.log('near_me current pos',data);
             this.myLat = data.coords.latitude;
             this.myLng = data.coords.longitude;
             this.myAccuracy = data.coords.accuracy;

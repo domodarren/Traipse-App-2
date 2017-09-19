@@ -1,11 +1,10 @@
 import { Injectable, Inject } from '@angular/core';
-import { Http, Response, ResponseType, URLSearchParams, Headers } from '@angular/http';
+import { Http, ResponseType, URLSearchParams, Headers } from '@angular/http';
 import 'rxjs/add/operator/toPromise';
 
 import { Device } from '@ionic-native/device';
 
 import { TraipseUtils } from './traipse-utils.service';
-import { TraipseData } from './traipse-data.service';
 
 declare var require: Function;
 const lf: any = require('localforage');
@@ -18,19 +17,23 @@ export class TraipseUser {
     email: string;
     name: string;
     apiBase: string;
-    loggedIn: boolean = false;
+    loggedIn: boolean;
 
     constructor(
-        @Inject(EnvVariables) public envVariables, 
+        @Inject(EnvVariables) public env,
         private http: Http,
         private device: Device,
         private utils: TraipseUtils
     ) {
-        this.apiBase = this.envVariables.apiEndpoint + '/api/v2/users'; //methods added after this
+        this.apiBase = this.env.apiEndpoint + '/api/v2/users'; //methods added after this
 
         lf.getItem('token').then(tok => {
             this.token = tok;
-            if(this.token != null) this.loggedIn = true;
+            if(this.token != null) {
+                this.loggedIn = true;
+            } else {
+                this.loggedIn = false;
+            }
             console.log('got token',tok);
         });
         lf.getItem('email').then(email => this.email = email);
@@ -45,8 +48,19 @@ export class TraipseUser {
         return this.token;
     }
 
-    isLoggedIn() { 
-        return this.loggedIn;
+    isLoggedIn(): Promise<boolean> { 
+        let that = this;
+        return new Promise((resolve,reject) => {
+            function testAndReturn() {
+                if(that.loggedIn !== true && that.loggedIn !== false) {
+                    // not yet initialized
+                    setTimeout(testAndReturn, 100);
+                } else {
+                    resolve(that.loggedIn);
+                }
+            }
+            testAndReturn();
+        });
     }
 
     // returns a URLSearchParams object with standard params needed by authenticated functions
@@ -92,14 +106,14 @@ export class TraipseUser {
         });
     }
 
-    facebookLogin(userData: any): Promise<any> {
+    facebookLogin(userData: any, email: string): Promise<any> {
         return new Promise((resolve,reject) => {
             let fbUrl = this.apiBase + '/facebook_access_token';
             let platform = (this.device && this.device.platform) ? this.device.platform : 'web'
 
             let params = new URLSearchParams();
             params.set('access_token', userData.authResponse.accessToken);
-            params.set('email', userData.email);
+            params.set('email', email);
             params.set('platform', platform);
 
             this.http
@@ -108,7 +122,7 @@ export class TraipseUser {
                     data => {
                         let resp = data.json();
                         this.token = resp['user_token'];
-                        this.email = userData.email;
+                        this.email = email;
                         this.loggedIn = true;
                         lf.setItem('token',this.token);
                         lf.setItem('email',this.email);
@@ -135,7 +149,7 @@ export class TraipseUser {
             let platform = (this.device && this.device.platform) ? this.device.platform : 'web'
 
             let params = new URLSearchParams();
-            params.set('access_token', userData.idToken);
+            params.set('id_token', userData.idToken);
             params.set('email', userData.email);
             params.set('platform', platform);
 
@@ -184,7 +198,7 @@ export class TraipseUser {
                             // some higher-level error (e.g. email already in use)
                             let msg = resp.errors.join(', ');
                             console.log('user registration error',data);
-                            reject(msg);
+                            reject({status: 'fail', msg: msg});
                         } else {
                             this.token = resp['user_token'];
                             this.email = email;
@@ -200,10 +214,10 @@ export class TraipseUser {
                     err => {
                         if(err.type == ResponseType.Error) {
                             console.log('network or other failure',err);
-                            reject(err);
+                            reject({status: 'error', msg: err});
                         } else {
                             console.log('login failure',err);
-                            reject(err);
+                            reject({status: 'error', msg: err});
                         }
                     }
                 );
