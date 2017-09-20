@@ -22,9 +22,11 @@ export class NearMe {
 
     myZIndex: number = 9999999;
     zoom: number;
+    defaultZoom: number = 12;
 
     locations: Object;
     areaId: number;
+    prevAreaId: number = -1;
 
     stopDetailPage: any;
 
@@ -39,7 +41,7 @@ export class NearMe {
         private traipseData: TraipseData
     ) {
         this.stopDetailPage = StopDetailPage;
-        this.zoom = 11;
+        this.zoom = this.defaultZoom;
     }
 
     ionViewDidLoad() {
@@ -48,6 +50,10 @@ export class NearMe {
             console.log('got area from observable', area);
             if(area !== null) {
                 this.areaId = area['id'];
+                if(this.areaId != this.prevAreaId) {
+                    this.zoom = this.defaultZoom;
+                    this.prevAreaId = this.areaId;
+                }
                 this.lat = area['lat'];
                 this.lng = area['lng'];
 

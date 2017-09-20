@@ -4,6 +4,12 @@
 			<ion-icon name="menu" color="text"></ion-icon>
 		</button>
 
+        <ion-buttons end>
+            <button ion-button icon-only>
+		        <ion-icon name="traipse-logo" color="text"></ion-icon>
+	        </button>
+        </ion-buttons>
+
 		<div class="area_selector_button">
 			<div class="label">Traipsing around in</div>
 			<div class="current_area" (click)="chooseArea()">
@@ -17,13 +23,16 @@
 <ion-menu [content]="content">
 	<ion-header>
 		<ion-toolbar>
-			<ion-title><ion-icon icon-small name="traipse-logo" color="text"></ion-icon> Traipse</ion-title>
+			<ion-title>Menu</ion-title>
 		</ion-toolbar>
 	</ion-header>
 
 	<ion-content>
 		<ion-list>
 			<button ion-item menuClose (click)="navCtrl.push(accountPage)">My account</button>
+            <button ion-item menuClose (click)="viewTermsOfUse()">Terms &amp; Conditions</button>
+            <button ion-item menuClose (click)="viewPrivacyPolicy()">Privacy policy</button>
+            <button ion-item menuClose (click)="viewFAQ()">FAQ</button>
             <!-- <button ion-item menuClose (click)="traipseUser.logout()">Log out</button> -->
             <!-- <button ion-item menuClose>Close Menu</button> -->
 		</ion-list>

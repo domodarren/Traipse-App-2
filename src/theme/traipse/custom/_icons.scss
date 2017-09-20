@@ -84,6 +84,26 @@ ion-icon {
 		}
 	}
 
+	&[class*="traipse-arrow-closed"] {
+		$url: url-encode($svg_traipse_arrow_forward);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+
+		transform: rotate(90deg);
+	}
+
+	&[class*="traipse-arrow-opened"] {
+		$url: url-encode($svg_traipse_arrow_forward);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+
+		transform: rotate(-90deg);
+	}
+
 	&[class*="traipse-asterisk"] {
 		$url: url-encode($svg_traipse_asterisk);
 

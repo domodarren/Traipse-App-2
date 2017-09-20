@@ -60,6 +60,9 @@ export class MyJourney {
                     this.initialLoading.dismiss();
                     this.initialLoading = null;
                 }
+                if(area['id'] == -1) {
+                    return;
+                }
 
                 if(this.traipseData.getSlideshowSeen()) {
                     this.areaLoading = this.loadingCtrl.create({

@@ -26,6 +26,7 @@ import { ModalCertificate } from '../pages/modal_certificate/modal_certificate';
 //partials
 import { TourList } from '../pages/tour_list/tour_list';
 import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. allows us to be able to place a non-interacive version on the TourDetailPage in the future
+import { TermsPage } from '../pages/terms/terms';
 
 @Component({
   templateUrl: 'app.html'
@@ -37,7 +38,15 @@ export class MyApp {
         platform.ready().then(() => {
             // Okay, so the platform is ready and our plugins are available.
             // Here you can do any higher level native things you might need.
-            statusBar.styleDefault();
+            statusBar.backgroundColorByHexString('#4cb48a');
+            if(platform.is('ios')) {
+                console.log('...detected iOS');
+                //statusBar.overlaysWebView(false);
+                statusBar.hide();
+            } else {
+                console.log('...detected non-iOS');
+                //statusBar.overlaysWebView(true);
+            }
             splashScreen.hide();
         });
     }

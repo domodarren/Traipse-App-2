@@ -16,6 +16,7 @@ export class ChooseAreaPage {
     currentArea: string = '';
     searchTerm: string = '';
     hasSearchQuery: boolean = false;
+    showSearch: boolean = false;
 
     hideBackButton: boolean = true;
 

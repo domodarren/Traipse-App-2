@@ -14,6 +14,8 @@ import { HaversineService } from 'ng2-haversine';
 import { GooglePlus } from '@ionic-native/google-plus';
 import { Facebook } from '@ionic-native/facebook';
 import { Device } from '@ionic-native/device';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { Diagnostic } from '@ionic-native/diagnostic';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -44,6 +46,7 @@ import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. 
 import { AccountPage } from '../pages/account/account';
 import { Login } from '../pages/login/login';
 import { Signup } from '../pages/signup/signup';
+import { TermsPage } from '../pages/terms/terms';
 
 declare var require: Function;
 const lf: any = require('localforage');
@@ -68,7 +71,8 @@ const lf: any = require('localforage');
         ModalCertificate,
         AccountPage,
         Login,
-        Signup
+        Signup,
+        TermsPage
     ],
     imports: [
         BrowserModule,
@@ -108,7 +112,8 @@ const lf: any = require('localforage');
 		ModalCertificate,
         AccountPage,
         Login,
-        Signup
+        Signup,
+        TermsPage
     ],
     providers: [
         StatusBar,
@@ -124,6 +129,8 @@ const lf: any = require('localforage');
         Facebook,
         GooglePlus,
         Device,
+        InAppBrowser,
+        Diagnostic,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })

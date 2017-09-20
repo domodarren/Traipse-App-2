@@ -13,37 +13,58 @@ import 'rxjs/add/operator/toPromise';
 @Injectable()
 export class TraipseGeo {
     testStartCoords: Object = {
-            staunton: { lat: 38.156981, lng: -79.056817 },
-            suffolk: { lat: 36.731993, lng: -76.5818496 },
-            abingdon: { lat: 36.7085557, lng: -82.0037734 },
-            winchester: { lat: 39.185183, lng: -78.165199}
+        staunton: { lat: 38.156981, lng: -79.056817 },
+        suffolk: { lat: 36.731993, lng: -76.5818496 },
+        abingdon: { lat: 36.7085557, lng: -82.0037734 },
+        winchester: { lat: 39.185183, lng: -78.165199},
+        chicago: { lat: 41.8781, lng: -87.6298},
     };
-    whichTest: string = 'staunton';
+    whichTest: string = null;
 
     lastLat: number;
     lastLng: number;
     lastAccuracy: number;
 
     positionWatcher: Subject<Geoposition> = new Subject();
+    geoSub: any;
 
     constructor(
         @Inject(EnvVariables) public envVariables, 
         platform: Platform,
         private geolocation: Geolocation,
     ) {
-        this.startMonitoring();
+        platform.ready().then(() => {
+            this.tryAndStartMonitor();
+        });
+    }
+
+    private tryAndStartMonitor() {
+        this.geolocation.getCurrentPosition({enableHighAccuracy: true})
+            .then((r) => {
+                console.log('got a position, starting monitoring',r);
+                this.startMonitoring();
+
+                this.lastLat = r.coords.latitude;
+                this.lastLng = r.coords.longitude;
+                this.lastAccuracy = r.coords.accuracy;
+
+                this.positionWatcher.next(r);
+            })
+            .catch((e) => {
+                console.log('initial monitor query failed, going to re-try...',e);
+                setTimeout(() => { this.tryAndStartMonitor(); }, 3000);
+            });
     }
 
     private startMonitoring() {
         this.geolocation.watchPosition({enableHighAccuracy: true}).subscribe(resp => {
-            //console.log('positionWatcher',resp);
-            this.lastLat = resp.coords.latitude;
-            this.lastLng = resp.coords.longitude;
-            this.lastAccuracy = resp.coords.accuracy;
-
+            this.lastLat = (resp.coords.latitude) ? resp.coords.latitude : 0;
+            this.lastLng = (resp.coords.longitude) ? resp.coords.longitude : 0;
+            this.lastAccuracy = (resp.coords.accuracy) ? resp.coords.accuracy : 0;
+  
             this.positionWatcher.next(resp);
         });
-    };
+    }
 
     setTestLocation(whichTest: string) {
         if(this.testStartCoords[whichTest]) {

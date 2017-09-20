@@ -4,7 +4,7 @@
         [clickableIcons]="false"
         [latitude]="lat" 
         [longitude]="lng" 
-        [zoom]="zoom">
+        [(zoom)]="zoom">
         <agm-marker 
             iconUrl="assets/images/markers/gpsloc-sm.png"
             [zIndex]="myZIndex"
@@ -12,7 +12,11 @@
             [longitude]="myLng">
         </agm-marker><!-- me -->
 
-        <agm-marker-cluster imagePath="assets/images/markers/m">
+        <agm-marker-cluster 
+            imagePath="assets/images/markers/m"
+            [gridSize]="40"
+            [minimumClusterSize]="4"
+            [maxZoom]="18">
             <agm-marker *ngFor="let loc of locations" 
                 [iconUrl]="getStopMarker(loc.id)"
                 [title]="loc.name"

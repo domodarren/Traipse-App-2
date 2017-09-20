@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
+
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseGeo } from '../../traipse-geo.service';
 import { TraipseUtils } from '../../traipse-utils.service';
@@ -16,10 +18,11 @@ import { AccountPage } from '../account/account';
 })
 
 export class StopDetailPage {
-	isOnTour: boolean = false; //controls whether to show the current tour or a list of tours
-	showChallengeButton: boolean = false; //controls whether to show the challenge button or not (not linked to the isOnTour since darren wanted to be able to do a challenge anytime we're on this page)
+	isOnTour: boolean = false;
+	showChallengeButton: boolean = true;
     fromTourDetailPage: boolean = false;
     challengeDone: boolean = false;
+    outsideGeoFence: boolean = false;
 
     stopId: number;
     tourId: number;
@@ -27,7 +30,7 @@ export class StopDetailPage {
     tourName: string;
     stopNumber: number;
     distanceFromStop: number;
-    geoFenceDistance: number = 1250; //meters
+    geoFenceDistance: number = 250; //meters
 
     geoSub: Subscription;
 
@@ -44,7 +47,8 @@ export class StopDetailPage {
         private traipseGeo: TraipseGeo,
         private utils: TraipseUtils,
         private traipseUser: TraipseUser,
-        private hvService: HaversineService
+        private hvService: HaversineService,
+        private iab: InAppBrowser
     ) {
         this.tourDetailPage = TourDetailPage;
         this.challengePage = ChallengePage;
@@ -124,6 +128,10 @@ export class StopDetailPage {
         });
     }
 
+    reportProblem() {
+        this.iab.create('mailto:darren@traipse.co?subject=Problem with '+this.stop.name+'(id '+this.stopId+')','_system');
+    }
+
     private enumerateTours(loc): Object {
         let completedList = this.traipseData.getVisitedStops();
 
@@ -172,11 +180,12 @@ export class StopDetailPage {
         let allowedDistance = (!this.stop.geofence) ? this.geoFenceDistance : this.stop.geofence;
         
         if(this.distanceFromStop <= allowedDistance) {
-            this.showChallengeButton = true;
+            this.outsideGeoFence = false;
         } else {
-            this.showChallengeButton = false;
+            this.outsideGeoFence = true;
         }
 
         console.log('current distance from stop',this.stop.id,this.distanceFromStop,'-->real distance',dist);
     }
+
 }

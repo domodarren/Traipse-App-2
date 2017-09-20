@@ -8,6 +8,8 @@ import { GooglePlus } from '@ionic-native/google-plus';
 
 import { EnvVariables } from '../../app/environments/environments.token';
 
+import { TermsPage } from '../terms/terms';
+
 @Component({
 	selector: 'page-login',
     templateUrl: 'login.html'
@@ -18,6 +20,8 @@ export class Login {
     errorState: string = '';
     loggedIn: boolean = false;
 
+    termsPage: any;
+
     constructor(
         @Inject(EnvVariables) public env,
         public navCtrl: NavController,
@@ -26,6 +30,7 @@ export class Login {
         private fb: Facebook,
         private gPlus: GooglePlus
     ) {
+        this.termsPage = TermsPage;
 	}
 
     ionViewWillEnter() {
@@ -161,14 +166,20 @@ export class Login {
 	}
 
 	viewTermsOfUse() {
-		console.log('----view terms of use');
+        this.navCtrl.parent.parent.push(this.termsPage, {
+            whichInfo: 'terms'
+        });
 	}
 
 	viewPrivacyPolicy() {
-		console.log('----view privacy policy');
+        this.navCtrl.parent.parent.push(this.termsPage, {
+            whichInfo: 'privacy'
+        });
 	}
 
 	viewFAQ() {
-		console.log('----view faq');
+        this.navCtrl.parent.parent.push(this.termsPage, {
+            whichInfo: 'faq'
+        });
 	}
 }

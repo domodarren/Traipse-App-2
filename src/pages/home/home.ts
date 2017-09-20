@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
-import { NavController, Platform } from 'ionic-angular';
+import { AlertController, NavController, Platform } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUser } from '../../traipse-user.service';
 
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { Diagnostic } from '@ionic-native/diagnostic';
 
 //tab content
 import { MyJourney } from '../my_journey/my_journey';
@@ -11,6 +12,7 @@ import { NearMe } from '../near_me/near_me';
 import { ChooseAreaPage } from '../choose_area/choose_area';
 import { AccountPage } from '../account/account';
 import { IntroPage } from '../intro/intro';
+import { TermsPage } from '../terms/terms';
 
 @Component({
     selector: 'page-home',
@@ -23,6 +25,8 @@ export class HomePage {
     chooseAreaPage: any;
     accountPage: any;
     introPage: any;
+    termsPage: any;
+    areaInitRun: boolean = false;
 
     currentArea: string;
     currentAreaId: number;
@@ -32,39 +36,62 @@ export class HomePage {
         public traipseData: TraipseData,
         public traipseUser: TraipseUser,
         public platform: Platform,
-        public splashScreen: SplashScreen
+        public splashScreen: SplashScreen,
+        public alertCtrl: AlertController,
+        private diag: Diagnostic
     ) {
         this.tabMyJourney = MyJourney;
         this.tabNearMe = NearMe;
         this.chooseAreaPage = ChooseAreaPage;
         this.accountPage = AccountPage;
         this.introPage = IntroPage;
+        this.termsPage = TermsPage;
 
         this.currentArea = '';
         
         //start initial load of user data
         platform.ready().then(() => {
-            //this.splashScreen.hide();
-            this.traipseData
-                .loadData()
-                .then(() => {
-                    this.runAreaInit();
+            this.diag
+                .isLocationEnabled()
+                .then((status) => { 
+                    if(!status) {
+                        this.noLocationSvcAlert();
+                    } else {
+                        this.postDiagnostic();
+                    }
                 })
-                .catch((e) => {
-                    console.log('error loading player data; may cause weird results...:',e);
-                    this.runAreaInit();
+                .catch((err) => {
+                    // assume this failed because the plugin isn't available, so continue anyway...
+                    console.log('problem checking location services, continuing...',err);
+                    this.postDiagnostic();
                 });
-            });
 
+        });
+    }
+
+    postDiagnostic() {
+        this.traipseData
+            .loadData()
+            .then(() => {
+                this.runAreaInit();
+            })
+            .catch((e) => {
+                console.log('error loading player data; may cause weird results...:',e);
+                this.runAreaInit();
+            });
     }
 
     runAreaInit() {
         this.traipseData.getAreas().then(data => {
+            this.areaInitRun = true;
             if(data['near'] && data['near'].length > 0) {
                 console.log('found NEAR area:',data['near'][0]);
                 this.traipseData.setCurrentArea(data['near'][0].id);
             } else {
-                this.chooseArea();
+                if(this.traipseData.getSlideshowSeen()) {
+                    this.chooseArea(true);
+                    this.traipseData.setCurrentArea(-1); //magic value that tells the loader to go away
+                }
             }
         });
     }
@@ -85,9 +112,16 @@ export class HomePage {
         });
     }
 
-    chooseArea() {
+    ionViewDidEnter() {
+        if(this.areaInitRun && !this.currentArea && this.traipseData.getSlideshowSeen()) {
+            this.chooseArea(true);
+            this.traipseData.setCurrentArea(-1); //magic value that tells the loader to go away
+        }
+    }
+
+    chooseArea(hideBack: boolean = false) {
         this.navCtrl.push(this.chooseAreaPage, {
-            hideBack: false,
+            hideBack: hideBack,
             currentArea: this.currentArea
         });
     }
@@ -96,4 +130,46 @@ export class HomePage {
         this.currentAreaId = areaId;
         this.currentArea = areaName;
     }
+
+	viewTermsOfUse() {
+        this.navCtrl.push(this.termsPage, {
+            whichInfo: 'terms'
+        });
+	}
+
+	viewPrivacyPolicy() {
+        this.navCtrl.push(this.termsPage, {
+            whichInfo: 'privacy'
+        });
+	}
+
+	viewFAQ() {
+        this.navCtrl.push(this.termsPage, {
+            whichInfo: 'faq'
+        });
+	}
+
+    noLocationSvcAlert() {
+        let buttons = [
+            {
+                text: 'Ok, got it',
+                cssClass: 'grey',
+                role: 'cancel',
+                handler: () => {
+                    // don't do anything
+                }
+            }
+        ];
+
+        var alertOptions = {
+            title: 'Location disabled',
+            subTitle: 'Your device\'s location services are disabled, which prevents Traipse from working. Please turn on location services and then restart the app.',
+            enableBackdropDismiss: false, 
+            cssClass: 'primary',
+            buttons: buttons
+        };
+
+        this.alertCtrl.create(alertOptions).present();
+    }
+
 }

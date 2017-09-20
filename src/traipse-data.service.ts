@@ -102,10 +102,18 @@ export class TraipseData {
     setCurrentArea(areaId: number): void {
         if(!this.areas || !this.areas['all']) return;
 
-        for(let i=0; i<this.areas['all'].length; i++) {
-            if(this.areas['all'][i].id == areaId) {
-                this.currentAreaObj = this.areas['all'][i];
-                break;
+        if(areaId == -1) {
+            // do a fake value
+            this.currentAreaObj = {
+                id: -1,
+                name: 'Select an area'
+            };
+        } else {
+            for(let i=0; i<this.areas['all'].length; i++) {
+                if(this.areas['all'][i].id == areaId) {
+                    this.currentAreaObj = this.areas['all'][i];
+                    break;
+                }
             }
         }
         this.currentArea.next(this.currentAreaObj);
@@ -167,6 +175,14 @@ export class TraipseData {
             return null; //not found
         })
         .catch(this.handleError);
+    }
+
+    getAreaMeta(id: number): Promise<Object> {
+        return this.getAreas().then(data => {
+            for(let a of data['all']) {
+                if(a.id == id) return this.cloneData(a);
+            }
+        });
     }
 
     getArea(id: number): Promise<Object> {

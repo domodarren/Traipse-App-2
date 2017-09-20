@@ -6,6 +6,7 @@ import { TraipseUser } from '../../traipse-user.service';
 
 import { StopDetailPage } from '../stop_detail/stop_detail';
 import { TourPage } from '../tour/tour';
+import { AccountPage } from '../account/account';
 
 @Component({
     selector: 'page-tour_detail',
@@ -14,13 +15,16 @@ import { TourPage } from '../tour/tour';
 
 export class TourDetailPage {
     fromStopPage: boolean = false;
+    showRating: boolean = false;
 
     tourId: number;
     tour: Object = null;
+    area: any;
     locations: Array<Object> = null;
 
     stopDetailPage: any;
     tourPage: any;
+    accountPage: any;
 
     loggedIn: boolean;
 
@@ -33,6 +37,7 @@ export class TourDetailPage {
     ) {
         this.stopDetailPage = StopDetailPage;
         this.tourPage = TourPage;
+        this.accountPage = AccountPage;
 
         if(typeof navParams.get('id') == 'number') {
             this.tourId = navParams.get('id');
@@ -51,7 +56,19 @@ export class TourDetailPage {
             this.tour = tour;
             //TODO: make this work correctly
             this.tour['status'] = 'ready';
+
+            let visited = this.traipseData.getVisitedStops();
+            this.tour['locations'].map(l => {
+                if(visited.indexOf(l) != -1) {
+                    this.tour['status'] = 'in_progress';
+                }
+            });
+
             this.populateLocations();
+
+            this.traipseData.getAreaMeta(tour['area']).then(area => {
+                this.area = area;
+            });
 
             console.log(this.locations);
         });
@@ -94,6 +111,10 @@ export class TourDetailPage {
         this.navCtrl.push(this.tourPage, {
             id: tourId
         });
+    }
+
+    goLogin() {
+        this.navCtrl.push(this.accountPage);
     }
     
 

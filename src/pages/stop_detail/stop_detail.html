@@ -15,10 +15,10 @@
     </ion-slides>
 
     <div padding>
-        <button ion-button full round margin-bottom color="secondary" *ngIf="loggedIn && showChallengeButton && !challengeDone && !fromTourDetailPage" (click)="doChallenge()">
+        <button ion-button full round margin-bottom color="secondary" *ngIf="loggedIn && showChallengeButton && !challengeDone && !fromTourDetailPage && !outsideGeoFence" (click)="doChallenge()">
             <ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
 
-            Take a Challenge
+            Challenge Me!
 
             <ion-icon end class="level_icon">{{stop.challenges[0].difficulty}}</ion-icon>
         </button>
@@ -27,9 +27,13 @@
             <button ion-button full color="faded" class="normal_case">Challenge completed!</button>
         </div>
 
-        <button ion-button full round margin-bottom color="secondary" *ngIf="!loggedIn && showChallengeButton" (click)="showLogin()">
+        <div *ngIf="showChallengeButton && outsideGeoFence">
+            <button ion-button full color="faded" class="normal_case">Visit here for a challenge</button>
+        </div>
+
+        <button ion-button full round margin-bottom color="secondary" *ngIf="!loggedIn && showChallengeButton && !outsideGeoFence" (click)="showLogin()">
             <ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
-            Log in to take a Challenge
+            Log in to be Challenged
         </button>
 
         <h3 class="normal_case">
@@ -97,20 +101,14 @@
             <div [innerHTML]="utils.formatAvailability(stop.availability)"></div>
         </div>
 
-        <button *ngIf="!fromTourDetailPage" ion-button full padding outline margin-top color="secondary">Report a problem</button>
-        <p *ngIf="!fromTourDetailPage">Sometimes a business changes their hours. If there’s an issue, let us know so we can update the tour and stop information.</p>
+        <button *ngIf="!fromTourDetailPage" (click)="reportProblem()" ion-button full outline margin-top color="secondary">Something's not right</button>
+        <p *ngIf="!fromTourDetailPage">Sometimes things change around town. If there’s an issue, let us know so we can update the tour and stop information.</p>
         <br *ngIf="fromTourDetailPage" />
 
-        <div *ngIf="showChallengeButton && loggedIn && !fromTourDetailPage">
+        <div *ngIf="showChallengeButton && loggedIn && !fromTourDetailPage && !outsideGeoFence">
             <button ion-button full padding *ngIf="!challengeDone" color="secondary" (click)="doChallenge()">
                 <ion-icon icon-huge name="traipse-quiz"></ion-icon>
-                Take a Challenge
-
-                <!--
-                <span *ngIf="stop.status == 'ready'">Start the journey</span>
-                <span *ngIf="stop.status == 'in_progress'">Continue the journey</span>
-                <span *ngIf="stop.status == 'completed'">Redo the journey</span>
-                -->
+                Challenge Me!
             </button>
             <button ion-button full color="faded" *ngIf="!challengeDone" class="normal_case" (click)="navCtrl.pop()">Nah, maybe some other time</button>
         </div>

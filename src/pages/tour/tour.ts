@@ -145,7 +145,7 @@ export class TourPage {
         ];
 
         var alertOptions = {
-            title: 'Really leave the tour?',
+            title: 'Pause this tour?',
             enableBackdropDismiss: true, 
             cssClass: 'primary',
             buttons: buttons

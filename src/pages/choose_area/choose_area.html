@@ -18,7 +18,7 @@
 	<ion-toolbar color="primary">
 		<h4 padding-horizontal class="light normal_case">Every good journey starts with one small step.</h4>
 
-		<ion-list padding-horizontal padding-bottom no-margin>
+		<ion-list *ngIf="showSearch" padding-horizontal padding-bottom no-margin>
 			<ion-item>
 				<ion-input type="text" placeholder="Enter a city" [(ngModel)]="searchTerm" (ionChange)="onChangeSearch(searchTerm)"></ion-input>
 			</ion-item>

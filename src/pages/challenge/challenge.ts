@@ -204,6 +204,18 @@ export class ChallengePage {
     }
 
     private decorateChallenge(c: any) {
+        // first remove all 'bonus' hints from non-bonus challenges
+        if(!this.isBonus) {
+            let remove = [];
+            for(let i=0;i<c.hints.length;i++) {
+                if(c.hints[i].bonus) remove.push(i);
+            }
+            remove.forEach((i) => {
+                c.hints.splice(i,1);
+            });
+        }
+        
+        // now add extra fields
         c.points_per_hint = (this.isBonus) ? 0 : 2;
         let points = (this.isBonus) ? 25 : c.difficulty*2;
         c.points = points;
@@ -211,6 +223,7 @@ export class ChallengePage {
         for(let i=0;i<c.hints.length;i++) {
             c.hints[i].status = 'inactive';
         }
+
         c.hints_left = c.hints.length;
 
         c.answers = [];

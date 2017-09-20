@@ -30,13 +30,14 @@
             <span *ngIf="tour.locations.length">{{tour.locations.length}} stop{{tour.locations.length == 1 ? '' : 's'}}</span>
         </h6>
 
-        <div class="rating small">
+        <div *ngIf="showRating" class="rating small">
             <div class="rating_amount" [ngStyle]="{'width': tour.rating + '%'}"></div>
             <div class="rating_background"></div>
         </div>
+
         <h3 no-margin class="normal_case">
-            {{tour.title}}
-            <div class="sub_label" *ngIf="tour.area">{{tour.area}}</div>
+            <span [innerHTML]="tour.name"></span>
+            <div class="sub_label" *ngIf="tour.area">{{area.name}}</div>
         </h3>
 
         <ion-grid full *ngIf="tour.status != 'completed'">
@@ -45,10 +46,14 @@
                     <button ion-button icon-only full color="faded" (click)="navCtrl.pop()"><ion-icon name="traipse-close" color="background"></ion-icon></button>
                 </ion-col>
                 <ion-col col-10>
-                    <button ion-button full (click)="startTour(tour.id)" color="secondary">
+                    <button *ngIf="loggedIn" ion-button full (click)="startTour(tour.id)" color="secondary">
                         <ion-icon name="traipse-map" icon-large></ion-icon>
                         <span *ngIf="tour.status == 'ready'"> Start the journey</span>
                         <span *ngIf="tour.status == 'in_progress'"> Continue the journey</span>
+                    </button>
+                    <button *ngIf="!loggedIn" ion-button full color="faded" (click)="goLogin()">
+                        <ion-icon name="traipse-map" icon-large></ion-icon>
+                        <span> Log in to start</span>
                     </button>
                 </ion-col>
             </ion-row>
@@ -71,11 +76,14 @@
         <button ion-button full padding outline color="secondary" *ngIf="!fromStopPage">Report a problem</button>
         <p *ngIf="!fromStopPage">Sometimes a business changes their hours. If there’s an issue, let us know so we can update the tour and stop information.<br /></p>
 
-        <button ion-button full padding (click)="startTour(tour.id)" color="secondary">
+        <button *ngIf="loggedIn" ion-button full padding (click)="startTour(tour.id)" color="secondary">
             <ion-icon name="traipse-map" icon-large></ion-icon>
             <span *ngIf="tour.status == 'ready'">Start the journey</span>
             <span *ngIf="tour.status == 'in_progress'">Continue the journey</span>
-            <span *ngIf="tour.status == 'completed'">Redo the journey</span>
+        </button>
+        <button *ngIf="!loggedIn" ion-button full padding (click)="goLogin()" color="faded">
+            <ion-icon name="traipse-map" icon-large></ion-icon>
+            <span>Log in to start the journey</span>
         </button>
         <button ion-button full color="faded" class="normal_case" (click)="navCtrl.pop()">Nah, maybe some other time</button>
     </div>

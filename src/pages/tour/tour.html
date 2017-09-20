@@ -16,7 +16,10 @@
     </ion-navbar>
 
     <button ion-button full clear no-padding no-margin color="text" class="stops_list_toggle" (click)="toggleStopList()">
-        <div class="icon_block"><ion-icon name="traipse-arrow-down" color="text"></ion-icon></div>
+        <div class="icon_block">
+            <ion-icon *ngIf="!showStopsPulldown" name="traipse-arrow-closed" color="text"></ion-icon>
+            <ion-icon *ngIf="showStopsPulldown" name="traipse-arrow-opened" color="text"></ion-icon>
+        </div>
         <div class="label">Completed {{completedStops}} of {{stops.length}}</div>
     </button>
 
@@ -48,11 +51,12 @@
             [longitude]="myLng">
         </agm-marker><!-- me -->
 
-        <agm-marker *ngFor="let stop of stops"
+        <agm-marker *ngFor="let stop of stops; let idx=index"
             [iconUrl]="getStopMarker(stop.id)"
             [title]="stop.name"
             [latitude]="stop.lat" 
             [longitude]="stop.lng"
+            [label]="(idx+1).toString()"
             (markerClick)="selectStopById(stop.id)">
         </agm-marker>
     </agm-map>
@@ -79,8 +83,8 @@
 
         <div (click)="viewStopDetails(selectedStop)" class="stopDetails">
             <div padding-horizontal margin-top>
-                <h6><ion-badge block color="grey">{{stops[selectedStop].category}}</ion-badge></h6>
-                <h5 no-margin class="normalCase">{{stops[selectedStop].name}}</h5>
+                <h6><ion-badge *ngIf="stops[selectedStop].category" block color="grey">{{stops[selectedStop].category}}</ion-badge></h6>
+                <h5 no-margin class="normalCase"><ion-icon name="ios-information-circle"></ion-icon> {{stops[selectedStop].name}}</h5>
                 <p no-margin margin-bottom>{{selectedStop.directions}}</p>
             </div>
         </div>
@@ -90,7 +94,7 @@
                 <ion-col>
                     <button ion-button full fill padding no-margin color="background" (click)="confirmClose()">
                         <ion-icon icon-large name="traipse-close"></ion-icon>
-                        End Tour
+                        Leave Tour
                     </button>
                 </ion-col>
                 <ion-col col-6 *ngIf="stops[selectedStop].status == 'completed'">
