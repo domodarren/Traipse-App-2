@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { NavController } from 'ionic-angular';
-import { AgmCoreModule } from '@agm/core';
+import { AgmCoreModule, AgmMap } from '@agm/core';
 import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 import { TraipseGeo } from '../../traipse-geo.service';
 import { TraipseData } from '../../traipse-data.service';
@@ -35,10 +35,12 @@ export class NearMe {
     incompleteMarker: string = "assets/images/markers/location-incomplete-sm.png";
     completeMarker: string = "assets/images/markers/location-complete-sm.png";
 
+    @ViewChild(AgmMap) map: AgmMap;
+
     constructor(
         public navCtrl: NavController, 
         private traipseGeo: TraipseGeo, 
-        private traipseData: TraipseData
+        private traipseData: TraipseData,
     ) {
         this.stopDetailPage = StopDetailPage;
         this.zoom = this.defaultZoom;
@@ -97,6 +99,11 @@ export class NearMe {
         } else {
             return this.incompleteMarker;
         }
+    }
+
+    mapRefresh() {
+        console.log('resize map...');
+        this.map.triggerResize(false).then(() => console.log('...done'));
     }
 
     private filterNoTours(locs) {

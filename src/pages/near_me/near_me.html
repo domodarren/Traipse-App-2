@@ -1,4 +1,8 @@
 <ion-content class="dark no-scroll light">
+    <div class="map_controls">
+        <ion-icon name="md-refresh" color="dark" (click)="mapRefresh()"></ion-icon>
+    </div>
+
     <agm-map 
         [usePanning]="true" 
         [clickableIcons]="false"

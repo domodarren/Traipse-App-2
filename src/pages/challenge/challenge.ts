@@ -12,6 +12,7 @@ import { ModalAnswer } from '../modal_answer/modal_answer';
 export class ChallengePage {
     challenge: any;
     response: any;
+    completedImg: string;
 
     showIncorrect: any;
     scoreTimer: any; //used for score changes
@@ -45,6 +46,11 @@ export class ChallengePage {
             console.log('no challenge data passed, will cause problems');
         }
         //console.log(this.challenge);
+
+        if(this.navParams.get('completedImg')) {
+            this.completedImg = this.navParams.get('completedImg');
+            console.log('got completedImg',this.completedImg);
+        }
 
         this.response = {
             'answer': ''
@@ -233,6 +239,13 @@ export class ChallengePage {
                 c.correct_answer = c.solutions[i].text;
             }
         }
+
+            /*
+        if(this.completedImg) {
+            c.images = [];
+            c.images[0] = this.completedImg;
+        }
+             */
 
         return c;
     }
