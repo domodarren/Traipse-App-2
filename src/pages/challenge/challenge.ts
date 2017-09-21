@@ -44,7 +44,7 @@ export class ChallengePage {
         } else {
             console.log('no challenge data passed, will cause problems');
         }
-        console.log(this.challenge);
+        //console.log(this.challenge);
 
         this.response = {
             'answer': ''

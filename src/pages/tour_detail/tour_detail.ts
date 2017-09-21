@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
+import { InAppBrowser } from '@ionic-native/in-app-browser';
+
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseUser } from '../../traipse-user.service';
@@ -33,7 +35,8 @@ export class TourDetailPage {
         public navParams: NavParams,
         public traipseData: TraipseData, 
         public traipseUser: TraipseUser, 
-        public utils: TraipseUtils
+        public utils: TraipseUtils,
+        private iab: InAppBrowser
     ) {
         this.stopDetailPage = StopDetailPage;
         this.tourPage = TourPage;
@@ -117,5 +120,8 @@ export class TourDetailPage {
         this.navCtrl.push(this.accountPage);
     }
     
+    reportProblem() {
+        this.iab.create('mailto:darren@traipse.co?subject=Problem with '+this.tour['name_clean']+'(id '+this.tour['id']+')','_system');
+    }
 
 }

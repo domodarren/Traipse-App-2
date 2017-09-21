@@ -4,7 +4,7 @@ import { HttpModule } from '@angular/http';
 
 import { IonicApp, IonicErrorHandler, IonicModule } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
-import { StatusBar } from '@ionic-native/status-bar';
+//import { StatusBar } from '@ionic-native/status-bar';
 import { AndroidPermissions } from '@ionic-native/android-permissions';
 import { Deeplinks } from '@ionic-native/deeplinks';
 import { Geolocation } from '@ionic-native/geolocation';
@@ -116,7 +116,7 @@ const lf: any = require('localforage');
         TermsPage
     ],
     providers: [
-        StatusBar,
+        //StatusBar,
         SplashScreen,
         AndroidPermissions,
         Deeplinks,

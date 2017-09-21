@@ -1,49 +1,49 @@
 <ion-header>
-	<ion-navbar color="primary">
-		<button ion-button menuToggle icon-only>
-			<ion-icon name="menu" color="text"></ion-icon>
-		</button>
+    <ion-navbar color="primary">
+        <button ion-button menuToggle icon-only>
+            <ion-icon name="menu" color="text"></ion-icon>
+        </button>
 
         <ion-buttons end>
             <button ion-button icon-only>
-		        <ion-icon name="traipse-logo" color="text"></ion-icon>
-	        </button>
+                <ion-icon name="traipse-logo" color="text"></ion-icon>
+            </button>
         </ion-buttons>
 
-		<div class="area_selector_button">
-			<div class="label">Traipsing around in</div>
-			<div class="current_area" (click)="chooseArea()">
-				<ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
-				{{currentArea}}
-			</div>
-		</div>
-	</ion-navbar>
+        <div class="area_selector_button">
+            <div class="label">Traipsing around in</div>
+            <div class="current_area" (click)="chooseArea()">
+                <ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
+                {{currentArea}}
+            </div>
+        </div>
+    </ion-navbar>
 </ion-header>
 
-<ion-menu [content]="content">
-	<ion-header>
-		<ion-toolbar>
-			<ion-title>Menu</ion-title>
-		</ion-toolbar>
-	</ion-header>
+<ion-nav id="nav" #content [root]="rootPage"></ion-nav>
 
-	<ion-content>
-		<ion-list>
-			<button ion-item menuClose (click)="navCtrl.push(accountPage)">My account</button>
+<ion-menu [content]="content" type="overlay">
+    <ion-header>
+        <ion-toolbar>
+            <ion-title>Menu</ion-title>
+        </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+        <ion-list>
+            <button ion-item menuClose (click)="navCtrl.push(accountPage)">My account</button>
             <button ion-item menuClose (click)="viewTermsOfUse()">Terms &amp; Conditions</button>
             <button ion-item menuClose (click)="viewPrivacyPolicy()">Privacy policy</button>
             <button ion-item menuClose (click)="viewFAQ()">FAQ</button>
             <!-- <button ion-item menuClose (click)="traipseUser.logout()">Log out</button> -->
             <!-- <button ion-item menuClose>Close Menu</button> -->
-		</ion-list>
-	</ion-content>
+        </ion-list>
+    </ion-content>
 </ion-menu>
 
-<ion-nav id="nav" #content [root]="rootPage"></ion-nav>
-
 <ion-content>
-	<ion-tabs tabsPlacement="top" class="tabs-stable tabs-icon-top">
-		<ion-tab [root]="tabMyJourney" tabTitle="My Journey"></ion-tab>
-		<ion-tab [root]="tabNearMe" tabTitle="Nearby Stops"></ion-tab>
-	</ion-tabs>
+    <ion-tabs tabsPlacement="top" class="tabs-stable tabs-icon-top">
+        <ion-tab [root]="tabMyJourney" tabTitle="My Journey"></ion-tab>
+        <ion-tab [root]="tabNearMe" tabTitle="Nearby Stops"></ion-tab>
+    </ion-tabs>
 </ion-content>

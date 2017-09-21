@@ -73,8 +73,8 @@
             </div>
         </ion-list>
 
-        <button ion-button full padding outline color="secondary" *ngIf="!fromStopPage">Report a problem</button>
-        <p *ngIf="!fromStopPage">Sometimes a business changes their hours. If there’s an issue, let us know so we can update the tour and stop information.<br /></p>
+        <button *ngIf="!fromStopPage" (click)="reportProblem()" ion-button full outline margin-top color="secondary">Something's not right</button>
+        <p *ngIf="!fromStopPage">Sometimes things change around town. If there’s an issue, let us know so we can update the tour and stop information.</p>
 
         <button *ngIf="loggedIn" ion-button full padding (click)="startTour(tour.id)" color="secondary">
             <ion-icon name="traipse-map" icon-large></ion-icon>

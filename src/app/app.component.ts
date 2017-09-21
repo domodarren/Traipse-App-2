@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Platform, NavController } from 'ionic-angular';
-import { StatusBar } from '@ionic-native/status-bar';
+//import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 
 import { TraipseData } from '../traipse-data.service';
@@ -34,17 +34,19 @@ import { TermsPage } from '../pages/terms/terms';
 export class MyApp {
     public rootPage:any = HomePage;
 
-    constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
+    constructor(platform: Platform, splashScreen: SplashScreen) {
         platform.ready().then(() => {
             // Okay, so the platform is ready and our plugins are available.
             // Here you can do any higher level native things you might need.
-            statusBar.backgroundColorByHexString('#4cb48a');
+            //statusBar.styleDefault();
             if(platform.is('ios')) {
                 console.log('...detected iOS');
+                //statusBar.styleDefault();
+                //statusBar.hide();
                 //statusBar.overlaysWebView(false);
-                statusBar.hide();
             } else {
                 console.log('...detected non-iOS');
+                //statusBar.backgroundColorByHexString('#4cb48a');
                 //statusBar.overlaysWebView(true);
             }
             splashScreen.hide();

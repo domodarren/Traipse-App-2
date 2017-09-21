@@ -30,7 +30,7 @@ export class StopDetailPage {
     tourName: string;
     stopNumber: number;
     distanceFromStop: number;
-    geoFenceDistance: number = 250; //meters
+    geoFenceDistance: number = 50; //meters
 
     geoSub: Subscription;
 
@@ -60,7 +60,7 @@ export class StopDetailPage {
                 // get tours
                 stop = this.enumerateTours(stop);
                 this.stop = stop;
-                console.log('stop_detail stop',this.stop);
+                //console.log('stop_detail stop',this.stop);
                 this.traipseGeo.getPosition().then(data => this.calcGeoFence(data));
 
                 if(stop['availability']) {
@@ -177,7 +177,8 @@ export class StopDetailPage {
         //is working maximally against us
         this.distanceFromStop = (dist - pos.coords.accuracy > 0) ? dist - pos.coords.accuracy : 0;
 
-        let allowedDistance = (!this.stop.geofence) ? this.geoFenceDistance : this.stop.geofence;
+        let allowedDistance = (this.stop.geofence && this.stop.geofence > 10) ? this.stop.geofence : this.geoFenceDistance;
+        console.log('allowedDistance found:',allowedDistance);
         
         if(this.distanceFromStop <= allowedDistance) {
             this.outsideGeoFence = false;
