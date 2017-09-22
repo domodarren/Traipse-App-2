@@ -28,6 +28,19 @@
 
   <link href="build/main.css" rel="stylesheet">
 
+  <!-- intercept href clicks and send to external browser -->
+  <script>
+  document.onclick = function (e) {
+    e = e ||  window.event;
+        var element = e.target || e.srcElement;
+
+        if (element.tagName == 'A') {
+            window.open(element.href, "_system", "location=yes");
+            return false;
+        }
+  };
+  </script>
+
 </head>
 <body>
 

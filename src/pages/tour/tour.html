@@ -23,7 +23,7 @@
         <div class="label">Completed {{completedStops}} of {{stops.length}}</div>
     </button>
 
-    <div id="score" class="badge_symbol" *ngIf="score">
+    <div id="score" class="badge_symbol lower in_right">
         <div class="content">
             <h1 no-margin>{{utils.humanizeNumber(score)}}</h1>
             <h6 no-margin>Point{{score == 1 ? '' : 's'}}</h6>
@@ -32,11 +32,10 @@
 </ion-header>
 
 <ion-content class="dark no-scroll">
-    <!--
-    <div id="map">
-        <h3 no-margin padding>[[ map goes here ]]</h3>
+    <div class="map_controls">
+        <ion-icon name="md-refresh" color="dark" (click)="mapRefresh()"></ion-icon>
     </div>
-    -->
+
     <agm-map 
         [usePanning]="true" 
         [clickableIcons]="false"
@@ -51,14 +50,20 @@
             [longitude]="myLng">
         </agm-marker><!-- me -->
 
-        <agm-marker *ngFor="let stop of stops; let idx=index"
-            [iconUrl]="getStopMarker(stop.id)"
-            [title]="stop.name"
-            [latitude]="stop.lat" 
-            [longitude]="stop.lng"
-            [label]="(idx+1).toString()"
-            (markerClick)="selectStopById(stop.id)">
-        </agm-marker>
+        <agm-marker-cluster 
+            imagePath="assets/images/markers/m"
+            [gridSize]="40"
+            [minimumClusterSize]="4"
+            [maxZoom]="18">
+            <agm-marker *ngFor="let stop of stops; let idx=index"
+                [iconUrl]="getStopMarker(stop.id)"
+                [title]="stop.name"
+                [latitude]="stop.lat" 
+                [longitude]="stop.lng"
+                [label]="(idx+1).toString()"
+                (markerClick)="selectStopById(stop.id)">
+            </agm-marker>
+        </agm-marker-cluster>
     </agm-map>
 
     <ion-list no-lines id="stop_list" class="stops_list pulldown" [ngClass]="{'active': showStopsPulldown}">

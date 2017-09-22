@@ -125,7 +125,9 @@ export class StopDetailPage {
             challengeData: challengeDataCopy,
             completedImg: (this.stop.completed_image && (this.stop.completed_image.indexOf('missing.png') == -1)) ? this.stop.completed_image : null,
             tourId: this.tourId,
-            stopId: this.stopId
+            stopId: this.stopId,
+            stopName: this.stop.name,
+            stopTwitter: (this.stop.twitter && this.stop.twitter.length > 0) ? this.stop.twitter : null
         });
     }
 

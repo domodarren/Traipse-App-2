@@ -27,7 +27,7 @@
             <button ion-button full color="faded" class="normal_case">Challenge completed!</button>
         </div>
 
-        <div *ngIf="showChallengeButton && outsideGeoFence">
+        <div *ngIf="showChallengeButton && outsideGeoFence && !challengeDone">
             <button ion-button full color="faded" class="normal_case">Visit here for a challenge</button>
         </div>
 
@@ -105,7 +105,7 @@
         <p *ngIf="!fromTourDetailPage">Sometimes things change around town. If there’s an issue, let us know so we can update the tour and stop information.</p>
         <br *ngIf="fromTourDetailPage" />
 
-        <div *ngIf="showChallengeButton && loggedIn && !fromTourDetailPage && !outsideGeoFence">
+        <div *ngIf="showChallengeButton && loggedIn && !fromTourDetailPage && !outsideGeoFence && !challengeDone">
             <button ion-button full padding *ngIf="!challengeDone" color="secondary" (click)="doChallenge()">
                 <ion-icon icon-huge name="traipse-quiz"></ion-icon>
                 Challenge Me!

@@ -57,7 +57,7 @@ $wreath_url: url-encode($svg_traipse_wreath);
 			size: contain;
 		}
 
-		@include opacity(20);
+		@include opacity(40);
 	}
 
 	&.primary {
@@ -105,4 +105,16 @@ $wreath_url: url-encode($svg_traipse_wreath);
 			image: url("data:image/svg+xml;charset=utf-8,#{$wreath_url}");
 		}
 	}
+}
+
+.badge_symbol {
+	color: get_color(dark);
+}
+
+.lower {
+    top: 50px;
+}
+
+.in_right {
+    right: 50px;
 }

@@ -19,6 +19,8 @@ export class ChallengePage {
 
     stopId: number;
     tourId: number;
+    stopName: string;
+    stopTwitter: string;
 
     isBonus: boolean = false;
     stopsSolved: number;
@@ -39,6 +41,8 @@ export class ChallengePage {
 
         this.stopId = this.navParams.get('stopId');
         this.tourId = this.navParams.get('tourId');
+        this.stopName = this.navParams.get('stopName');
+        this.stopTwitter = this.navParams.get('stopTwitter');
 
         if(this.navParams.get('challengeData')) {
             this.challenge = this.decorateChallenge(this.navParams.get('challengeData'));
@@ -205,7 +209,9 @@ export class ChallengePage {
             showBonusButton: showBonus,
             showRating: false,
             stopId: this.stopId,
-            tourId: this.tourId
+            tourId: this.tourId,
+            stopName: this.stopName,
+            stopTwitter: this.stopTwitter
         });
     }
 

@@ -16,6 +16,7 @@ import { Facebook } from '@ionic-native/facebook';
 import { Device } from '@ionic-native/device';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { Diagnostic } from '@ionic-native/diagnostic';
+import { SocialSharing } from '@ionic-native/social-sharing';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -131,6 +132,7 @@ const lf: any = require('localforage');
         Device,
         InAppBrowser,
         Diagnostic,
+        SocialSharing,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { AlertController, NavParams, NavController, Platform } from 'ionic-angular';
 import { Subscription } from 'rxjs/Subscription';
 
@@ -9,6 +9,8 @@ import { TraipseGeo } from '../../traipse-geo.service';
 
 import { StopDetailPage } from '../stop_detail/stop_detail';
 import { ChallengePage } from '../challenge/challenge';
+
+import { AgmMap } from '@agm/core';
 
 @Component({
     selector: 'page-tour',
@@ -31,7 +33,7 @@ export class TourPage {
     bonusChallenge: any;
     bonusCompleted: boolean = false;
 
-    score: number = null;
+    score: number = 0;
 
     myLat: number;
     myLng: number;
@@ -49,6 +51,8 @@ export class TourPage {
 
     stopDetailPage: any;
     challengePage: any;
+
+    @ViewChild(AgmMap) map: AgmMap;
 
     constructor(
         public navCtrl: NavController,
@@ -87,7 +91,6 @@ export class TourPage {
         this.showStopsPulldown = false;
 
         this.selectedStop = 0;
-        //this.completedStops = 4; //not counting bonus
     }
 
     ionViewWillEnter() {
@@ -123,6 +126,13 @@ export class TourPage {
         if(this.traipseData.getSolvedChallenges().indexOf(this.bonusChallenge.id) != -1) {
             this.bonusCompleted = true;
         }
+    }
+
+    ionViewDidEnter() {
+        setTimeout(() => {
+            this.calculateScore();
+            console.log('calc score:',this.score);
+        }, 500);
     }
 
     confirmClose() {
@@ -257,31 +267,71 @@ export class TourPage {
     }
     
     populateStops() {
-        let that = this;
         let list = [];
         let loaded = 0;
-        this.tour['locations'].map(function(locId) {
-            that.traipseData.getStop(locId).then(loc => {
+        this.tour['locations'].map((locId) => {
+            this.traipseData.getStop(locId).then(loc => {
                 if(loc) {
                     loc['type'] = 'stop';
                     loc['status'] = 'ready';
                     if(loaded == 0) {
-                        that.lat = loc['lat'];
-                        that.lng = loc['lng'];
-                        console.log('-->lat:',that.lat,'lng',that.lng);
+                        this.lat = loc['lat'];
+                        this.lng = loc['lng'];
+                        console.log('-->lat:',this.lat,'lng',this.lng);
                     }
                     loaded++;
                     list.push(loc);
-                    list.sort((a,b) => {
-                        if(a.position < b.position) return -1;
-                        if(a.position > b.position) return 1;
-                        return 0;
-                    });
                 }
             });
         });
 
         this.stops = list;
+    }
+
+    mapRefresh() {
+        console.log('resize map...');
+        this.map.triggerResize(false).then(() => console.log('...done'));
+    }
+
+    private calculateScore() {
+        let visitedStops = this.traipseData.getVisitedStops();
+        let solvedChallenges = this.traipseData.getSolvedChallenges();
+        let usedHints = this.traipseData.getUsedHints();
+
+        let visitedChallenges = [];
+
+        let score = 0;
+
+        for(let i=0; i<this.tour['locations'].length; i++) {
+            if(visitedStops.indexOf(this.tour['locations'][i]) != -1) {
+                let stop = this.getStopById(this.tour['locations'][i]);
+                if(stop && stop['challenges'] && stop['challenges'][0]) {
+                    visitedChallenges.push([stop['challenges'][0]['id'], stop['challenges'][0]['difficulty'], stop['challenges'][0]['hints']]);
+                }
+            }
+        }
+
+        for(let i=0; i<visitedChallenges.length; i++) {
+            let c = visitedChallenges[i];
+            if(solvedChallenges.indexOf(c[0]) != -1) {
+                let thisScore = 2*c[1];
+                if(c[2] && c[2].length > 0) {
+                    for(let j=0; j<c[2].length; j++) {
+                        if(usedHints.indexOf(c[2][j]) != -1) {
+                            thisScore = thisScore-2;
+                        }
+                    }
+                }
+
+                score = score+thisScore;
+            }
+        }
+
+        if(solvedChallenges.indexOf(this.bonusChallenge.id) != -1) {
+            score = score+25;
+        }
+
+        this.score = score;
     }
 
 }

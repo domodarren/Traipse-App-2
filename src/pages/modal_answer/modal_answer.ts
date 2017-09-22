@@ -3,6 +3,7 @@ import { App, NavController, NavParams, ViewController } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
 import { ChallengePage } from '../challenge/challenge';
+import { SocialSharing } from '@ionic-native/social-sharing';
 
 @Component({
     selector: 'modal-answer',
@@ -21,15 +22,35 @@ export class ModalAnswer {
         public navParams: NavParams,
         public appCtrl: App,
         private traipseData: TraipseData,
-        private utils: TraipseUtils
+        private utils: TraipseUtils,
+        private social: SocialSharing
     ) {
         this.challengePage = ChallengePage;
         this.parameters = navParams.data;
+
+        // disable twitter button if twitter sharing isn't available
+        this.social.canShareVia('twitter').then(() => {
+            this.showShareTwitter = true;
+        }).catch(() => {
+            this.showShareTwitter = false;
+        });
     }
 
     //*****************
     postToTwitter() {
-        
+        let shareUrl = 'http://traipse.co';
+        let shareMessage = 'I just completed a Traipse ';
+        if(this.parameters.stopName) {
+            shareMessage = shareMessage + 'challenge at ' +this.parameters.stopName;
+        } else {
+            shareMessage = shareMessage + 'bonus challenge';
+        }
+        shareMessage = shareMessage + "! @TraipseApp";
+        if(this.parameters.stopTwitter) {
+            shareMessage = shareMessage + ' ' + this.parameters.stopTwitter;
+        }
+
+        this.social.shareViaTwitter(shareMessage, null, shareUrl);
     }
 
     //*****************
