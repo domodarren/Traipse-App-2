@@ -35,8 +35,12 @@
         var element = e.target || e.srcElement;
 
         if (element.tagName == 'A') {
-            window.open(element.href, "_system", "location=yes");
-            return false;
+            console.log(element.href);
+            // skip document-local anchors
+            if(element.href.indexOf('/#') == -1) {
+                window.open(element.href, "_system", "location=yes");
+                return false;
+            }
         }
   };
   </script>
