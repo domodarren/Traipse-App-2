@@ -37,7 +37,7 @@
         if (element.tagName == 'A') {
             console.log(element.href);
             // skip document-local anchors
-            if(element.href.indexOf('/#') == -1) {
+            if(element.href.indexOf('#') == -1) {
                 window.open(element.href, "_system", "location=yes");
                 return false;
             }
