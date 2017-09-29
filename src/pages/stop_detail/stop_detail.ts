@@ -11,6 +11,7 @@ import { HaversineService, GeoCoord } from 'ng2-haversine';
 import { TourDetailPage } from '../tour_detail/tour_detail';
 import { ChallengePage } from '../challenge/challenge';
 import { AccountPage } from '../account/account';
+import { ModalAnswer } from '../modal_answer/modal_answer';
 
 @Component({
 	selector: 'page-stop_detail',
@@ -22,7 +23,7 @@ export class StopDetailPage {
 	showChallengeButton: boolean = true;
     fromTourDetailPage: boolean = false;
     challengeDone: boolean = false;
-    outsideGeoFence: boolean = false;
+    outsideGeofence: boolean = false;
 
     stopId: number;
     tourId: number;
@@ -100,6 +101,9 @@ export class StopDetailPage {
         this.traipseUser.isLoggedIn().then((status) => {
             this.loggedIn = status;
         });
+
+        //console.log('navctrl index',this.navCtrl.indexOf(this.navCtrl.getActive()));
+
     }
 
     ionViewWillLeave() {
@@ -123,12 +127,25 @@ export class StopDetailPage {
         let challengeDataCopy = JSON.parse(JSON.stringify(this.stop.challenges[0]));
         this.navCtrl.push(this.challengePage, {
             challengeData: challengeDataCopy,
-            completedImg: (this.stop.completed_image && (this.stop.completed_image.indexOf('missing.png') == -1)) ? this.stop.completed_image : null,
+            completedImage: (this.stop.completed_image && (this.stop.completed_image.indexOf('missing.png') == -1)) ? this.stop.completed_image : null,
             tourId: this.tourId,
             stopId: this.stopId,
             stopName: this.stop.name,
             stopTwitter: (this.stop.twitter && this.stop.twitter.length > 0) ? this.stop.twitter : null
         });
+    }
+
+    showAnswer() {
+        if(this.outsideGeofence) return;
+
+        let challengeDataCopy = JSON.parse(JSON.stringify(this.stop.challenges[0]));
+        let answerDetails = this.computeAnswerDetails(challengeDataCopy);
+        let currentView = this.navCtrl.getActive();
+
+        this.navCtrl.push(ModalAnswer, answerDetails)
+            .then(() => {
+                this.navCtrl.removeView(currentView);
+            });
     }
 
     reportProblem() {
@@ -184,12 +201,37 @@ export class StopDetailPage {
         console.log('allowedDistance found:',allowedDistance);
         
         if(this.distanceFromStop <= allowedDistance) {
-            this.outsideGeoFence = false;
+            this.outsideGeofence = false;
         } else {
-            this.outsideGeoFence = true;
+            this.outsideGeofence = true;
         }
 
         console.log('current distance from stop',this.stop.id,this.distanceFromStop,'-->real distance',dist);
+    }
+
+    private computeAnswerDetails(challenge: any): any {
+        let answer: string;
+        for(let i=0;i<challenge.solutions.length;i++) {
+            if(challenge.solutions[i].correct) {
+                answer = challenge.solutions[i].text;
+            }
+        }
+
+        let out = {
+            challengeId: challenge.id,
+            explanation: challenge.success_text,
+            correctAnswer: answer,
+            isCorrect: true,
+            pointsEarned: null, //nothing to show in this case
+            showRating: false,
+            stopId: this.stop.id,
+            tourId: null,
+            stopName: this.stop.name,
+            stopTwitter: this.stop.twitter,
+            fromStop: true
+        }
+
+        return out;
     }
 
 }

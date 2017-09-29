@@ -12,7 +12,7 @@ import { ModalAnswer } from '../modal_answer/modal_answer';
 export class ChallengePage {
     challenge: any;
     response: any;
-    completedImg: string;
+    completedImage: string;
 
     showIncorrect: any;
     scoreTimer: any; //used for score changes
@@ -51,9 +51,9 @@ export class ChallengePage {
         }
         //console.log(this.challenge);
 
-        if(this.navParams.get('completedImg')) {
-            this.completedImg = this.navParams.get('completedImg');
-            console.log('got completedImg',this.completedImg);
+        if(this.navParams.get('completedImage')) {
+            this.completedImage = this.navParams.get('completedImage');
+            console.log('got completedImage',this.completedImage);
         }
 
         this.response = {
@@ -199,7 +199,9 @@ export class ChallengePage {
         if(this.tourId && !this.isBonus) showBonus = true;
 
         //show answer modal
-        this.navCtrl.pop();
+        //this.navCtrl.pop();
+        let currentView = this.navCtrl.getActive();
+
         this.navCtrl.push(ModalAnswer, {
             challengeId: this.challenge.id,
             correctAnswer: this.challenge.correct_answer,
@@ -211,7 +213,11 @@ export class ChallengePage {
             stopId: this.stopId,
             tourId: this.tourId,
             stopName: this.stopName,
-            stopTwitter: this.stopTwitter
+            stopTwitter: this.stopTwitter,
+            completedImage: this.completedImage
+        }).then(() => {
+            // this *should* keep this page from disappearing before the next page is displayed
+            this.navCtrl.removeView(currentView);
         });
     }
 
@@ -247,9 +253,9 @@ export class ChallengePage {
         }
 
             /*
-        if(this.completedImg) {
+        if(this.completedImage) {
             c.images = [];
-            c.images[0] = this.completedImg;
+            c.images[0] = this.completedImage;
         }
              */
 

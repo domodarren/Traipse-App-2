@@ -15,7 +15,7 @@
     </ion-slides>
 
     <div padding>
-        <button ion-button full round margin-bottom color="secondary" *ngIf="loggedIn && showChallengeButton && !challengeDone && !fromTourDetailPage && !outsideGeoFence" (click)="doChallenge()">
+        <button ion-button full round margin-bottom color="secondary" *ngIf="loggedIn && showChallengeButton && !challengeDone && !fromTourDetailPage && !outsideGeofence" (click)="doChallenge()">
             <ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
 
             Challenge Me!
@@ -24,14 +24,14 @@
         </button>
 
         <div *ngIf="loggedIn && showChallengeButton && challengeDone">
-            <button ion-button full color="faded" class="normal_case">Challenge completed!</button>
+            <button ion-button full color="faded" class="normal_case" (click)="showAnswer()">Challenge completed!<span *ngIf="!outsideGeofence">&nbsp;View answer</span></button>
         </div>
 
-        <div *ngIf="showChallengeButton && outsideGeoFence && !challengeDone">
+        <div *ngIf="showChallengeButton && outsideGeofence && !challengeDone">
             <button ion-button full color="faded" class="normal_case">Visit here for a challenge</button>
         </div>
 
-        <button ion-button full round margin-bottom color="secondary" *ngIf="!loggedIn && showChallengeButton && !outsideGeoFence" (click)="showLogin()">
+        <button ion-button full round margin-bottom color="secondary" *ngIf="!loggedIn && showChallengeButton && !outsideGeofence" (click)="showLogin()">
             <ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
             Log in to be Challenged
         </button>
@@ -105,7 +105,7 @@
         <p *ngIf="!fromTourDetailPage">Sometimes things change around town. If there’s an issue, let us know so we can update the tour and stop information.</p>
         <br *ngIf="fromTourDetailPage" />
 
-        <div *ngIf="showChallengeButton && loggedIn && !fromTourDetailPage && !outsideGeoFence && !challengeDone">
+        <div *ngIf="showChallengeButton && loggedIn && !fromTourDetailPage && !outsideGeofence && !challengeDone">
             <button ion-button full padding *ngIf="!challengeDone" color="secondary" (click)="doChallenge()">
                 <ion-icon icon-huge name="traipse-quiz"></ion-icon>
                 Challenge Me!

@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, AlertController } from 'ionic-angular';
 import { TraipseUser } from '../../traipse-user.service';
 import { TraipseData } from '../../traipse-data.service';
 
@@ -25,6 +25,7 @@ export class Login {
     constructor(
         @Inject(EnvVariables) public env,
         public navCtrl: NavController,
+        public alertCtrl: AlertController,
         private traipseUser: TraipseUser,
         private traipseData: TraipseData,
         private fb: Facebook,
@@ -142,14 +143,23 @@ export class Login {
             });
 	}
 
-    logout() {
-        this.loggedIn = false;
-        this.traipseUser.logout().then(() => {
-            console.log('logged out')
-            this.traipseData.logoutData().then(() => {
-                this.traipseData.pushCurrentArea();
+    logout(force: boolean = false) {
+        this.traipseData.logoutData(force)
+            .then(() => {
+                this.loggedIn = false;
+                this.traipseUser.logout().then(() => {
+                    console.log('logged out')
+                    this.traipseData.pushCurrentArea();
+                });
+            })
+            .catch((err) => {
+                if(err == 'sync_failed') {
+                    this.confirmLogoutAlert();
+                } else {
+                    console.log('unknown error with logoutData');
+                    this.showError('logout');
+                }
             });
-        });
         this.gPlus.disconnect().then(()=>{}).catch(()=>{});
         this.fb.logout().then(()=>{}).catch(()=>{});
     }
@@ -182,4 +192,94 @@ export class Login {
             whichInfo: 'faq'
         });
 	}
+
+    private confirmLogoutAlert() {
+        let buttons = [
+            {
+                text: 'Yes, proceed',
+                cssClass: 'secondary',
+                handler: () => {
+                    this.logout(true); //re-try with force param
+                }
+            },
+            {
+                text: 'No, cancel',
+                cssClass: 'grey',
+                role: 'cancel',
+                handler: () => {
+                    this.logoutLaterMsg(); //just show 'try later' popup
+                }
+            }
+        ];
+
+        let alertOptions = {
+            title: 'Sync problem',
+            subtitle: 'There\'s been a problem syncing your offline data; if you continue logout, some of your progress may be lost. Continue anyway?',
+            enableBackdropDismiss: false, 
+            cssClass: 'primary',
+            buttons: buttons
+        };
+
+        this.alertCtrl.create(alertOptions).present();
+    }
+
+    private logoutLaterMsg() {
+        let buttons = [
+            {
+                text: 'OK',
+                cssClass: 'secondary',
+                handler: () => {
+                    // nothing
+                }
+            }
+        ];
+
+        let alertOptions = {
+            title: 'Try again later',
+            subtitle: 'Please try again in a few minutes. Make sure you have a good network connection!',
+            enableBackdropDismiss: true, 
+            cssClass: 'primary',
+            buttons: buttons
+        };
+
+        this.alertCtrl.create(alertOptions).present();
+    }
+
+    private showError(errType: string = 'default') {
+        let buttons = [
+            {
+                text: 'OK',
+                cssClass: 'secondary',
+                handler: () => {
+                    // nothing
+                }
+            }
+        ];
+
+        let err;
+        switch(errType) {
+            case 'logout':
+                err = 'Logout error';
+                break;
+
+            case 'login':
+                err = 'Login error';
+                break;
+
+            default:
+                err = 'Error';
+                break;
+        }
+
+        let alertOptions = {
+            title: err,
+            subtitle: 'There\'s been an error; please try again in a few minutes. If you\'re offline, wait until you have a good network connection!',
+            enableBackdropDismiss: true, 
+            cssClass: 'primary',
+            buttons: buttons
+        };
+
+        this.alertCtrl.create(alertOptions).present();
+    }
 }
+

@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, LoadingController } from 'ionic-angular';
 import { AgmCoreModule, AgmMap } from '@agm/core';
 import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 import { TraipseGeo } from '../../traipse-geo.service';
@@ -39,6 +39,7 @@ export class NearMe {
 
     constructor(
         public navCtrl: NavController, 
+        public loadingCtrl: LoadingController, 
         private traipseGeo: TraipseGeo, 
         private traipseData: TraipseData,
     ) {
@@ -86,9 +87,15 @@ export class NearMe {
     }
 
     openLocation(locId: number) {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Loading stop'
+        });
+        loading.present();
+
         this.navCtrl.parent.parent.push(this.stopDetailPage, {
             stopId: locId
-        });
+        }).then(() => loading.dismiss());
     }
 
     getStopMarker(id) {

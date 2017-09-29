@@ -132,11 +132,13 @@ export class TraipseData {
         if(!this.areaBlobs || !this.areaBlobs[areaId]) {
             console.log('getToursForArea: asking for network fetch',this.areaBlobs);
             return this.getArea(areaId).then(data => { 
+                console.log(data);
                 return data['tours'];
             })
             .catch(this.handleError);
+        } else {
+            return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['tours']));
         }
-        return Promise.resolve(this.areaBlobs[areaId]['tours']);
     }
 
     getLocationsForArea(areaId: number): Promise<Object[]> {
@@ -145,8 +147,9 @@ export class TraipseData {
                 return this.cloneData(data['locations']);
             })
             .catch(this.handleError);
+        } else {
+            return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['locations']));
         }
-        return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['locations']));
     }
 
     // gets requested location from the CURRENT area
@@ -230,6 +233,7 @@ export class TraipseData {
     }
 
     startTour(tourId: number) {
+        if(!tourId && tourId !== 0) return;
         if(this.startedTours.map((t) => t.id).indexOf(tourId) == -1) {
             let data = {id: tourId, saved: false};
             this.saveTours([tourId])
@@ -248,7 +252,7 @@ export class TraipseData {
 
     visitStop(stopId: number) {
         if(!stopId && stopId !== 0) return;
-        if(this.startedTours.map((s) => s.id).indexOf(stopId) == -1) {
+        if(this.visitedStops.map((s) => s.id).indexOf(stopId) == -1) {
             let data = {id: stopId, saved: false};
             this.saveStops([stopId])
                 .then(() => {
@@ -267,7 +271,7 @@ export class TraipseData {
     // to be called when a challenge is first opened
     timestampChallenge(challengeId: number, stopId?: number, tourId?: number) {
         if(!this.hasOpenedChallenge(challengeId)) {
-            let data = {id: challengeId, when: new Date().getTime(), saved: false};
+            let data = {id: challengeId, stop_id: stopId, tour_id: tourId, when: new Date().getTime(), saved: false};
             this.saveChallenge(challengeId, stopId, tourId, null, new Date().getTime())
                 .then(() => {
                     data['saved'] = true;
@@ -285,7 +289,7 @@ export class TraipseData {
     solveChallenge(challengeId: number, solutionId: number, stopId?: number, tourId?: number) {
         if(!this.hasSolvedChallenge(challengeId)) {
             let ts = new Date().getTime();
-            let data = {id: challengeId, sol_id: solutionId, when: ts, saved: false};
+            let data = {id: challengeId, sol_id: solutionId, stop_id: stopId, tour_id: tourId, when: ts, saved: false};
             this.saveChallenge(challengeId, stopId, tourId, solutionId, ts)
                 .then(() => {
                     data['saved'] = true;
@@ -333,6 +337,7 @@ export class TraipseData {
                         data => {
                             let resp = data.json();
                             this.parseUserData(resp);
+                            this.syncCaches(); //make sure we're up to date too
                             resolve();
                         },
                         err => {
@@ -345,7 +350,21 @@ export class TraipseData {
         });
     }
 
-    logoutData(): Promise<any> {
+    syncCaches(): Promise<any> {
+        let pList = [];
+        pList.push(this.syncUsedHints());
+        pList.push(this.syncSolvedChallenges());
+        pList.push(this.syncOpenedChallenges());
+        pList.push(this.syncVisitedStops());
+        pList.push(this.syncStartedTours());
+
+        return Promise.all(pList)
+            .then((vals) => {
+                console.log('sync promises completed',vals);
+            }); // no catch, so that the caller will get lower-down errors
+    }
+
+    logoutData(force: boolean = false): Promise<any> {
         return new Promise((resolve,reject) => {
             this.points = 0;
             this.usedHints = [];
@@ -355,13 +374,34 @@ export class TraipseData {
             this.startedTours = [];
             this.myAreas= [];
 
-            lf.removeItem('cached_usedHints');
-            lf.removeItem('cached_solvedChallenges');
-            lf.removeItem('cached_openedChallenges');
-            lf.removeItem('cached_visitedStops');
-            lf.removeItem('cached_startedTours');
-
-            resolve();
+            this.syncCaches()
+                .then(
+                    () => {
+                        lf.removeItem('cached_usedHints');
+                        lf.removeItem('cached_solvedChallenges');
+                        lf.removeItem('cached_openedChallenges');
+                        lf.removeItem('cached_visitedStops');
+                        lf.removeItem('cached_startedTours');
+        
+                        resolve();
+                    },
+                    (err) => {
+                        console.log('error syncing caches before logout!',err);
+                        if(force) {
+                            console.log('...forcing cleanup');
+                            // clean up anyway and resolve
+                            lf.removeItem('cached_usedHints');
+                            lf.removeItem('cached_solvedChallenges');
+                            lf.removeItem('cached_openedChallenges');
+                            lf.removeItem('cached_visitedStops');
+                            lf.removeItem('cached_startedTours');
+        
+                            resolve();
+                        } else {
+                            reject('sync_failed');
+                        }
+                    }
+                );
         });
     }
 
@@ -405,6 +445,186 @@ export class TraipseData {
     }
     
     //******* private methods
+    private syncUsedHints(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            let toSave = [];
+            for(let hint of this.usedHints) {
+                if(!hint.saved) {
+                    toSave.push(hint.id);
+                }
+            }
+
+            if(toSave.length == 0) {
+                resolve();
+                return;
+            }
+
+            this.saveHints(toSave)
+                .then(() => {
+                    // success; update usedHints
+                    for(let hint of this.usedHints) {
+                        if(!hint.saved) {
+                            hint.saved = true;
+                        }
+                    }
+                    lf.setItem('cached_usedHints', this.usedHints);
+                    resolve();
+                })
+                .catch((err) => {
+                    reject('hint_sync_failed');
+                });
+        });
+    }
+
+    private syncSolvedChallenges(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            let toSave = [];
+            for(let chal of this.solvedChallenges) {
+                if(!chal.saved) {
+                    toSave.push({id: chal.id, 
+                        stop_id: chal.stop_id, 
+                        tour_id: chal.tour_id, 
+                        sol_id: chal.sol_id, 
+                        ts: chal.when});
+                }
+            }
+
+            if(toSave.length == 0) {
+                resolve();
+                return;
+            }
+
+            let promises = [];
+            for(let save of toSave) {
+                promises.push(
+                    this.saveChallenge(save.id, save.stop_id, save.tour_id, save.sol_id, save.ts)
+                        .then(() => {
+                            // success; update solvedChallenges
+                            for(let chal of this.solvedChallenges) {
+                                if(!chal.saved) {
+                                    chal.saved = true;
+                                }
+                            }
+                        })
+                );
+            }
+
+            Promise.all(promises)
+                .then(() => {
+                    lf.setItem('cached_solvedChallenges', this.usedHints);
+                    resolve();
+                })
+                .catch((err) => {
+                    reject('solvedChallenges_sync_failed');
+                });
+        });
+    }
+
+    private syncOpenedChallenges(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            let toSave = [];
+            for(let chal of this.openedChallenges) {
+                if(!chal.saved) {
+                    toSave.push({id: chal.id, 
+                        stop_id: chal.stop_id, 
+                        tour_id: chal.tour_id, 
+                        ts: chal.when});
+                }
+            }
+
+            if(toSave.length == 0) {
+                resolve();
+                return;
+            }
+
+            let promises = [];
+            for(let save of toSave) {
+                promises.push(
+                    this.saveChallenge(save.id, save.stop_id, save.tour_id, null, save.ts)
+                        .then(() => {
+                            // success; update openedChallenges
+                            for(let chal of this.openedChallenges) {
+                                if(!chal.saved) {
+                                    chal.saved = true;
+                                }
+                            }
+                        })
+                );
+            }
+
+            Promise.all(promises)
+                .then(() => {
+                    lf.setItem('cached_openedChallenges', this.usedHints);
+                    resolve();
+                })
+                .catch((err) => {
+                    reject('openedChallenges_sync_failed');
+                });
+        });
+    }
+
+    private syncVisitedStops(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            let toSave = [];
+            for(let stop of this.visitedStops) {
+                if(!stop.saved) {
+                    toSave.push(stop.id);
+                }
+            }
+
+            if(toSave.length == 0) {
+                resolve();
+                return;
+            }
+
+            this.saveStops(toSave)
+                .then(() => {
+                    // success; update visitedStops
+                    for(let stop of this.visitedStops) {
+                        if(!stop.saved) {
+                            stop.saved = true;
+                        }
+                    }
+                    lf.setItem('cached_visitedStops', this.visitedStops);
+                    resolve();
+                })
+                .catch((err) => {
+                    reject('stop_sync_failed');
+                });
+        });
+    }
+
+    private syncStartedTours(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            let toSave = [];
+            for(let tour of this.startedTours) {
+                if(!tour.saved) {
+                    toSave.push(tour.id);
+                }
+            }
+
+            if(toSave.length == 0) {
+                resolve();
+                return;
+            }
+
+            this.saveTours(toSave)
+                .then(() => {
+                    // success; update startedTours
+                    for(let tour of this.startedTours) {
+                        if(!tour.saved) {
+                            tour.saved = true;
+                        }
+                    }
+                    lf.setItem('cached_startedTours', this.startedTours);
+                    resolve();
+                })
+                .catch((err) => {
+                    reject('tour_sync_failed');
+                });
+        });
+    }
+
     private parseUserData(data: any) {
         // just set this
         this.points = data['myData']['points'];
@@ -550,14 +770,14 @@ export class TraipseData {
         areasUrl = areasUrl + '?lat='+this.lat+'&lng='+this.lng;
 
         return this.http.get(areasUrl)
-        .toPromise()
-        .then(response => {
-            let json = response.json();
-            this.areas = json['areas'];
-            lf.setItem('cached_areas', this.areas);
-            return json['areas'] as Object;
-        })
-        .catch(this.handleError);
+            .toPromise()
+            .then(response => {
+                let json = response.json();
+                this.areas = json['areas'];
+                lf.setItem('cached_areas', this.areas);
+                return json['areas'] as Object;
+            })
+            .catch(this.handleError);
     }
 
     // gets data and sticks it in arrays; promise resolves when the 
@@ -571,15 +791,40 @@ export class TraipseData {
         let blobUrl = this.env.apiEndpoint + path;
         console.log(blobUrl);
 
-        return this.http.get(blobUrl)
-        .toPromise()
-        .then(response => {
-            let json = response.json();
-            this.areaBlobs[id] = this.processTourIcons(json['traipseData']);
-            lf.setItem('cached_areaBlobs', this.areaBlobs);
-            return this.areaBlobs[id];
-        })
-        .catch(this.handleError);
+        // check cache and see if we can return from there instead
+        return lf.getItem('cached_areaBlob_ts_'+id)
+            .then((ts) => {
+                if(ts && ts == this.findAreaTs(id)) {
+                    console.log('!!! think I have an area cache hit: area',id,'ts',ts);
+                    Promise.resolve();
+                } else { 
+                    Promise.reject('cache_miss');
+                }
+            })
+            .then(() => {
+                return lf.getItem('cached_areaBlobs_'+id)
+                    .then((data) => {
+                        if(!data) {
+                            Promise.reject('cache_data_missing');
+                        } else {
+                            this.areaBlobs[id] = data;
+                            return this.areaBlobs[id];
+                        }
+                    });
+            })
+            .catch((err) => {
+                console.log('problem with cache fetch',err);
+                return this.http.get(blobUrl)
+                    .toPromise()
+                    .then((response) => {
+                        let json = response.json();
+                        this.areaBlobs[id] = this.processTourIcons(json['traipseData']);
+                        lf.setItem('cached_areaBlobs_'+id, this.areaBlobs[id]);
+                        lf.setItem('cached_areaBlob_ts_'+id, this.findAreaTs(id));
+                        return this.areaBlobs[id];
+                    })
+                    .catch(this.handleError);
+            });
     }
 
     // this is a bit of a hack...
@@ -600,6 +845,17 @@ export class TraipseData {
         }
 
         return data;
+    }
+
+    private findAreaTs(id: number): string {
+        if(!this.areas) return null;
+
+        for(let area of this.areas['all']) {
+            if(area.id == id) {
+                return area.last_edit;
+            }
+        }
+        return null;
     }
 
     private findAreaPath(id: number): string {

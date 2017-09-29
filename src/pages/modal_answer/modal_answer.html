@@ -12,6 +12,10 @@
 	<h3 class="divider light secondary large" *ngIf="!parameters.isCorrect">Incorrect</h3>
 	<h5 *ngIf="parameters.pointsEarned" no-margin class="normal_case">You Earned {{utils.humanizeNumber(parameters.pointsEarned)}} point{{parameters.pointsEarned == 1 ? '' : 's'}}</h5>
 
+    <ion-slides class="image_slideshow" *ngIf="parameters.completedImage">
+		<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(parameters.completedImage)}"></div>
+	</ion-slides>
+
 	<div class="explanation" *ngIf="parameters.explanation" [innerHTML]="parameters.explanation"></div>
 
 	<button *ngIf="parameters.showBonusButton" ion-button full margin-bottom (click)="viewBonusChallenge()" class="bonus_challenge_button">
@@ -19,7 +23,10 @@
 		<div class="sub_label">You’ve unlocked a clue for a bonus challenge!</div>
 	</button>
 
-	<button ion-button color="primary_dark" outline full padding margin-vertical (click)="dismiss()">Continue</button>
+	<button ion-button color="primary_dark" outline full padding margin-vertical (click)="dismiss()">
+        <span *ngIf="parameters.fromStop">Close</span>
+        <span *ngIf="!parameters.fromStop">Continue</span>
+    </button>
 
 	<h6 no-margin text-center *ngIf="parameters.showRating">Rate this challenge</h6>
 	<button ion-button clear class="rating outline center" *ngIf="parameters.showRating" (click)="rateChallenge()">

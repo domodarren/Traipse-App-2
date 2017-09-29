@@ -38,7 +38,7 @@ export class MyJourney {
         if(this.traipseData.getSlideshowSeen()) {
             this.initialLoading = this.loadingCtrl.create({
                 spinner: 'dots',
-                content: 'Requesting location...'
+                content: 'Requesting location'
             });
             this.initialLoading.present();
         }
@@ -67,7 +67,7 @@ export class MyJourney {
                 if(this.traipseData.getSlideshowSeen()) {
                     this.areaLoading = this.loadingCtrl.create({
                         spinner: 'dots',
-                        content: 'Loading data...'
+                        content: 'Loading data'
                     });
                     this.areaLoading.present();
                 }
@@ -83,11 +83,17 @@ export class MyJourney {
     }
 
     viewTourDetails(item: Object) {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Loading tour'
+        });
+        loading.present();
+
         // this 'parent.parent' nav controller path will be the
         // root nav controller (since we're in a tab)
         this.navCtrl.parent.parent.push(this.tourDetailPage, {
             id: item['id']
-        });
+        }).then(() => loading.dismiss());
     }
 
     showAccount() {
