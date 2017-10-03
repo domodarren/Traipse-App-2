@@ -6,7 +6,8 @@
 
         <ion-buttons end>
             <button ion-button icon-only>
-                <ion-icon name="traipse-logo" color="text"></ion-icon>
+                <ion-icon name="traipse-logo" *ngIf="!traipseData.getOffline()" color="text"></ion-icon>
+                <ion-icon name="traipse-logo" *ngIf="traipseData.getOffline()" color="dark"></ion-icon>
             </button>
         </ion-buttons>
 
@@ -37,6 +38,8 @@
             <button ion-item menuClose (click)="viewFAQ()">FAQ</button>
             <!-- <button ion-item menuClose (click)="traipseUser.logout()">Log out</button> -->
             <!-- <button ion-item menuClose>Close Menu</button> -->
+            <div ion-item></div>
+            <div *ngIf="traipseData.getOffline()" ion-item color="secondary">Offline!</div>
         </ion-list>
     </ion-content>
 </ion-menu>

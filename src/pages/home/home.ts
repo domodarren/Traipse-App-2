@@ -84,13 +84,22 @@ export class HomePage {
     runAreaInit() {
         this.traipseData.getAreas().then(data => {
             this.areaInitRun = true;
-            if(data['near'] && data['near'].length > 0) {
-                console.log('found NEAR area:',data['near'][0]);
-                this.traipseData.setCurrentArea(data['near'][0].id);
+            if(data == 'no_areas') {
+                // offline, and have never been online - just show an error message
+                this.noNetworkAlert(true);
             } else {
-                if(this.traipseData.getSlideshowSeen()) {
-                    this.chooseArea(true);
-                    this.traipseData.setCurrentArea(-1); //magic value that tells the loader to go away
+                if(data['offline']) {
+                    this.noNetworkAlert(false);
+                }
+
+                if(data['near'] && data['near'].length > 0) {
+                    console.log('found NEAR area:',data['near'][0]);
+                    this.traipseData.setCurrentArea(data['near'][0].id);
+                } else {
+                    if(this.traipseData.getSlideshowSeen()) {
+                        this.chooseArea(true);
+                        this.traipseData.setCurrentArea(-1); //magic value that tells the loader to go away
+                    }
                 }
             }
         });
@@ -164,6 +173,36 @@ export class HomePage {
         var alertOptions = {
             title: 'Location disabled',
             subTitle: 'Your device\'s location services are disabled, which prevents Traipse from working. Please turn on location services and then restart the app.',
+            enableBackdropDismiss: false, 
+            cssClass: 'primary',
+            buttons: buttons
+        };
+
+        this.alertCtrl.create(alertOptions).present();
+    }
+
+    noNetworkAlert(firstLoad: boolean = false) {
+        let buttons = [
+            {
+                text: 'Ok, got it',
+                cssClass: 'grey',
+                role: 'cancel',
+                handler: () => {
+                    // don't do anything
+                }
+            }
+        ];
+
+        let msg;
+        if(firstLoad) {
+            msg = 'It looks like this is the first time you\'ve opened the app, and there is no network connection to load data. Please check your network connection and try again.';
+        } else {
+            msg = 'It looks like you\'re offline. We\'ll attempt to continue with offline data, but your work won\'t be saved until you get back online.';
+        }
+
+        var alertOptions = {
+            title: 'Network unavailable',
+            subTitle: msg,
             enableBackdropDismiss: false, 
             cssClass: 'primary',
             buttons: buttons

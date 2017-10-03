@@ -1,9 +1,11 @@
 import { Injectable, Inject } from '@angular/core';
 import { Http, Response, ResponseType } from '@angular/http';
-import 'rxjs/add/operator/toPromise';
-
 import { Observable } from 'rxjs/Observable';
 import { BehaviorSubject } from 'rxjs/BehaviorSubject';
+import 'rxjs/add/operator/toPromise';
+
+import { Network } from '@ionic-native/network';
+import { Platform } from 'ionic-angular';
 
 import { TraipseGeo } from './traipse-geo.service';
 import { TraipseUser } from './traipse-user.service';
@@ -44,12 +46,16 @@ export class TraipseData {
 
     currentBonusChallenge: any = null; //temporary storage area
 
+    offline: boolean = false;
+
     constructor(
         @Inject(EnvVariables) public env,
+        platform: Platform,
         private http: Http,
         private traipseGeo: TraipseGeo,
         private traipseUser: TraipseUser,
-        private utils: TraipseUtils
+        private utils: TraipseUtils,
+        private network: Network
     ) {
         this.apiBase = this.env.apiEndpoint + '/api/v2/methods';
 
@@ -84,6 +90,13 @@ export class TraipseData {
                 this.startedTours = data
             }
         });
+
+        platform.ready().then(() => {
+            this.network.onDisconnect().subscribe(() => this.setOffline());
+            this.network.onConnect().subscribe(() => this.setOnline());
+        });
+       
+        //TODO: actually cache areas for offline use ONLY
         //NOTE myAreas is *not* cached locally - list is only provided by API
     }
 
@@ -188,7 +201,7 @@ export class TraipseData {
         });
     }
 
-    getArea(id: number): Promise<Object> {
+    getArea(id: number): Promise<any> {
         return this.getAreas().then(data => {
             if(!this.areaBlobs || !this.areaBlobs[id]) {
                 return this.getBlobForArea(id)
@@ -202,7 +215,7 @@ export class TraipseData {
         });
     }
 
-    getAreas(force: boolean = false): Promise<Object> {
+    getAreas(force: boolean = false): Promise<any> {
         if(!this.areas || force) {
             return this.traipseGeo.getPosition().then(resp => {
                 console.log('traipseData position',resp);
@@ -444,6 +457,18 @@ export class TraipseData {
         this.currentBonusChallenge = this.cloneData(challenge);
     }
     
+    setOffline() {
+        console.log('-->TraipseData going offline');
+        this.offline = true;
+    }
+    setOnline() {
+        console.log('-->TraipseData going online');
+        this.offline = false;
+    }
+    getOffline() {
+        return this.offline;
+    }
+
     //******* private methods
     private syncUsedHints(): Promise<any> {
         return new Promise((resolve,reject) => {
@@ -765,19 +790,48 @@ export class TraipseData {
         });
     }
 
-    private getAreaList(): Promise<Object> {
+    private getAreaList(): Promise<any> {
         let areasUrl = this.apiBase + '/areas';
         areasUrl = areasUrl + '?lat='+this.lat+'&lng='+this.lng;
 
-        return this.http.get(areasUrl)
-            .toPromise()
-            .then(response => {
-                let json = response.json();
-                this.areas = json['areas'];
-                lf.setItem('cached_areas', this.areas);
-                return json['areas'] as Object;
-            })
-            .catch(this.handleError);
+        if(this.offline) {
+            // return a cached one
+            return lf.getItem('cached_areas').then((areas) => {
+                if(areas) {
+                    console.log('!!!offline; getting cached areas');
+                    this.areas = areas;
+                    areas['offline'] = true;
+                    return areas;
+                } else {
+                    return Promise.reject('no_areas');
+                }
+            });
+        } else {
+            console.log('doing online areas fetch');
+            return this.http.get(areasUrl)
+                .toPromise()
+                .then(response => {
+                    let json = response.json();
+                    this.areas = json['areas'];
+                    lf.setItem('cached_areas', this.areas);
+                    console.log(json['areas']);
+                    return json['areas'];
+                })
+                .catch((err) => {
+                    // return a cached area list, if one exists
+                    this.handleNetworkError(err);
+                    return lf.getItem('cached_areas').then((areas) => {
+                        if(areas) {
+                            console.log('!!!offline; getting cached areas');
+                            this.areas = areas;
+                            areas['offline'] = true;
+                            return areas;
+                        } else {
+                            return Promise.reject('no_areas');
+                        }
+                    });
+                });
+        }
     }
 
     // gets data and sticks it in arrays; promise resolves when the 
@@ -796,35 +850,42 @@ export class TraipseData {
             .then((ts) => {
                 if(ts && ts == this.findAreaTs(id)) {
                     console.log('!!! think I have an area cache hit: area',id,'ts',ts);
-                    Promise.resolve();
+                    return Promise.resolve('cache_hit');
                 } else { 
-                    Promise.reject('cache_miss');
+                    return Promise.reject('cache_miss');
                 }
             })
-            .then(() => {
-                return lf.getItem('cached_areaBlobs_'+id)
-                    .then((data) => {
-                        if(!data) {
-                            Promise.reject('cache_data_missing');
-                        } else {
-                            this.areaBlobs[id] = data;
-                            return this.areaBlobs[id];
-                        }
-                    });
-            })
-            .catch((err) => {
-                console.log('problem with cache fetch',err);
-                return this.http.get(blobUrl)
-                    .toPromise()
-                    .then((response) => {
-                        let json = response.json();
-                        this.areaBlobs[id] = this.processTourIcons(json['traipseData']);
-                        lf.setItem('cached_areaBlobs_'+id, this.areaBlobs[id]);
-                        lf.setItem('cached_areaBlob_ts_'+id, this.findAreaTs(id));
-                        return this.areaBlobs[id];
-                    })
-                    .catch(this.handleError);
-            });
+            .then(
+                (r) => {
+                    return lf.getItem('cached_areaBlobs_'+id)
+                        .then((data) => {
+                            if(!data) {
+                                return Promise.reject('cache_data_missing');
+                            } else {
+                                this.areaBlobs[id] = data;
+                                return this.areaBlobs[id];
+                            }
+                        });
+                },
+                (e) => {
+                    if(e == 'cache_miss') {
+                        console.log('problem with cache fetch',e);
+                        return this.http.get(blobUrl)
+                            .toPromise()
+                            .then((response) => {
+                                let json = response.json();
+                                this.areaBlobs[id] = this.processTourIcons(json['traipseData']);
+                                lf.setItem('cached_areaBlobs_'+id, this.areaBlobs[id]);
+                                lf.setItem('cached_areaBlob_ts_'+id, this.findAreaTs(id));
+                                return this.areaBlobs[id];
+                            })
+                            .catch(this.handleNetworkError);
+                    } else {
+                        return Promise.reject(e);
+                    }
+                }
+            )
+            .catch(this.handleNetworkError);
     }
 
     // this is a bit of a hack...
@@ -875,6 +936,16 @@ export class TraipseData {
         return Promise.reject(error.message || error);
     }
 
+    // error handler for network calls
+    private handleNetworkError(error: any): Promise<any> {
+        console.error('--> Network error in TraipseData:', error);
+        this.setOffline();
+
+        // we treat this as a "go offline" reason, and then
+        // resolve the promise (i.e., don't continue to propagate the error)
+        return Promise.resolve('offline');
+    }
+
     // quick deep-copy method that we know will work on the kind of data we have here
     //
     // it's also reputed to be the fastest way to do this, since JSON methods have native
@@ -882,4 +953,5 @@ export class TraipseData {
     private cloneData(data: any) {
         return JSON.parse(JSON.stringify(data));
     }
+
 }
