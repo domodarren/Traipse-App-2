@@ -214,6 +214,7 @@ export class StopDetailPage {
         for(let i=0;i<challenge.solutions.length;i++) {
             if(challenge.solutions[i].correct) {
                 answer = challenge.solutions[i].text;
+                break;
             }
         }
 

@@ -465,7 +465,7 @@ export class TraipseData {
         console.log('-->TraipseData going online');
         this.offline = false;
     }
-    getOffline() {
+    getOfflineStatus() {
         return this.offline;
     }
 

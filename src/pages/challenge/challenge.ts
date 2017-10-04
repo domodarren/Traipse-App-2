@@ -249,6 +249,7 @@ export class ChallengePage {
             c.answers.push(c.solutions[i].text);
             if(c.solutions[i].correct) {
                 c.correct_answer = c.solutions[i].text;
+                break; // stop with first correct answer
             }
         }
 

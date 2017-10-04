@@ -12,9 +12,11 @@
 	<h3 class="divider light secondary large" *ngIf="!parameters.isCorrect">Incorrect</h3>
 	<h5 *ngIf="parameters.pointsEarned" no-margin class="normal_case">You Earned {{utils.humanizeNumber(parameters.pointsEarned)}} point{{parameters.pointsEarned == 1 ? '' : 's'}}</h5>
 
+    <br *ngIf="parameters.completedImage" />
     <ion-slides class="image_slideshow" *ngIf="parameters.completedImage">
 		<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(parameters.completedImage)}"></div>
 	</ion-slides>
+    <br *ngIf="parameters.completedImage" />
 
 	<div class="explanation" *ngIf="parameters.explanation" [innerHTML]="parameters.explanation"></div>
 
