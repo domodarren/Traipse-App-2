@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 
 import { TraipseData } from '../../traipse-data.service';
@@ -44,6 +44,7 @@ export class StopDetailPage {
     constructor(
         public navCtrl: NavController,
         public navParams: NavParams,
+        public platform: Platform,
         private traipseData: TraipseData,
         private traipseGeo: TraipseGeo,
         private utils: TraipseUtils,

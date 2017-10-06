@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { App, NavController } from 'ionic-angular';
+import { App, NavController, Platform } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 
 //tab content
@@ -17,6 +17,7 @@ export class AccountPage {
 
     constructor(
         public navCtrl: NavController,
+        public platform: Platform,
         public traipseData: TraipseData
     ) {
         this.tabLogin = Login;

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ModalController, NavController, NavParams } from 'ionic-angular';
+import { ModalController, NavController, NavParams, Platform } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 
 import { ModalAreaMissing } from '../modal_area_missing/modal_area_missing';
@@ -24,6 +24,7 @@ export class ChooseAreaPage {
         public navCtrl: NavController,
         public modalCtrl: ModalController,
         public navParams: NavParams,
+        public platform: Platform,
         public traipseData: TraipseData
     ) {
         if(navParams.get('hideBack') === false) {

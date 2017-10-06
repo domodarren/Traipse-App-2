@@ -28,6 +28,8 @@ import { TourList } from '../pages/tour_list/tour_list';
 import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. allows us to be able to place a non-interacive version on the TourDetailPage in the future
 import { TermsPage } from '../pages/terms/terms';
 
+declare const document: any;
+
 @Component({
   templateUrl: 'app.html'
 })

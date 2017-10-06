@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { NavController, NavParams, Platform } from 'ionic-angular';
 
 @Component({
 	selector: 'page-terms',
@@ -10,6 +10,7 @@ export class TermsPage {
     whichInfo: string = 'terms';
 
     constructor(
+        public platform: Platform,
         private navCtrl: NavController,
         private params: NavParams
     ) {
