@@ -131,27 +131,31 @@ page-countdown {
 		}
 	}
 
+	.sponsor_label {
+		background: {
+			color: get_color(dark);
+		}
+
+		padding: (2px) ($content-padding / 2);
+
+		font: {
+			size: 11px;
+		}
+		text: {
+			align: left;
+		}
+	}
+
+
 	.sponsor {
 		overflow: hidden;
+		
+		margin-top: 25%;
 
 		max: {
 			height: 75%;
 		}
 
-		.label {
-			background: {
-				color: get_color(dark);
-			}
-
-			padding: (2px) ($content-padding / 2);
-
-			font: {
-				size: 11px;
-			}
-			text: {
-				align: left;
-			}
-		}
 	}
 
 	.message {

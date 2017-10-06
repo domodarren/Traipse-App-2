@@ -9,6 +9,7 @@ import { TraipseGeo } from '../../traipse-geo.service';
 
 import { StopDetailPage } from '../stop_detail/stop_detail';
 import { ChallengePage } from '../challenge/challenge';
+import { CountdownPage } from '../countdown/countdown';
 
 import { AgmMap } from '@agm/core';
 
@@ -49,8 +50,10 @@ export class TourPage {
 
     geoSub: Subscription;
 
-    stopDetailPage: any;
-    challengePage: any;
+    sponsorShown: boolean = false;
+
+    //stopDetailPage: any;
+    //challengePage: any;
 
     @ViewChild(AgmMap) map: AgmMap;
 
@@ -64,8 +67,8 @@ export class TourPage {
         public utils: TraipseUtils,
         public platform: Platform
     ) {
-        this.stopDetailPage = StopDetailPage;
-        this.challengePage = ChallengePage;
+        //this.stopDetailPage = StopDetailPage;
+        //this.challengePage = ChallengePage;
         this.zoom = 15;
 
         if(typeof navParams.get('id') == 'number') {
@@ -94,6 +97,15 @@ export class TourPage {
     }
 
     ionViewWillEnter() {
+        // show the sponsor countdown page, if relevant
+        if(!this.sponsorShown && this.tour['sponsor_name'] && this.tour['sponsor_image']) {
+            this.sponsorShown = true;
+            this.navCtrl.push(CountdownPage, {
+                sponsorName: this.tour['sponsor_name'],
+                sponsorImage: this.tour['sponsor_image']
+            });
+        }
+        
         this.traipseGeo.getPosition().then(data => {
             this.myLat = data['coords']['latitude'];
             this.myLng = data['coords']['longitude'];
@@ -176,7 +188,7 @@ export class TourPage {
         if(this.completedStops == 0) return;
         if(this.bonusCompleted) return;
 
-        this.navCtrl.push(this.challengePage, {
+        this.navCtrl.push(ChallengePage, {
             challengeData: this.bonusChallenge,
             tourId: this.tourId,
             isBonus: true,
@@ -257,7 +269,7 @@ export class TourPage {
     }
 
     viewStopDetails(idx) {
-        this.navCtrl.push(this.stopDetailPage, {
+        this.navCtrl.push(StopDetailPage, {
             stopId: this.stops[idx]['id'],
             tourId: this.tourId,
             stopNumber: idx,

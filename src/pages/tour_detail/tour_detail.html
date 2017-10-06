@@ -4,17 +4,17 @@
     </ion-navbar>
 </ion-header>
 <ion-content class="light" *ngIf="tour">
-    <div class="tour_sponsor" (click)="view_sponsor()" *ngIf="tour.sponsor && tour.sponsor.image">
+    <div class="tour_sponsor" (click)="viewSponsor()" *ngIf="tour.sponsor_name && tour.sponsor_image">
         <div class="sub_label">Sponsored by</div>
         <div class="image">
-            <a [href]="tour.sponsor.link" *ngIf="tour.sponsor.link">
-                <img src="{{tour.sponsor.image}}">
+            <a [href]="tour.sponsor_link" *ngIf="tour.sponsor_link">
+                <img src="{{tour.sponsor_image}}">
             </a>
-            <img src="{{tour.sponsor.image}}" *ngIf="!tour.sponsor.link">
+            <img src="{{tour.sponsor_image}}" *ngIf="!tour.sponsor_link">
         </div>
     </div>
 
-    <ion-slides pager class="image_slideshow" *ngIf="tour.image">
+    <ion-slides [pager]="tour.gallery_images && tour.gallery_images.length > 0" class="image_slideshow" *ngIf="tour.image">
         <ion-slide>
             <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(tour.image)}"></div>
         </ion-slide>

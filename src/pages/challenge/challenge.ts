@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { AlertController, NavController, NavParams } from 'ionic-angular';
+import { AlertController, NavController, NavParams, Platform } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
 import { ModalAnswer } from '../modal_answer/modal_answer';
@@ -29,6 +29,7 @@ export class ChallengePage {
         public alertCtrl: AlertController,
         public navCtrl: NavController,
         public navParams: NavParams,
+        public platform: Platform,
         private utils: TraipseUtils,
         private traipseData: TraipseData
     ) {

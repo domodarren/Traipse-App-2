@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform } from 'ionic-angular';
+import { NavController, NavParams, Platform, LoadingController } from 'ionic-angular';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 
 import { TraipseData } from '../../traipse-data.service';
@@ -37,6 +37,7 @@ export class TourDetailPage {
         public traipseUser: TraipseUser, 
         public utils: TraipseUtils,
         public platform: Platform,
+        public loadingCtrl: LoadingController, 
         private iab: InAppBrowser
     ) {
         this.stopDetailPage = StopDetailPage;
@@ -111,10 +112,20 @@ export class TourDetailPage {
 
     // start the tour
     startTour(tourId: number) {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Starting tour'
+        });
+        loading.present();
+
         this.navCtrl.popToRoot();
         this.navCtrl.push(this.tourPage, {
             id: tourId
-        });
+        }).then(() => loading.dismiss());
+    }
+
+    // show sponsor details
+    viewSponsor() {
     }
 
     goLogin() {
