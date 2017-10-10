@@ -55,12 +55,11 @@
             [gridSize]="40"
             [minimumClusterSize]="4"
             [maxZoom]="18">
-            <agm-marker *ngFor="let stop of stops; let idx=index"
+            <agm-marker *ngFor="let stop of stops"
                 [iconUrl]="getStopMarker(stop.id)"
                 [title]="stop.name"
                 [latitude]="stop.lat" 
                 [longitude]="stop.lng"
-                [label]="(idx+1).toString()"
                 (markerClick)="selectStopById(stop.id)">
             </agm-marker>
         </agm-marker-cluster>

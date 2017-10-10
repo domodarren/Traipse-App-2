@@ -40,9 +40,12 @@ export class TourPage {
     myLng: number;
     myAccuracy: number;
     myZIndex: number = 9999999;
-    incompleteMarker: string = "assets/images/markers/location-incomplete-sm.png";
-    completeMarker: string = "assets/images/markers/location-complete-sm.png";
-    selectedMarker: string = "assets/images/markers/location-selected-lg.png";
+    //incompleteMarker: string = "assets/images/markers/location-incomplete-sm.png";
+    //completeMarker: string = "assets/images/markers/location-complete-sm.png";
+    //selectedMarker: string = "assets/images/markers/location-selected-lg.png";
+    incompleteMarkerPath: string = "assets/images/markers/location-incomplete-numbered/";
+    completeMarkerPath: string = "assets/images/markers/location-complete-numbered/";
+    selectedMarkerPath: string = "assets/images/markers/location-selected-numbered/";
 
     lat: number;
     lng: number;
@@ -236,13 +239,15 @@ export class TourPage {
             }
         }
 
+        let markerNum: string = (idx+1).toString() + ".png";
+
         if(idx == this.selectedStop && this.showSelected) {
-                return this.selectedMarker;
+                return this.selectedMarkerPath + markerNum;
         } else {
             if(this.stops[idx].status == 'completed') {
-                return this.completeMarker;
+                return this.completeMarkerPath + markerNum;
             } else {
-                return this.incompleteMarker;
+                return this.incompleteMarkerPath + markerNum;
             }
         }
     }
