@@ -41,7 +41,8 @@
         [clickableIcons]="false"
         [latitude]="lat" 
         [longitude]="lng" 
-        [zoom]="zoom" 
+        [(zoom)]="zoom" 
+        (zoomChange)="closeSelected()"
         (mapClick)="closeSelected()">
         <agm-marker 
             iconUrl="assets/images/markers/gpsloc-sm.png"
@@ -50,6 +51,15 @@
             [longitude]="myLng">
         </agm-marker><!-- me -->
 
+        <agm-marker 
+            [iconUrl]="getSelectedMarker()"
+            [zIndex]="myZIndex"
+            [latitude]="selectedStopLat" 
+            [longitude]="selectedStopLng"
+            [visible]="showSelected"
+            (markerClick)="selectStop(selectedStop)">
+        </agm-marker><!-- selected marker *outside* clusters-->
+
         <agm-marker-cluster 
             imagePath="assets/images/markers/m"
             [gridSize]="40"
@@ -57,7 +67,6 @@
             [maxZoom]="18">
             <agm-marker *ngFor="let stop of stops"
                 [iconUrl]="getStopMarker(stop.id)"
-                [title]="stop.name"
                 [latitude]="stop.lat" 
                 [longitude]="stop.lng"
                 (markerClick)="selectStopById(stop.id)">

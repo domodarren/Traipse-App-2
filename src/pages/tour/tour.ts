@@ -10,6 +10,7 @@ import { TraipseGeo } from '../../traipse-geo.service';
 import { StopDetailPage } from '../stop_detail/stop_detail';
 import { ChallengePage } from '../challenge/challenge';
 import { CountdownPage } from '../countdown/countdown';
+import { ModalAnswer } from '../modal_answer/modal_answer';
 
 import { AgmMap } from '@agm/core';
 
@@ -46,6 +47,9 @@ export class TourPage {
     incompleteMarkerPath: string = "assets/images/markers/location-incomplete-numbered/";
     completeMarkerPath: string = "assets/images/markers/location-complete-numbered/";
     selectedMarkerPath: string = "assets/images/markers/location-selected-numbered/";
+
+    selectedStopLat: number;
+    selectedStopLng: number;
 
     lat: number;
     lng: number;
@@ -189,7 +193,10 @@ export class TourPage {
 
     openBonus() {
         if(this.completedStops == 0) return;
-        if(this.bonusCompleted) return;
+        if(this.bonusCompleted) {
+            this.showBonusAnswer();
+            return;
+        }
 
         this.navCtrl.push(ChallengePage, {
             challengeData: this.bonusChallenge,
@@ -200,6 +207,15 @@ export class TourPage {
     }
 
     selectStop(idx) {
+        if(this.selectedStop == idx && this.showSelected) {
+            // already selected, so show the detail page
+            this.viewStopDetails(idx);
+            return;
+        }
+
+        this.selectedStopLat = this.stops[idx].lat;
+        this.selectedStopLng = this.stops[idx].lng;
+
         this.selectedStop = idx;
         this.showStopsPulldown = false;
         this.showSelected = true;
@@ -242,7 +258,8 @@ export class TourPage {
         let markerNum: string = (idx+1).toString() + ".png";
 
         if(idx == this.selectedStop && this.showSelected) {
-                return this.selectedMarkerPath + markerNum;
+            //return this.selectedMarkerPath + markerNum;
+            return ''; //should make the selected marker disappear in favor of the non-clustered version
         } else {
             if(this.stops[idx].status == 'completed') {
                 return this.completeMarkerPath + markerNum;
@@ -250,6 +267,11 @@ export class TourPage {
                 return this.incompleteMarkerPath + markerNum;
             }
         }
+    }
+
+    getSelectedMarker() {
+        let markerNum: string = (this.selectedStop+1).toString() + ".png";
+        return this.selectedMarkerPath + markerNum;
     }
 
     // will scan through stop list, starting at current+1 and wrapping back to 
@@ -310,6 +332,12 @@ export class TourPage {
         this.map.triggerResize(false).then(() => console.log('...done'));
     }
 
+    showBonusAnswer() {
+        let challengeDataCopy = JSON.parse(JSON.stringify(this.bonusChallenge));
+        let answerDetails = this.computeAnswerDetails(challengeDataCopy);
+        this.navCtrl.push(ModalAnswer, answerDetails);
+    }
+
     private calculateScore() {
         try {
             let visitedStops = this.traipseData.getVisitedStops();
@@ -356,4 +384,29 @@ export class TourPage {
         }
     }
 
+    private computeAnswerDetails(challenge: any): any {
+        let answer: string;
+        for(let i=0;i<challenge.solutions.length;i++) {
+            if(challenge.solutions[i].correct) {
+                answer = challenge.solutions[i].text;
+                break;
+            }
+        }
+
+        let out = {
+            challengeId: challenge.id,
+            explanation: challenge.success_text,
+            correctAnswer: answer,
+            isCorrect: true,
+            pointsEarned: null, //nothing to show in this case
+            showRating: false,
+            stopId: null,
+            tourId: this.tour.id,
+            stopName: this.tour.name,
+            stopTwitter: null,
+            fromStop: false
+        }
+
+        return out;
+    }
 }
