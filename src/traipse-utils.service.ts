@@ -1,5 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { Headers } from '@angular/http';
+import { TraipseData } from './traipse-data.service';
 
 @Injectable()
 export class TraipseUtils {
@@ -190,60 +191,153 @@ export class TraipseUtils {
     }
 
     // works out completion status of tours and proper sorting
-    calcAllTourStatus(tours: any, completedList: Array<number>) {
-        if(!tours) return tours;
+    //
+    // note: passing in a traipseData instance, because injecting it in the 
+    // constructor causes circular dep. problems
+    calcAllTourStatus(tours: any, dataProvider: TraipseData): Promise<any> {
+        if(!tours) return Promise.reject('no_tours');
 
+        let pList = [];
         for(let i=0; i<tours.length; i++) {
-            tours[i] = this.calcSingleTourStatus(tours[i], completedList);
+            pList.push(this.calcSingleTourStatus(tours[i], dataProvider).then((tour) => {
+                tours[i] = tour;
+            }));
         }
 
-        tours.sort(function(a,b) {
-            if(a.status == 'in_progress' && b.status == 'in_progress') {
-                if(a.completed == b.completed) {
+        return Promise.all(pList).then((vals) => {
+            tours.sort(function(a,b) {
+                if(a.status == 'in_progress' && b.status == 'in_progress') {
+                    if(a.completed == b.completed) {
+                        return 0;
+                    } else if(a.completed < b.completed) {
+                        return 1;
+                    } else {
+                        return -1;
+                    }
+                } else if(a.status == b.status) {
                     return 0;
-                } else if(a.completed < b.completed) {
+                } else if(a.status == 'in_progress' && b.status != 'in_progress') {
+                    return -1;
+                } else if(b.status == 'in_progress') {
+                    return 1;
+                } else if(a.status == 'ready' && b.status != 'ready') {
+                    return -1;
+                } else if(b.status == 'ready') {
                     return 1;
                 } else {
-                    return -1;
+                    return 0;
                 }
-            } else if(a.status == b.status) {
-                return 0;
-            } else if(a.status == 'in_progress' && b.status != 'in_progress') {
-                return -1;
-            } else if(b.status == 'in_progress') {
-                return 1;
-            } else if(a.status == 'ready' && b.status != 'ready') {
-                return -1;
-            } else if(b.status == 'ready') {
-                return 1;
-            } else {
-                return 0;
-            }
+            });
+
+            return tours;
+        }).catch((err) => {
+            console.log('problem calculating tours status!',err);
+            return [];
         });
 
-        return tours;
     }
 
-    calcSingleTourStatus(tour: any, completedList: Array<number>) {
-        let stops = tour.locations.length;
-        let visited = 0;
-        for(let stop of tour.locations) {
-            if(completedList.indexOf(stop) != -1) {
-                visited++;
-            }
-        }
-        if(visited == 0) {
-            tour.status = 'ready';
-            tour.completed = 0;
-        } else if(visited > 0 && visited < stops) {
-            tour.status = 'in_progress';
-            tour.completed = Math.floor((visited/stops)*100);
-        } else if(visited == stops) {
-            tour.status = 'completed';
-            tour.completed = 100;
+    calcSingleTourStatus(tour: any, dataProvider: TraipseData): Promise<any> {
+        let stopCount = tour.locations.length;
+        let challengeList = [];
+        let pList = [];
+        let solvedCount = 0;
+
+        if(tour.challenge && !tour.challenge.disabled) {
+            challengeList.push(tour.challenge.id);
+            tour.bonusChallengeId = tour.challenge.id;
         }
 
-        return tour;
+        for(let stopId of tour.locations) {
+            //console.log('getting data for stopId',stopId);
+            pList.push(dataProvider.getStop(stopId).then((data: any) => {
+                if(!data) {
+                    //console.log('got a null stop for',stopId);
+                    stopCount--; //remove any nulls
+                } else if(data.challenges && data.challenges.length > 0) {
+                    let hints = [];
+                    for(let hintId of data.challenges[0].hints.map((elem) => elem.id)) {
+                        hints.push(hintId);
+                    }
+                    challengeList.push({
+                        id: data.challenges[0].id, 
+                        stopId: stopId,
+                        difficulty: data.challenges[0].difficulty,
+                        hints: hints
+                    });
+                }
+            }));
+        }
+
+        return Promise.all(pList)
+            .then((vals) => {
+                // we have all the challenges now
+                tour.solvedIds = [];
+                let solvedList = dataProvider.getSolvedChallenges();
+                for(let cId of challengeList.map((elem) => elem.id)) {
+                    if(solvedList.indexOf(cId) != -1) {
+                        solvedCount++;
+                        tour.solvedIds.push(cId);
+                    }
+                }
+
+                tour.solvedCount = solvedCount;
+                tour.stopCount = stopCount;
+                tour.challengeList = challengeList;
+
+                if(solvedCount == 0) {
+                    tour.status = 'ready';
+                    tour.completed = 0;
+                } else if(solvedCount > 0 && solvedCount < stopCount) {
+                    tour.status = 'in_progress';
+                    tour.completed = Math.floor((solvedCount/stopCount)*100);
+                } else if(solvedCount == stopCount) {
+                    tour.status = 'completed';
+                    tour.completed = 100;
+                }
+
+                return tour;
+            });
+
+    }
+
+    calcTourScoreFromId(tourId: number, dataProvider: TraipseData): Promise<any> {
+        return new Promise((resolve,reject) => {
+            dataProvider.getTour(tourId).then((tour) => {
+                this.calcSingleTourStatus(tour, dataProvider).then((updatedTour: any) => {
+                    this.calcTourScore(updatedTour, dataProvider).then((score) => {
+                        resolve(score);
+                    });
+                });
+            });
+        });
+    }
+
+    calcTourScore(tourWithStatus: any, dataProvider: TraipseData): Promise<any> {
+        return new Promise((resolve,reject) => {
+            // calculate score
+            let score = 0;
+            let solvedList = dataProvider.getSolvedChallenges();
+            let hintList = dataProvider.getUsedHints();
+   
+            if(tourWithStatus.bonusChallengeId && solvedList.indexOf(tourWithStatus.bonusChallengeId) != -1) {
+                score += 25; // bonus challenge
+            }
+  
+            tourWithStatus.challengeList.map((elem) => {
+                if(solvedList.indexOf(elem.id) != -1) {
+                    score += elem.difficulty*2;
+ 
+                    for(let hintId of elem.hints) {
+                        if(hintList.indexOf(hintId) != -1) {
+                            score -= 2;
+                        }
+                    }
+                }
+            });
+
+            resolve(score);
+        });
     }
     
 }

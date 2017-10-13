@@ -32,8 +32,6 @@ export class MyJourney {
         public utils: TraipseUtils
     ) {
         this.tourClass = 'secondary';
-        this.tourDetailPage = TourDetailPage;
-        this.accountPage = AccountPage;
 
         if(this.traipseData.getSlideshowSeen()) {
             this.initialLoading = this.loadingCtrl.create({
@@ -45,11 +43,20 @@ export class MyJourney {
     }
 
     private updateTourData(area: Object): void {
-        this.traipseData.getToursForArea(area['id']).then(tours => {
-            this.tourData = this.utils.calcAllTourStatus(tours, this.traipseData.getVisitedStops());
-            if(this.areaLoading) {
-                this.areaLoading.dismiss();
-            }
+        this.traipseData.getToursForArea(area['id']).then((tours) => {
+            this.utils.calcAllTourStatus(tours, this.traipseData).then((updatedTours) => {
+                this.tourData = updatedTours;
+                console.log('calculated tour status',updatedTours);
+                if(this.areaLoading) {
+                    this.areaLoading.dismiss();
+                }
+
+                for(let tour of this.tourData) {
+                    this.utils.calcTourScoreFromId(tour['id'], this.traipseData).then((score) => {
+                        tour['score'] = score;
+                    });
+                }
+            });
         });
     }
 
@@ -91,13 +98,13 @@ export class MyJourney {
 
         // this 'parent.parent' nav controller path will be the
         // root nav controller (since we're in a tab)
-        this.navCtrl.parent.parent.push(this.tourDetailPage, {
+        this.navCtrl.parent.parent.push(TourDetailPage, {
             id: item['id']
         }).then(() => loading.dismiss());
     }
 
     showAccount() {
-        this.navCtrl.parent.parent.push(this.accountPage);
+        this.navCtrl.parent.parent.push(AccountPage);
     }
 
 }

@@ -154,13 +154,17 @@ export class StopDetailPage {
     }
 
     private enumerateTours(loc): Object {
-        let completedList = this.traipseData.getVisitedStops();
-
         if(loc['tours']) {
             for(let i=0; i<loc['tours'].length; i++) {
                 this.traipseData.getTour(loc['tours'][i]).then(tour => {
                     if(tour) {
-                        loc['tours'][i] = this.utils.calcSingleTourStatus(tour, completedList);
+                        this.utils.calcSingleTourStatus(tour, this.traipseData).then((tour) => {
+                            loc['tours'][i] = tour;
+                            // add this too
+                            this.utils.calcTourScore(tour, this.traipseData).then((score) => {
+                                loc['tours'][i]['score'] = score;
+                            });
+                        });
                     } 
                 });
             }
