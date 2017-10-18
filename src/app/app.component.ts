@@ -20,6 +20,7 @@ import { CountdownPage } from '../pages/countdown/countdown';
 import { TourPage } from '../pages/tour/tour'; //active tour page
 
 import { StopDetailPage } from '../pages/stop_detail/stop_detail';
+import { AreaDetailPage } from '../pages/area_detail/area_detail';
 import { ChallengePage } from '../pages/challenge/challenge';
 import { ModalAnswer } from '../pages/modal_answer/modal_answer';
 import { ModalCertificate } from '../pages/modal_certificate/modal_certificate';

@@ -136,6 +136,13 @@ export class TraipseData {
         return this.currentArea.asObservable();
     }
 
+    getCurrentAreaId(): number {
+        if(!this.currentAreaObj || !this.currentAreaObj['id']) {
+            return null;
+        } 
+        return this.currentAreaObj['id'];
+    }
+
     // pokes the observable so listers re-load their area data
     pushCurrentArea(): void {
         this.setCurrentArea(this.currentAreaObj['id']);

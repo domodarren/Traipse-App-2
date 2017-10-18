@@ -34,6 +34,7 @@ import { HomePage } from '../pages/home/home';
 import { MyJourney } from '../pages/my_journey/my_journey';
 import { NearMe } from '../pages/near_me/near_me';
 import { ChooseAreaPage } from '../pages/choose_area/choose_area';
+import { AreaDetailPage } from '../pages/area_detail/area_detail';
 import { ModalAreaMissing } from '../pages/modal_area_missing/modal_area_missing';
 import { TourDetailPage } from '../pages/tour_detail/tour_detail';
 import { CountdownPage } from '../pages/countdown/countdown';
@@ -68,6 +69,7 @@ const lf: any = require('localforage');
 		CountdownPage,
 		TourPage,
 		StopDetailPage,
+		AreaDetailPage,
 		ChallengePage,
 		ModalAnswer,
         ModalCertificate,
@@ -109,6 +111,7 @@ const lf: any = require('localforage');
 		TourPage,
 
 		StopDetailPage,
+		AreaDetailPage,
 		ChallengePage,
 		ModalAnswer,
 		ModalCertificate,

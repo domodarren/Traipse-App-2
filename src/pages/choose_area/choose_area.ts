@@ -3,6 +3,7 @@ import { ModalController, NavController, NavParams, Platform } from 'ionic-angul
 import { TraipseData } from '../../traipse-data.service';
 
 import { ModalAreaMissing } from '../modal_area_missing/modal_area_missing';
+import { AreaDetailPage } from '../area_detail/area_detail';
 
 @Component({
     selector: 'page-choose_area',
@@ -14,6 +15,7 @@ export class ChooseAreaPage {
     allAreas: any;
 
     currentArea: string = '';
+    currentAreaData: any = null;
     searchTerm: string = '';
     hasSearchQuery: boolean = false;
     showSearch: boolean = false;
@@ -44,6 +46,16 @@ export class ChooseAreaPage {
             // copy master area list in
             this.areas = this.filterAreas(null);
             console.log(this.areas);
+
+            let cAreaId = this.traipseData.getCurrentAreaId();
+            if(cAreaId || cAreaId === 0) {
+                for(let area of this.allAreas) {
+                    if(area.id == cAreaId) {
+                        this.currentAreaData = area;
+                        break;
+                    }
+                }
+            }
         });
     }
 
@@ -75,21 +87,42 @@ export class ChooseAreaPage {
             //let myModal = this.modalCtrl.create(ModalAreaMissing, item);
             //myModal.present();
         } else {
+            /*
+            let loading = this.loadingCtrl.create({
+                spinner: 'dots',
+                content: 'Loading area'
+            });
+            loading.present();
             this.traipseData.setCurrentArea(item.id);
-            this.navCtrl.pop();
+            this.navCtrl.pop().then(() => loading.dismiss());
+             */
+
+            this.navCtrl.push(AreaDetailPage, {
+                area: item,
+                hideLoadArea: false
+            });
         }
+    }
+
+    showAreaDetails() {
+        this.navCtrl.push(AreaDetailPage, {
+            area: this.currentAreaData,
+            hideLoadArea: true
+        });
     }
 
     private filterAreas(term: string) {
         let areas = JSON.parse(JSON.stringify(this.allAreas));
-        if(!term) return areas;
+        if(!term) { 
+            term = ".*";
+        }
 
         // filter
         let output = [];
         let exp = new RegExp(term, "i");
         for(let i=0; i<areas.length; i++) {
             let matches = areas[i].name.match(exp);
-            if(matches != null) {
+            if(matches != null && areas[i].id != this.traipseData.getCurrentAreaId()) {
                 output.push(areas[i]);
             }
         }

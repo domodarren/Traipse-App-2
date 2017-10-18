@@ -6,27 +6,30 @@
 	        </button>
         </ion-buttons>
 
-		<div class="area_selector_button hide_arrow" *ngIf="currentArea">
+		<div class="area_selector_button" *ngIf="currentArea">
 			<div class="label">Traipsing around in</div>
-			<div class="current_area">
-				<ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
+			<div class="current_area" (click)="showAreaDetails()">
+                <ion-icon name="ios-information-circle-outline" strong color="white"></ion-icon>
 				{{currentArea}}
 			</div>
 		</div>
 	</ion-navbar>
 
+    <!-- 
 	<ion-toolbar color="primary">
-		<h4 padding-horizontal class="light normal_case">Every good journey starts with one small step.</h4>
-
-		<ion-list *ngIf="showSearch" padding-horizontal padding-bottom no-margin>
-			<ion-item>
-				<ion-input type="text" placeholder="Enter a city" [(ngModel)]="searchTerm" (ionChange)="onChangeSearch(searchTerm)"></ion-input>
-			</ion-item>
-		</ion-list>
 	</ion-toolbar>
+    -->
 </ion-header>
 
 <ion-content class="primary">
+	<h4 padding-horizontal class="light normal_case">Every good journey starts with one small step.</h4>
+
+	<ion-list *ngIf="showSearch" padding-horizontal padding-bottom no-margin>
+		<ion-item>
+			<ion-input type="text" placeholder="Enter a city" [(ngModel)]="searchTerm" (ionChange)="onChangeSearch(searchTerm)"></ion-input>
+		</ion-item>
+	</ion-list>
+
 	<div padding-horizontal *ngIf="!hasSearchQuery">
 		<p>If we don’t have a traipse in your area yet, make sure to request one (and get your friends to do so as well).<p>
 		<p><strong>We love exploring.</strong></p>
