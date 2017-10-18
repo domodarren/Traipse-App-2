@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
-import { AlertController, NavController, Platform } from 'ionic-angular';
+import { Component, ViewChild } from '@angular/core';
+import { App, AlertController, NavController, Platform, Tabs, Tab } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUser } from '../../traipse-user.service';
 
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Diagnostic } from '@ionic-native/diagnostic';
+import { GoogleAnalytics } from '@ionic-native/google-analytics';
 
 //tab content
 import { MyJourney } from '../my_journey/my_journey';
@@ -31,6 +32,8 @@ export class HomePage {
     currentArea: string;
     currentAreaId: number;
 
+    @ViewChild('homeTabs') homeTabs: Tabs;
+
     constructor(
         public navCtrl: NavController, 
         public traipseData: TraipseData,
@@ -38,7 +41,9 @@ export class HomePage {
         public platform: Platform,
         public splashScreen: SplashScreen,
         public alertCtrl: AlertController,
-        private diag: Diagnostic
+        private ga: GoogleAnalytics,
+        private diag: Diagnostic,
+        private app: App
     ) {
         this.tabMyJourney = MyJourney;
         this.tabNearMe = NearMe;
@@ -48,7 +53,20 @@ export class HomePage {
         this.termsPage = TermsPage;
 
         this.currentArea = '';
-        
+
+        // set up GA tracking on all nav changes
+        this.app.viewDidEnter.subscribe((ev) => {
+            if(ev.component.name.indexOf("LoadingCmp") == -1 
+                && ev.component.name.indexOf("AlertCmp") == -1) {
+                if(!(ev.instance.navCtrl instanceof Tab)) {
+                    console.log('view entered',ev);
+                    console.log('--->name:',ev.component.name);
+
+                    this.ga.trackView(ev.component.name);
+                } 
+            }
+        });
+
         //start initial load of user data
         platform.ready().then(() => {
             this.diag
@@ -118,6 +136,11 @@ export class HomePage {
                 this.currentArea = area['name'];
                 this.currentAreaId = area['id'];
             }
+        });
+
+        this.homeTabs.ionChange.subscribe((ev) => {
+            console.log('homeTabs ionChange');
+            this.ga.trackView(ev.root.name);
         });
     }
 

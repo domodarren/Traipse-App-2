@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
-import { Platform, NavController } from 'ionic-angular';
+import { Component, Inject } from '@angular/core';
+import { App, Platform, NavController } from 'ionic-angular';
 //import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { GoogleAnalytics } from '@ionic-native/google-analytics';
 
 import { TraipseData } from '../traipse-data.service';
 
@@ -29,6 +30,8 @@ import { TourList } from '../pages/tour_list/tour_list';
 import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. allows us to be able to place a non-interacive version on the TourDetailPage in the future
 import { TermsPage } from '../pages/terms/terms';
 
+import { EnvVariables } from './environments/environments.token';
+
 declare const document: any;
 
 @Component({
@@ -37,8 +40,21 @@ declare const document: any;
 export class MyApp {
     public rootPage:any = HomePage;
 
-    constructor(platform: Platform, splashScreen: SplashScreen) {
+    constructor(
+        app: App,
+        platform: Platform, 
+        splashScreen: SplashScreen, 
+        ga: GoogleAnalytics,
+        @Inject(EnvVariables) public env
+    ) {
         platform.ready().then(() => {
+            ga.startTrackerWithId(this.env.googleAnalyticsId)
+                .then(() => {
+                    console.log('Google analytics started!');
+                })
+                .catch((err) => {
+                    console.log('problem starting GA:',err);
+                });
             // Okay, so the platform is ready and our plugins are available.
             // Here you can do any higher level native things you might need.
             //statusBar.styleDefault();
