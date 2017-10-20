@@ -10,6 +10,8 @@ import { ModalAnswer } from '../modal_answer/modal_answer';
 })
 
 export class ChallengePage {
+    pageName: string = "ChallengePage";
+
     challenge: any;
     response: any;
     completedImage: string;

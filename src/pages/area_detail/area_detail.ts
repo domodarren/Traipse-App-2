@@ -14,6 +14,8 @@ import { ChooseAreaPage } from '../choose_area/choose_area';
 })
 
 export class AreaDetailPage {
+    pageName: string = "AreaDetailPage";
+
     area: any;
     hideLoadArea: true;
 

@@ -19,6 +19,8 @@ import { ModalAnswer } from '../modal_answer/modal_answer';
 })
 
 export class StopDetailPage {
+    pageName: string = "StopDetailPage";
+
 	isOnTour: boolean = false;
 	showChallengeButton: boolean = true;
     fromTourDetailPage: boolean = false;

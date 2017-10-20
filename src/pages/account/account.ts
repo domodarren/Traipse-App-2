@@ -14,6 +14,8 @@ import { Signup } from '../signup/signup';
 })
 
 export class AccountPage {
+    pageName: string = "AccountPage";
+
     tabLogin: any;
     tabSignup: any;
 

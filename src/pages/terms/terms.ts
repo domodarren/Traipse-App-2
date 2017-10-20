@@ -7,6 +7,8 @@ import { NavController, NavParams, Platform } from 'ionic-angular';
 })
 
 export class TermsPage {
+    pageName: string = "TermsPage";
+
     whichInfo: string = 'terms';
 
     constructor(

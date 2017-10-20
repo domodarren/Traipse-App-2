@@ -7,6 +7,8 @@ import { NavController } from 'ionic-angular';
 })
 
 export class ModalAreaMissing {
+    pageName: string = "ModalAreaMissing";
+
 	link_text: any;
 
 	constructor(public navCtrl: NavController) {

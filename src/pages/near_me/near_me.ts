@@ -13,6 +13,8 @@ import { Subscription } from 'rxjs/Subscription';
 })
 
 export class NearMe {
+    pageName: string = "NearMe";
+
     lat: number;
     lng: number;
 

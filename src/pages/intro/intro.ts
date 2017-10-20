@@ -8,6 +8,8 @@ import { TraipseData } from '../../traipse-data.service';
 })
 
 export class IntroPage {
+    pageName: string = "IntroPage";
+
     @ViewChild(Slides) slides: Slides;
 
     constructor(

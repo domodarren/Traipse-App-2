@@ -7,6 +7,7 @@ import { NavController } from 'ionic-angular';
 })
 
 export class TourList {
+    pageName: string = "TourList";
 
 	constructor(public navCtrl: NavController) {
 	}

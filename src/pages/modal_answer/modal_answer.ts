@@ -12,6 +12,8 @@ import { SocialSharing } from '@ionic-native/social-sharing';
 
 //********************************************
 export class ModalAnswer {
+    pageName: string = "ModalAnswer";
+
     parameters: any;
     showShareFB: boolean = false;
     showShareTwitter: boolean = true;

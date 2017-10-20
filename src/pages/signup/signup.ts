@@ -16,6 +16,8 @@ import { TermsPage } from '../terms/terms';
 })
 
 export class Signup {
+    pageName: string = "Signup";
+
     formData: any = { name: '', email: '', password: '', password2: '' };
     loggedIn: boolean = false;
     errorState: string = '';

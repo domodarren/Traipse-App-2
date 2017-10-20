@@ -20,6 +20,8 @@ import { AgmMap } from '@agm/core';
 })
 
 export class TourPage {
+    pageName: string = "TourPage";
+
     currentTour: any;
     tourId: number;
 

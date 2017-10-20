@@ -7,6 +7,8 @@ import { NavController } from 'ionic-angular';
 })
 
 export class ModalCertificate {
+    pageName: string = "ModalCertificate";
+
 	link_text: any;
 
 	constructor(public navCtrl: NavController) {

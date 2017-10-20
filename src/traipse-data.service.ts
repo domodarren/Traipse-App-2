@@ -62,31 +62,26 @@ export class TraipseData {
         // initialize stuff from cached data
         lf.getItem('cached_usedHints').then(data => {
             if(data && data.length > 0) {
-                console.log('got usedHints',data);
                 this.usedHints = data
             }
         });
         lf.getItem('cached_solvedChallenges').then(data => {
             if(data && data.length > 0) {
-                console.log('got solvedChallenges',data);
                 this.solvedChallenges = data
             }
         });
         lf.getItem('cached_openedChallenges').then(data => {
             if(data && data.length > 0) {
-                console.log('got openedChallenges',data);
                 this.openedChallenges = data
             }
         });
         lf.getItem('cached_visitedStops').then(data => {
             if(data && data.length > 0) {
-                console.log('got visitedStops',data);
                 this.visitedStops = data
             }
         });
         lf.getItem('cached_startedTours').then(data => {
             if(data && data.length > 0) {
-                console.log('got startedTours',data);
                 this.startedTours = data
             }
         });
@@ -150,9 +145,7 @@ export class TraipseData {
 
     getToursForArea(areaId: number): Promise<Object[]> {
         if(!this.areaBlobs || !this.areaBlobs[areaId]) {
-            console.log('getToursForArea: asking for network fetch',this.areaBlobs);
             return this.getArea(areaId).then(data => { 
-                console.log(data);
                 return data['tours'];
             })
             .catch(this.handleError);
@@ -225,7 +218,6 @@ export class TraipseData {
     getAreas(force: boolean = false): Promise<any> {
         if(!this.areas || force) {
             return this.traipseGeo.getPosition().then(resp => {
-                console.log('traipseData position',resp);
                 this.lat = resp['coords']['latitude'];
                 this.lng = resp['coords']['longitude'];
                 return this.getAreaList();
@@ -821,7 +813,6 @@ export class TraipseData {
                     let json = response.json();
                     this.areas = json['areas'];
                     lf.setItem('cached_areas', this.areas);
-                    console.log(json['areas']);
                     return json['areas'];
                 })
                 .catch((err) => {
@@ -850,7 +841,6 @@ export class TraipseData {
         }
 
         let blobUrl = this.env.apiEndpoint + path;
-        console.log(blobUrl);
 
         // check cache and see if we can return from there instead
         return lf.getItem('cached_areaBlob_ts_'+id)

@@ -12,6 +12,8 @@ import { AccountPage } from '../account/account';
 })
 
 export class MyJourney {
+    pageName: string = "MyJourney";
+
     tourClass: string;
     tourData: Array<Object> = [];
     showListHeaders: boolean = false;

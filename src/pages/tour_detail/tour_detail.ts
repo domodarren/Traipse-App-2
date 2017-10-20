@@ -16,6 +16,8 @@ import { AccountPage } from '../account/account';
 })
 
 export class TourDetailPage {
+    pageName: string = "TourDetailPage";
+
     fromStopPage: boolean = false;
     showRating: boolean = false;
 

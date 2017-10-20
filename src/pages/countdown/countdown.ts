@@ -8,6 +8,8 @@ import { InAppBrowser } from '@ionic-native/in-app-browser';
 })
 
 export class CountdownPage {
+    pageName: string = "CountdownPage";
+
     timer: number = 4;
     timerInterval: any;
     sponsorName: string;

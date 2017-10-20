@@ -21,6 +21,8 @@ import { TermsPage } from '../terms/terms';
 })
 
 export class HomePage {
+    pageName: string = "HomePage";
+
     tabMyJourney: any;
     tabNearMe: any;
     chooseAreaPage: any;
@@ -60,9 +62,16 @@ export class HomePage {
                 && ev.component.name.indexOf("AlertCmp") == -1) {
                 if(!(ev.instance.navCtrl instanceof Tab)) {
                     console.log('view entered',ev);
-                    console.log('--->name:',ev.component.name);
+                    let name;
+                    if(ev.instance.pageName) {
+                        name = ev.instance.pageName;
+                    } else {
+                        console.log('warn: no pageName!');
+                        name = ev.component.name;
+                    }
+                    console.log('--->name:',name);
 
-                    this.ga.trackView(ev.component.name);
+                    this.ga.trackView(name);
                 } 
             }
         });
@@ -139,8 +148,8 @@ export class HomePage {
         });
 
         this.homeTabs.ionChange.subscribe((ev) => {
-            console.log('homeTabs ionChange');
-            this.ga.trackView(ev.root.name);
+            console.log('homeTabs ionChange',ev);
+            this.ga.trackView(ev.root.pageName || ev.root.name);
         });
     }
 

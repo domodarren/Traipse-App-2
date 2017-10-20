@@ -11,6 +11,8 @@ import { AreaDetailPage } from '../area_detail/area_detail';
 })
 
 export class ChooseAreaPage {
+    pageName: string = "ChooseAreaPage";
+
     areas: any;
     allAreas: any;
 
