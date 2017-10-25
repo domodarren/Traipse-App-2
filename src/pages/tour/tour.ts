@@ -320,11 +320,46 @@ export class TourPage {
                     }
                     loaded++;
                     list.push(loc);
+                    this.cacheImages(loc).then(() => console.log('...cached images for',locId));
                 }
             });
         });
 
         this.stops = list;
+    }
+
+    // preloads the cache with all images from the passed-in location 
+    private cacheImages(stop: any): Promise<any> {
+        return new Promise((resolve,reject) => {
+            if(!this.platform.is('ios') && !this.platform.is('android')) {
+                resolve();
+                return;
+            }
+
+            if(stop.image) {
+                this.utils.loadImgViaCache(stop.image);
+            }
+
+            if(stop.completed_image) {
+                this.utils.loadImgViaCache(stop.completed_image);
+            }
+
+            if(stop.gallery_images && stop.gallery_images.length > 0) {
+                for(let img of stop.gallery_images) {
+                    this.utils.loadImgViaCache(img);
+                }
+            }
+
+            for(let challenge of stop.challenges) {
+                if(challenge.images) {
+                    for(let img of challenge.images) {
+                        this.utils.loadImgViaCache(img);
+                    }
+                }
+            }
+
+            resolve();
+        });
     }
 
     mapRefresh() {
