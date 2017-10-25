@@ -23,6 +23,7 @@ export class TraipseData {
     areas: any = null;
     areaBlobs: any = {};
     areasLocalized: boolean = false;
+    areasUpdated: boolean = false;
 
     lat: number = -9999;
     lng: number = -9999;
@@ -144,7 +145,7 @@ export class TraipseData {
     }
 
     getToursForArea(areaId: number): Promise<any[]> {
-        if(!this.areaBlobs || !this.areaBlobs[areaId]) {
+        if(!this.areaBlobs || !this.areaBlobs[areaId] || this.areasUpdated) {
             return this.getArea(areaId).then(data => { 
                 return data['tours'];
             })
@@ -203,7 +204,8 @@ export class TraipseData {
 
     getArea(id: number): Promise<any> {
         return this.getAreas().then(data => {
-            if(!this.areaBlobs || !this.areaBlobs[id]) {
+            if(!this.areaBlobs || !this.areaBlobs[id] || this.areasUpdated) {
+                this.areasUpdated = false;
                 return this.getBlobForArea(id)
                     .then(data => {
                         return this.cloneData(data);
@@ -217,6 +219,9 @@ export class TraipseData {
 
     getAreas(force: boolean = false): Promise<any> {
         if(!this.areas || force) {
+            if(force) {
+                this.areasUpdated = true;
+            }
             return this.traipseGeo.getPosition().then(resp => {
                 this.lat = resp['coords']['latitude'];
                 this.lng = resp['coords']['longitude'];

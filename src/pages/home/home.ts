@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { App, AlertController, NavController, Platform, Tabs, Tab } from 'ionic-angular';
+import { App, AlertController, NavController, LoadingController, Platform, Tabs, Tab } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUser } from '../../traipse-user.service';
 
@@ -38,6 +38,7 @@ export class HomePage {
 
     constructor(
         public navCtrl: NavController, 
+        public loadingCtrl: LoadingController, 
         public traipseData: TraipseData,
         public traipseUser: TraipseUser,
         public platform: Platform,
@@ -189,6 +190,24 @@ export class HomePage {
             whichInfo: 'faq'
         });
 	}
+
+    // force reload area data from the API, and update currently-loaded blob if 
+    // it's out of date
+    refreshData() {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Reloading'
+        });
+        loading.present();
+
+        this.traipseData.getAreas(true).then(data => {
+            let areaId = this.traipseData.getCurrentAreaId();
+            if(areaId || areaId === 0) {
+                this.traipseData.setCurrentArea(areaId); // this should make a reload happen if timestamps have changed
+            } 
+            loading.dismiss();
+        });
+    }
 
     noLocationSvcAlert() {
         let buttons = [
