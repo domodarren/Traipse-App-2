@@ -19,6 +19,8 @@ export class ModalAnswer {
     showShareTwitter: boolean = true;
     challengePage: any;
 
+    completedImage: string = null;
+
     constructor(
         public navCtrl: NavController,
         public navParams: NavParams,
@@ -29,6 +31,10 @@ export class ModalAnswer {
     ) {
         this.challengePage = ChallengePage;
         this.parameters = navParams.data;
+
+        if(this.parameters.completedImage) {
+            this.utils.loadImgViaCache(this.parameters.completedImage).then((path) => this.completedImage = path);
+        }
 
         // disable twitter button if twitter sharing isn't available
         this.social.canShareVia('twitter').then(() => {

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { TraipseUtils } from '../../traipse-utils.service';
 
 @Component({
 	selector: 'page-countdown',
@@ -13,19 +14,23 @@ export class CountdownPage {
     timer: number = 4;
     timerInterval: any;
     sponsorName: string;
-    sponsorImage: string;
+    sponsorImage: string = null;
     sponsorUrl: string;
 
     constructor(
         public navCtrl: NavController,
         public params: NavParams,
-        private iab: InAppBrowser
+        private iab: InAppBrowser,
+        private utils: TraipseUtils
     ) 
     {
         this.sponsorName = params.get('sponsorName');
-        this.sponsorImage = params.get('sponsorImage');
-        //TODO: add URL field to higher-level data
         this.sponsorUrl = params.get('sponsorUrl');
+
+        let img = params.get('sponsorImage');
+        if(img) {
+            this.utils.loadImgViaCache(img).then((path) => this.sponsorImage = path);
+        }
 	}
 
     ionViewDidEnter() {

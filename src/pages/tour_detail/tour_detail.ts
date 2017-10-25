@@ -22,15 +22,19 @@ export class TourDetailPage {
     showRating: boolean = false;
 
     tourId: number;
-    tour: Object = null;
+    tour: any = null;
     area: any;
-    locations: Array<Object> = null;
+    locations: Array<any> = null;
 
     stopDetailPage: any;
     tourPage: any;
     accountPage: any;
 
     loggedIn: boolean;
+
+    tourImage: string = null;
+    sponsorImage: string = null;
+    tourGalleryImages: Array<string> = [];
 
     constructor(
         public navCtrl: NavController, 
@@ -77,7 +81,16 @@ export class TourDetailPage {
                 this.area = area;
             });
 
-            console.log(this.locations);
+            this.utils.loadImgViaCache(this.tour.image).then((path) => this.tourImage = path);
+            if(this.tour.sponsor_image) {
+                this.utils.loadImgViaCache(this.tour.sponsor_image).then((path) => this.sponsorImage = path);
+            }
+            if(this.tour.gallery_images && this.tour.gallery_images.length > 0) {
+                for(let i=0; i<this.tour.gallery_images.length; i++) {
+                    let img = this.tour.gallery_images[i];
+                    this.utils.loadImgViaCache(img).then((path) => this.tourGalleryImages[i] = path);
+                }
+            }
         });
     }
 

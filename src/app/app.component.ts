@@ -3,6 +3,8 @@ import { App, Platform, NavController } from 'ionic-angular';
 //import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { GoogleAnalytics } from '@ionic-native/google-analytics';
+import { File } from '@ionic-native/file';
+import { ImageLoaderConfig } from 'ionic-image-loader';
 
 import { TraipseData } from '../traipse-data.service';
 
@@ -43,11 +45,21 @@ export class MyApp {
     constructor(
         app: App,
         platform: Platform, 
+        file: File, 
         splashScreen: SplashScreen, 
         ga: GoogleAnalytics,
+        imageLoaderConfig: ImageLoaderConfig,
         @Inject(EnvVariables) public env
     ) {
         platform.ready().then(() => {
+            imageLoaderConfig.enableSpinner(this.env.imgLoader.spinner);
+            if(this.env.imgLoader.debug) {
+                imageLoaderConfig.enableDebugMode();
+            }
+            imageLoaderConfig.setMaximumCacheSize(this.env.imgLoader.cacheSize);
+            imageLoaderConfig.useImageTag(true);
+            imageLoaderConfig.setFallbackUrl(file.applicationDirectory+'www/assets/images/missing/missing.png');
+
             ga.startTrackerWithId(this.env.googleAnalyticsId)
                 .then(() => {
                     console.log('Google analytics started!');

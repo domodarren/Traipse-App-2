@@ -27,6 +27,8 @@ export class ChallengePage {
     isBonus: boolean = false;
     stopsSolved: number;
 
+    images: Array<string> = [];
+
     constructor(
         public alertCtrl: AlertController,
         public navCtrl: NavController,
@@ -53,6 +55,13 @@ export class ChallengePage {
             console.log('no challenge data passed, will cause problems');
         }
         //console.log(this.challenge);
+
+        if(this.challenge.images) {
+            for(let i=0; i<this.challenge.images.length; i++) {
+                let img = this.challenge.images[i];
+                this.utils.loadImgViaCache(img).then((path) => this.images[i] = path);
+            }
+        }
 
         if(this.navParams.get('completedImage')) {
             this.completedImage = this.navParams.get('completedImage');

@@ -14,7 +14,7 @@
 
     <br *ngIf="parameters.completedImage" />
     <ion-slides class="image_slideshow" *ngIf="parameters.completedImage">
-		<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(parameters.completedImage)}"></div>
+		<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(completedImage)}"></div>
 	</ion-slides>
     <br *ngIf="parameters.completedImage" />
 

@@ -6,7 +6,7 @@
 <ion-content class="light" *ngIf="area">
     <ion-slides [pager]="false" class="image_slideshow" *ngIf="area.intro_image">
         <ion-slide>
-            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(area.intro_image)}"></div>
+            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(areaImage)}"></div>
         </ion-slide>
     </ion-slides>
 

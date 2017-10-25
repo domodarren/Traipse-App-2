@@ -20,15 +20,15 @@ import { EnvVariables } from './app/environments/environments.token';
 
 @Injectable()
 export class TraipseData {
-    areas: Object = null;
-    areaBlobs: Object = {};
+    areas: any = null;
+    areaBlobs: any = {};
     areasLocalized: boolean = false;
 
     lat: number = -9999;
     lng: number = -9999;
 
-    currentArea: BehaviorSubject<Object> = new BehaviorSubject(null);
-    currentAreaObj: Object = null;
+    currentArea: BehaviorSubject<any> = new BehaviorSubject(null);
+    currentAreaObj: any = null;
 
     apiBase: string;
 
@@ -127,7 +127,7 @@ export class TraipseData {
         this.currentArea.next(this.currentAreaObj);
     }
     
-    getCurrentArea(): Observable<Object> {
+    getCurrentArea(): Observable<any> {
         return this.currentArea.asObservable();
     }
 
@@ -143,7 +143,7 @@ export class TraipseData {
         this.setCurrentArea(this.currentAreaObj['id']);
     }
 
-    getToursForArea(areaId: number): Promise<Object[]> {
+    getToursForArea(areaId: number): Promise<any[]> {
         if(!this.areaBlobs || !this.areaBlobs[areaId]) {
             return this.getArea(areaId).then(data => { 
                 return data['tours'];
@@ -154,7 +154,7 @@ export class TraipseData {
         }
     }
 
-    getLocationsForArea(areaId: number): Promise<Object[]> {
+    getLocationsForArea(areaId: number): Promise<any[]> {
         if(!this.areaBlobs || !this.areaBlobs[areaId]) {
             return this.getArea(areaId).then(data => {
                 return this.cloneData(data['locations']);
@@ -166,7 +166,7 @@ export class TraipseData {
     }
 
     // gets requested location from the CURRENT area
-    getStop(locationId: number): Promise<Object> {
+    getStop(locationId: number): Promise<any> {
         if(this.currentAreaObj == null) return Promise.resolve(null);
 
         let areaId = this.currentAreaObj['id'];
@@ -180,7 +180,7 @@ export class TraipseData {
     }
 
     // gets requested tour by ID - must be in the current area!
-    getTour(tourId: number): Promise<Object> {
+    getTour(tourId: number): Promise<any> {
         if(this.currentAreaObj == null) return Promise.resolve(null);
 
         let areaId = this.currentAreaObj['id'];
@@ -193,7 +193,7 @@ export class TraipseData {
         .catch(this.handleError);
     }
 
-    getAreaMeta(id: number): Promise<Object> {
+    getAreaMeta(id: number): Promise<any> {
         return this.getAreas().then(data => {
             for(let a of data['all']) {
                 if(a.id == id) return this.cloneData(a);
@@ -834,7 +834,7 @@ export class TraipseData {
 
     // gets data and sticks it in arrays; promise resolves when the 
     // data is done and available
-    private getBlobForArea(id: number): Promise<Object> {
+    private getBlobForArea(id: number): Promise<any> {
         let path = this.findAreaPath(id);
         if(path === null) {
             return Promise.reject('no_such_area');

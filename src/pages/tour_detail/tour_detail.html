@@ -8,18 +8,18 @@
         <div class="sub_label">Sponsored by</div>
         <div class="image">
             <a [href]="tour.sponsor_link" *ngIf="tour.sponsor_link">
-                <img src="{{tour.sponsor_image}}">
+                <img src="{{sponsorImage}}">
             </a>
-            <img src="{{tour.sponsor_image}}" *ngIf="!tour.sponsor_link">
+            <img src="{{sponsorImage}}" *ngIf="!tour.sponsor_link">
         </div>
     </div>
 
     <ion-slides [pager]="tour.gallery_images && tour.gallery_images.length > 0" class="image_slideshow" *ngIf="tour.image">
         <ion-slide>
-            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(tour.image)}"></div>
+            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(tourImage)}"></div>
         </ion-slide>
         <ion-slide *ngFor="let image of tour.gallery_images">
-            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(image)}"></div>
+            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(tourGalleryImages[index])}"></div>
         </ion-slide>
     </ion-slides>
 

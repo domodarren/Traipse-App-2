@@ -19,6 +19,8 @@ export class AreaDetailPage {
     area: any;
     hideLoadArea: true;
 
+    areaImage: string = null;
+
     constructor(
         public navCtrl: NavController, 
         public navParams: NavParams,
@@ -31,6 +33,8 @@ export class AreaDetailPage {
     ) {
         this.area = navParams.get('area');
         this.hideLoadArea = navParams.get('hideLoadArea');
+
+        this.utils.loadImgViaCache(this.area.intro_image).then((path) => this.areaImage = path);
     }
 
     ionViewWillEnter() {

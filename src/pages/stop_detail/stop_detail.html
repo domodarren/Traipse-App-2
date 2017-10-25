@@ -5,12 +5,12 @@
 </ion-header>
 
 <ion-content class="light">
-    <ion-slides pager class="image_slideshow" *ngIf="stop.image">
+    <ion-slides [pager]="stop.gallery_images && stop.gallery_images.length > 0" class="image_slideshow" *ngIf="stop.image">
         <ion-slide>
-            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(stop.image)}"></div>
+            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(stopImage)}"></div>
         </ion-slide>
         <ion-slide *ngFor="let image of stop.gallery_images">
-            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(image)}"></div>
+            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(stopGalleryImages[index])}"></div>
         </ion-slide>
     </ion-slides>
 

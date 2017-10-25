@@ -3,6 +3,7 @@ import { ErrorHandler, NgModule } from '@angular/core';
 import { HttpModule } from '@angular/http';
 
 import { IonicApp, IonicErrorHandler, IonicModule } from 'ionic-angular';
+import { File } from '@ionic-native/file';
 import { SplashScreen } from '@ionic-native/splash-screen';
 //import { StatusBar } from '@ionic-native/status-bar';
 import { AndroidPermissions } from '@ionic-native/android-permissions';
@@ -19,6 +20,7 @@ import { Diagnostic } from '@ionic-native/diagnostic';
 import { SocialSharing } from '@ionic-native/social-sharing';
 import { Network } from '@ionic-native/network';
 import { GoogleAnalytics } from '@ionic-native/google-analytics';
+import { IonicImageLoader, ImageLoader } from 'ionic-image-loader';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -87,6 +89,7 @@ const lf: any = require('localforage');
             apiKey: 'AIzaSyD2RXPsOgjrrk4eUCoh00fJKeQ2d7oz-8s'
         }),
         AgmJsMarkerClustererModule,
+        IonicImageLoader.forRoot(),
         IonicModule.forRoot(MyApp)
     ],
     bootstrap: [IonicApp],
@@ -140,6 +143,8 @@ const lf: any = require('localforage');
         SocialSharing,
         Network,
         GoogleAnalytics,
+        ImageLoader,
+        File,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })

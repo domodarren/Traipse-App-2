@@ -11,7 +11,7 @@
 <ion-content class="light">
     <ion-slides [pager]="challenge.images.length > 1" class="image_slideshow" *ngIf="challenge.images && challenge.images.length > 0">
 		<ion-slide *ngFor="let item of challenge.images">
-			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(item)}"></div>
+			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(images[index])}"></div>
 		</ion-slide>
 	</ion-slides>
 

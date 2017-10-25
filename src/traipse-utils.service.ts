@@ -1,54 +1,66 @@
 import { Injectable, Inject } from '@angular/core';
 import { Headers } from '@angular/http';
+import { File } from '@ionic-native/file';
+import { ImageLoader } from 'ionic-image-loader';
 import { TraipseData } from './traipse-data.service';
 
 @Injectable()
 export class TraipseUtils {
     constructor(
-    ) {}
+        private imgLoader: ImageLoader,
+        private file: File
+    ) {
+    }
 
     // time is in decimal hours (i.e., 0.75, 1.5, etc)
-	formatTime(time) {
+    formatTime(time) {
         // convert to minutes
         time = Math.ceil(time*60);
 
-		//round to nearest 15 minute mark
-		time = Math.round(time / 15) * 15;
+        //round to nearest 15 minute mark
+        time = Math.round(time / 15) * 15;
 
-		let label = '';
+        let label = '';
 
-		let hours = time / 60; //Math.floor(time / 60);
-		let minutes = (time % 60); //ignore any hours
+        let hours = time / 60; //Math.floor(time / 60);
+        let minutes = (time % 60); //ignore any hours
 
-		if (hours >= 1) {
-			//hours
-			label = "" + hours + ' hour';
-			label += (hours == 1) ? '' : 's';
-		} else {
-			//minutes
-			label = "" + minutes + ' minute';
-			label += (minutes == 1) ? '' : 's';
-		}
+        if (hours >= 1) {
+            //hours
+            label = "" + hours + ' hour';
+            label += (hours == 1) ? '' : 's';
+        } else {
+            //minutes
+            label = "" + minutes + ' minute';
+            label += (minutes == 1) ? '' : 's';
+        }
 
-		return label;
-	}
+        return label;
+    }
 
-	formatCssBackgroundUrl(url) {
-		return "url('" + url + "')";
-	}
+    formatCssBackgroundUrl(url) {
+        return "url('" + url + "')";
+    }
 
-	formatOrdinal(number) {
-		//https://stackoverflow.com/questions/13627308/add-st-nd-rd-and-th-ordinal-suffix-to-a-number
-		let suffix = ['th', 'st', 'nd', 'rd'];
-		let v = number % 100;
+    loadImgViaCache(url) {
+        if(url.match(/^assets.*missing\.png$/)) {
+            url = this.file.applicationDirectory+'www/'+url;
+        }
+        return this.imgLoader.getImagePath(url).then((path) => path);
+    }
 
-		return this.humanizeNumber(number) + (suffix[(v-20)%10] || suffix[v] || suffix[0]);
-	}
+    formatOrdinal(number) {
+        //https://stackoverflow.com/questions/13627308/add-st-nd-rd-and-th-ordinal-suffix-to-a-number
+        let suffix = ['th', 'st', 'nd', 'rd'];
+        let v = number % 100;
 
-	humanizeNumber(number) {
-		//https://stackoverflow.com/questions/40661634/formatting-a-number-to-have-commas-at-every-1000-factor
-		return (number).toLocaleString('en');
-	}
+        return this.humanizeNumber(number) + (suffix[(v-20)%10] || suffix[v] || suffix[0]);
+    }
+
+    humanizeNumber(number) {
+        //https://stackoverflow.com/questions/40661634/formatting-a-number-to-have-commas-at-every-1000-factor
+        return (number).toLocaleString('en');
+    }
 
     postHeaders() {
         let headers = new Headers();

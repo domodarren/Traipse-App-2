@@ -43,6 +43,9 @@ export class StopDetailPage {
 
     loggedIn: boolean = false;
 
+    stopImage: string = null;
+    stopGalleryImages: Array<string> = [];
+
     constructor(
         public navCtrl: NavController,
         public navParams: NavParams,
@@ -71,6 +74,14 @@ export class StopDetailPage {
                     console.log(this.utils.formatAvailability(stop['availability']));
                 } else {
                     console.log('detected no availability');
+                }
+
+                this.utils.loadImgViaCache(this.stop.image).then((path) => this.stopImage = path);
+                if(this.stop.gallery_images && this.stop.gallery_images.length > 0) {
+                    for(let i=0; i<this.stop.gallery_images.length; i++) {
+                        let img = this.stop.gallery_images[i];
+                        this.utils.loadImgViaCache(img).then((path) => this.stopGalleryImages[i] = path);
+                    }
                 }
             });
         } else {
