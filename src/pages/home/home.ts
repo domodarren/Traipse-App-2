@@ -6,6 +6,7 @@ import { TraipseUser } from '../../traipse-user.service';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Diagnostic } from '@ionic-native/diagnostic';
 import { GoogleAnalytics } from '@ionic-native/google-analytics';
+import { Firebase } from '@ionic-native/firebase';
 
 //tab content
 import { MyJourney } from '../my_journey/my_journey';
@@ -45,6 +46,7 @@ export class HomePage {
         public splashScreen: SplashScreen,
         public alertCtrl: AlertController,
         private ga: GoogleAnalytics,
+        private firebase: Firebase,
         private diag: Diagnostic,
         private app: App
     ) {
@@ -97,11 +99,14 @@ export class HomePage {
         });
     }
 
-    postDiagnostic() {
+    private postDiagnostic() {
         this.traipseData
             .loadData()
-            .then(() => {
+            .then((loginStatus) => {
                 this.runAreaInit();
+                if(loginStatus) {
+                    this.pushRegistration();
+                }
             })
             .catch((e) => {
                 console.log('error loading player data; may cause weird results...:',e);
@@ -109,7 +114,48 @@ export class HomePage {
             });
     }
 
-    runAreaInit() {
+    private pushRegistration() {
+        // do nothing if in desktop browser
+        if(!this.platform.is('cordova')) {
+            console.log('not on a device, skipping push setup');
+            return;
+        }
+
+        if(this.platform.is('ios')) {
+            this.firebase.grantPermission()
+                .then(() => this.finishPushSetup())
+                .catch((err) => console.log('--->>firebase permissions failed!'));
+        } else {
+            this.finishPushSetup();
+        }
+    }
+
+    private finishPushSetup() {
+        this.firebase.hasPermission()
+            .then((permStatus) => {
+                if(permStatus) {
+                    // just request a token and see what happens for now
+                    this.firebase.getBadgeNumber()
+                        .then((num) => console.log('--->>firebase current badge number',num));
+            
+                    /*
+                    this.firebase.getToken()
+                        .then((token) => console.log('--->>firebase reg got token',token))
+                        .catch((err) => console.log('--->>firebase reg got error',err));
+                     */
+            
+                    this.firebase.onTokenRefresh()
+                        .subscribe((token) => console.log('--->>firebase got an updated token',token));
+            
+                    this.firebase.onNotificationOpen()
+                        .subscribe((data) => console.log('--->>user opened notification',data));
+                } else {
+                    console.log('--->>!!! firebase detects no push permissions!');
+                }
+            });
+    }
+
+    private runAreaInit() {
         this.traipseData.getAreas().then(data => {
             this.areaInitRun = true;
             if(data == 'no_areas') {

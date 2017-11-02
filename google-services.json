@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "706265412352",
+    "firebase_url": "https://traipse-production.firebaseio.com",
+    "project_id": "traipse-production",
+    "storage_bucket": "traipse-production.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:706265412352:android:69ab0a060f290474",
+        "android_client_info": {
+          "package_name": "co.traipse.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "706265412352-3c8s9e013p65514v0r2tr5sf2mhe1a5l.apps.googleusercontent.com",
+          "client_type": 3
+        },
+        {
+          "client_id": "706265412352-fjpkmr6klnpbvt3p50lfjefb815dr2oa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "co.traipse.app",
+            "certificate_hash": "22725439b8928da006402216ec1b368509a89e2d"
+          }
+        },
+        {
+          "client_id": "706265412352-dt11700fp8q4rj1oh2ta8mknvusaalcv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCdzqoPZQt8Q0krj-Vgrxd_xc4bCNq-lvI"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        },
+        "appinvite_service": {
+          "status": 2,
+          "other_platform_oauth_client": [
+            {
+              "client_id": "706265412352-0q438sem4rfvjl097do99ma6d4au7c9b.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "co.traipse.app",
+                "app_store_id": "976039827"
+              }
+            },
+            {
+              "client_id": "706265412352-3c8s9e013p65514v0r2tr5sf2mhe1a5l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        },
+        "ads_service": {
+          "status": 2
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

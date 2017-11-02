@@ -4,7 +4,9 @@ import { App, Platform, NavController } from 'ionic-angular';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { GoogleAnalytics } from '@ionic-native/google-analytics';
 import { File } from '@ionic-native/file';
+import { Deeplinks } from '@ionic-native/deeplinks';
 import { ImageLoaderConfig } from 'ionic-image-loader';
+import { LocalNotifications } from '@ionic-native/local-notifications';
 
 import { TraipseData } from '../traipse-data.service';
 
@@ -35,42 +37,61 @@ import { TermsPage } from '../pages/terms/terms';
 import { EnvVariables } from './environments/environments.token';
 
 declare const document: any;
+declare const window: any;
 
 @Component({
   templateUrl: 'app.html'
 })
 export class MyApp {
     public rootPage:any = HomePage;
+    private navCtrl: NavController;
+    private seenNotifications: Array<number> = [];
 
     constructor(
-        app: App,
-        platform: Platform, 
-        file: File, 
-        splashScreen: SplashScreen, 
-        ga: GoogleAnalytics,
-        imageLoaderConfig: ImageLoaderConfig,
+        private app: App,
+        private platform: Platform, 
+        private file: File, 
+        private splashScreen: SplashScreen, 
+        private ga: GoogleAnalytics,
+        private imageLoaderConfig: ImageLoaderConfig,
+        private deeplinks: Deeplinks,
+        private localNotifications: LocalNotifications,
         @Inject(EnvVariables) public env
     ) {
-        platform.ready().then(() => {
-            imageLoaderConfig.enableSpinner(this.env.imgLoader.spinner);
-            if(this.env.imgLoader.debug) {
-                imageLoaderConfig.enableDebugMode();
-            }
-            imageLoaderConfig.setMaximumCacheSize(this.env.imgLoader.cacheSize);
-            imageLoaderConfig.useImageTag(true);
-            imageLoaderConfig.setFallbackUrl(file.applicationDirectory+'www/assets/images/missing/missing.png');
+        this.platform.ready().then(() => {
+            this.navCtrl = this.app.getRootNav();
 
-            ga.startTrackerWithId(this.env.googleAnalyticsId)
+            // image loader setup
+            this.imageLoaderConfig.enableSpinner(this.env.imgLoader.spinner);
+            if(this.env.imgLoader.debug) {
+                this.imageLoaderConfig.enableDebugMode();
+            }
+            this.imageLoaderConfig.setMaximumCacheSize(this.env.imgLoader.cacheSize);
+            this.imageLoaderConfig.useImageTag(true);
+            this.imageLoaderConfig.setFallbackUrl(this.file.applicationDirectory+'www/assets/images/missing/missing.png');
+
+            // local notifications setup
+            this.localNotifications.on('trigger', this.processNotification);
+            this.localNotifications.on('click', this.processNotification);
+
+            // check for launch data (for cold start)
+            if(window.cordova.plugins.notification.local.launchDetails) {
+                this.processNotification(window.cordova.plugins.notification.local.launchDetails);
+            }
+
+            // GA startup
+            this.ga.startTrackerWithId(this.env.googleAnalyticsId)
                 .then(() => {
                     console.log('Google analytics started!');
                 })
                 .catch((err) => {
                     console.log('problem starting GA:',err);
                 });
+
             // Okay, so the platform is ready and our plugins are available.
             // Here you can do any higher level native things you might need.
             //statusBar.styleDefault();
-            if(platform.is('ios')) {
+            if(this.platform.is('ios')) {
                 console.log('...detected iOS');
                 //statusBar.styleDefault();
                 //statusBar.hide();
@@ -80,8 +101,51 @@ export class MyApp {
                 //statusBar.backgroundColorByHexString('#4cb48a');
                 //statusBar.overlaysWebView(true);
             }
-            splashScreen.hide();
+            this.splashScreen.hide();
+
+            // incoming deeplinks routing
+            this.deeplinks
+                .route({
+                    /* can't get the dumb routes to match, but who cares, we'll just do everything from the nomatch block
+                    '/stop': StopDetailPage,
+                    '/home': HomePage,
+                    '/stop/:stopId': StopDetailPage,
+                    '/tour/:tourId': TourDetailPage
+                     */
+                })
+                .subscribe((match) => {
+                    console.log('>>deeplink match',match);
+                }, (nomatch) => {
+                    console.log('>>deeplink nomatch',nomatch.$link);
+                    let data = nomatch.$link;
+                    let path = data.path.match(/^\/([a-z]+)([/0-9]*)/i);
+                    console.log(path);
+                    if(path.length > 0 && path[1] == 'stop') {
+                        let stopId = parseInt(path[2].replace('/',''));
+                        console.log('stop match:',stopId);
+                        this.navCtrl.push(StopDetailPage, {
+                            stopId: stopId
+                        });
+                    }
+
+                    if(path.length > 0 && path[1] == 'tour') {
+                        let tourId = parseInt(path[2].replace('/',''));
+                        console.log('tour match:',tourId);
+                        this.navCtrl.push(TourDetailPage, {
+                            tourId: tourId
+                        });
+                    }
+                });
+
         });
+    }
+
+    private processNotification(nData: any) {
+        console.log('-->>processing local notification:',nData);
+        if(this.seenNotifications.indexOf(nData.id) == -1) {
+            this.seenNotifications.push(nData.id);
+            //TODO: display in app
+        }
     }
 }
 

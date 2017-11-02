@@ -10,6 +10,7 @@ import { Platform } from 'ionic-angular';
 import { TraipseGeo } from './traipse-geo.service';
 import { TraipseUser } from './traipse-user.service';
 import { TraipseUtils } from './traipse-utils.service';
+import { TraipseGeoNotify } from './traipse-geo-notify.service';
 
 declare var require: Function;
 const lf: any = require('localforage');
@@ -339,7 +340,7 @@ export class TraipseData {
             this.traipseUser.isLoggedIn().then((status) => {
                 if(!status) {
                     // silently ignore
-                    resolve();
+                    resolve(false);
                     return;
                 }
 
@@ -355,7 +356,7 @@ export class TraipseData {
                             let resp = data.json();
                             this.parseUserData(resp);
                             this.syncCaches(); //make sure we're up to date too
-                            resolve();
+                            resolve(true);
                         },
                         err => {
                             console.log('network problem: failed to load user data',err);

@@ -20,7 +20,9 @@ import { Diagnostic } from '@ionic-native/diagnostic';
 import { SocialSharing } from '@ionic-native/social-sharing';
 import { Network } from '@ionic-native/network';
 import { GoogleAnalytics } from '@ionic-native/google-analytics';
+import { Firebase } from '@ionic-native/firebase';
 import { IonicImageLoader, ImageLoader } from 'ionic-image-loader';
+import { LocalNotifications } from '@ionic-native/local-notifications';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -143,8 +145,10 @@ const lf: any = require('localforage');
         SocialSharing,
         Network,
         GoogleAnalytics,
+        Firebase,
         ImageLoader,
         File,
+        LocalNotifications,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })
