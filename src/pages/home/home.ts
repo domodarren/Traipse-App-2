@@ -121,13 +121,13 @@ export class HomePage {
             return;
         }
 
-        if(this.platform.is('ios')) {
+        //if(this.platform.is('ios')) {
             this.firebase.grantPermission()
                 .then(() => this.finishPushSetup())
                 .catch((err) => console.log('--->>firebase permissions failed!'));
-        } else {
-            this.finishPushSetup();
-        }
+        //} else {
+        //this.finishPushSetup();
+        //}
     }
 
     private finishPushSetup() {
