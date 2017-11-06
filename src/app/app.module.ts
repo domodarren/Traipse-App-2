@@ -5,7 +5,7 @@ import { HttpModule } from '@angular/http';
 import { IonicApp, IonicErrorHandler, IonicModule } from 'ionic-angular';
 import { File } from '@ionic-native/file';
 import { SplashScreen } from '@ionic-native/splash-screen';
-//import { StatusBar } from '@ionic-native/status-bar';
+import { StatusBar } from '@ionic-native/status-bar';
 import { AndroidPermissions } from '@ionic-native/android-permissions';
 import { Deeplinks } from '@ionic-native/deeplinks';
 import { Geolocation } from '@ionic-native/geolocation';
@@ -31,6 +31,7 @@ import { MyApp } from './app.component';
 import { TraipseData } from '../traipse-data.service';
 import { TraipseUtils } from '../traipse-utils.service';
 import { TraipseGeo } from '../traipse-geo.service';
+import { TraipseGeoNotify } from '../traipse-geo-notify.service';
 import { TraipseUser } from '../traipse-user.service';
 
 // pages
@@ -46,6 +47,7 @@ import { CountdownPage } from '../pages/countdown/countdown';
 import { TourPage } from '../pages/tour/tour'; //active tour page
 import { StopDetailPage } from '../pages/stop_detail/stop_detail';
 import { ChallengePage } from '../pages/challenge/challenge';
+import { LocalNotificationPage } from '../pages/local_notification/local_notification';
 import { ModalAnswer } from '../pages/modal_answer/modal_answer';
 import { ModalCertificate } from '../pages/modal_certificate/modal_certificate';
 //partials
@@ -81,7 +83,8 @@ const lf: any = require('localforage');
         AccountPage,
         Login,
         Signup,
-        TermsPage
+        TermsPage,
+        LocalNotificationPage
     ],
     imports: [
         BrowserModule,
@@ -124,10 +127,11 @@ const lf: any = require('localforage');
         AccountPage,
         Login,
         Signup,
-        TermsPage
+        TermsPage,
+        LocalNotificationPage
     ],
     providers: [
-        //StatusBar,
+        StatusBar,
         SplashScreen,
         AndroidPermissions,
         Deeplinks,
@@ -135,6 +139,7 @@ const lf: any = require('localforage');
         TraipseData,
         TraipseUtils,
         TraipseGeo,
+        TraipseGeoNotify,
         TraipseUser,
         HaversineService,
         Facebook,

@@ -8,6 +8,9 @@ import { Subscription } from 'rxjs/Subscription';
 
 @Injectable()
 export class TraipseGeoNotify {
+    startTime: number;
+    startDelay: number = 60000; //don't do any geo notifications for this many ms after app start
+
     notifications: Array<any>;
     lastCheck: number = -1;
     checkInterval: number = 30000; //ms between location checks- so we don't overdo it 
@@ -22,6 +25,8 @@ export class TraipseGeoNotify {
         private localNotifications: LocalNotifications
     ) {
         platform.ready().then(() => {
+            this.startTime = new Date().getTime();
+            console.log('geo-notifier start time set to',this.startTime);
             this.startNotifier();
         });
     }
@@ -67,10 +72,10 @@ export class TraipseGeoNotify {
     private startNotifier() {
         this.geoSub = this.traipseGeo.watchPosition().subscribe((data) => {
             let now = new Date().getTime();
-            if(now > this.lastCheck+this.checkInterval) {
+            if((now > this.startTime+this.startDelay) && (now > this.lastCheck+this.checkInterval)) {
                 this.lastCheck = now;
                 this.processCoords(data['coords']);
-            }
+            } 
         });
     }
 
@@ -87,15 +92,28 @@ export class TraipseGeoNotify {
             };
 
             let dist = this.hvService.getDistanceInMeters(myPosition, nPosition);
-            if(dist < n.radius) {
+            if(dist < n.geofence) {
                 // generate a local notification
                 console.log('Close enough to notify!',n);
 
                 let now = new Date().getTime();
-                let start = n.start_time*1000; //convert to ms
-                let end = n.stop_time*1000;
-                if(start < now && now < end) {
-                    // within the time window
+                let start:any = false;
+                let end:any = false;
+                if(n.start_date) {
+                    let start_string = n.start_date.replace(/Z$/,'');
+                    start = new Date(start_string).getTime(); //convert to ms from timestamp
+                } 
+                if(n.end_date) {
+                    let end_string = n.end_date.replace(/Z$/,'');
+                    end = new Date(end_string).getTime();
+                }
+                if( 
+                    ((start && end) && (start < now && now < end)) ||
+                    ((start && end===false) && (start < now)) ||
+                    ((start===false && end) && (now < end)) ||
+                    ((start===false && end===false))
+                ) {
+                    // within the time window and/or no time window
                     this.localNotifications.schedule({
                         id: n.id,
                         text: n.title,

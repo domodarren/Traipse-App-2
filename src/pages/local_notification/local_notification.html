@@ -1,0 +1,13 @@
+<ion-content class="primary no-scroll" class="center_message">
+    <ion-icon float-right name="close" (click)="pageDismiss()"></ion-icon>
+    <div class="sponsor_label">{{title}}</div>
+    <div class="sponsor" *ngIf="image">
+	    <div class="image"><img src="{{image}}"></div>
+    </div>
+
+    <div class="message">
+        <div class="label">{{bodyText}}</div>
+    </div>
+    <button *ngIf="url" ion-button color="faded" (click)="viewSponsor()">More information</button>
+        
+</ion-content>

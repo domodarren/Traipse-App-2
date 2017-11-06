@@ -55,6 +55,7 @@ export class TraipseData {
         platform: Platform,
         private http: Http,
         private traipseGeo: TraipseGeo,
+        private traipseGeoNotify: TraipseGeoNotify,
         private traipseUser: TraipseUser,
         private utils: TraipseUtils,
         private network: Network
@@ -127,8 +128,9 @@ export class TraipseData {
             }
         }
         this.currentArea.next(this.currentAreaObj);
+        this.updateGeoNotify();
     }
-    
+
     getCurrentArea(): Observable<any> {
         return this.currentArea.asObservable();
     }
@@ -157,13 +159,24 @@ export class TraipseData {
     }
 
     getLocationsForArea(areaId: number): Promise<any[]> {
-        if(!this.areaBlobs || !this.areaBlobs[areaId]) {
+        if(!this.areaBlobs || !this.areaBlobs[areaId] || this.areasUpdated) {
             return this.getArea(areaId).then(data => {
                 return this.cloneData(data['locations']);
             })
             .catch(this.handleError);
         } else {
             return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['locations']));
+        }
+    }
+
+    getNotificationsForArea(areaId: number): Promise<any[]> {
+        if(!this.areaBlobs || !this.areaBlobs[areaId] || this.areasUpdated) {
+            return this.getArea(areaId).then(data => {
+                return this.cloneData(data['geofenced_notifications']);
+            })
+            .catch(this.handleError);
+        } else {
+            return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['geofenced_notifications']));
         }
     }
 
@@ -345,25 +358,24 @@ export class TraipseData {
                 }
 
                 let dataUrl = this.apiBase + '/player_data';
-                let params = this.traipseUser.getAuthParams();
+                this.traipseUser.getAuthParams().then((params) => {
+                    dataUrl = dataUrl + '?' + params.toString();
 
-                dataUrl = dataUrl + '?' + params.toString();
-
-                this.http
-                    .get(dataUrl)
-                    .subscribe(
-                        data => {
-                            let resp = data.json();
-                            this.parseUserData(resp);
-                            this.syncCaches(); //make sure we're up to date too
-                            resolve(true);
-                        },
-                        err => {
-                            console.log('network problem: failed to load user data',err);
-                            reject(err);
-                        }
-                    );
-                
+                    this.http
+                        .get(dataUrl)
+                        .subscribe(
+                            data => {
+                                let resp = data.json();
+                                this.parseUserData(resp);
+                                this.syncCaches(); //make sure we're up to date too
+                                resolve(true);
+                            },
+                            err => {
+                                console.log('network problem: failed to load user data',err);
+                                reject(err);
+                            }
+                        );
+                });
             });
         });
     }
@@ -433,22 +445,23 @@ export class TraipseData {
                 }
 
                 let rateUrl = this.apiBase + '/rate';
-                let params = this.traipseUser.getAuthParams()
-                params.set('location_id', locationId.toString());
-                params.set('stars', stars.toString());
+                this.traipseUser.getAuthParams().then((params) => {
+                    params.set('location_id', locationId.toString());
+                    params.set('stars', stars.toString());
 
-                this.http
-                    .post(rateUrl, params.toString(), { headers: this.utils.postHeaders() })
-                    .subscribe(
-                        data => {
-                            // success, don't actually care to do anything with data
-                            resolve();
-                        },
-                        err => {
-                            console.log('network error posting rating',err);
-                            reject(err);
-                        }
-                    );
+                    this.http
+                        .post(rateUrl, params.toString(), { headers: this.utils.postHeaders() })
+                        .subscribe(
+                            data => {
+                                // success, don't actually care to do anything with data
+                                resolve();
+                            },
+                            err => {
+                                console.log('network error posting rating',err);
+                                reject(err);
+                            }
+                        );
+                });
 
             });
         });
@@ -475,6 +488,18 @@ export class TraipseData {
     }
 
     //******* private methods
+    // reset and the geoNotify service and refresh the list of notifications it's monitoring
+    private updateGeoNotify() {
+        this.traipseGeoNotify.clearAll();
+        this.getNotificationsForArea(this.currentAreaObj.id).then((data) => {
+            for(let n of data) {
+                if(!n.disabled) {
+                    this.traipseGeoNotify.add(n);
+                }
+            }
+        });
+    }
+    
     private syncUsedHints(): Promise<any> {
         return new Promise((resolve,reject) => {
             let toSave = [];
@@ -735,20 +760,22 @@ export class TraipseData {
                 } 
                 let saveUrl = this.apiBase + '/add_' + itemType;
 
-                let params = this.traipseUser.getAuthParams();
-                let postData = params.toString() + '&' + this.utils.postArrayString('ids',itemIds);
+                this.traipseUser.getAuthParams().then((params) => {
+                    let postData = params.toString() + '&' + this.utils.postArrayString('ids',itemIds);
     
-                this.http
-                    .post(saveUrl, postData, { headers: this.utils.postHeaders() })
-                    .subscribe(
-                    data => {
-                            resolve(data.json());
-                        },
-                        err => {
-                            console.log('network or other issue saving ids',err);
-                            reject(err);
-                        }
-                    );
+                    this.http
+                        .post(saveUrl, postData, { headers: this.utils.postHeaders() })
+                        .subscribe(
+                        data => {
+                                resolve(data.json());
+                            },
+                            err => {
+                                console.log('network or other issue saving ids',err);
+                                reject(err);
+                            }
+                        );
+                });
+
             });
         });
     }
@@ -763,34 +790,35 @@ export class TraipseData {
 
                 let saveUrl = this.apiBase + '/answer';
 
-                let params = this.traipseUser.getAuthParams();
-                params.set('challenge_id', challengeId.toString());
-                if(solutionId) {
-                    params.set('solution_id', solutionId.toString());
-                }
-                if(timestamp && solutionId) {
-                    params.set('updated_at', timestamp.toString());
-                } else if(timestamp) {
-                    params.set('created_at', timestamp.toString());
-                }
-                if(tourId) {
-                    params.set('tour_id', tourId.toString());
-                }
-                if(stopId) {
-                    params.set('location_id', stopId.toString());
-                }
+                this.traipseUser.getAuthParams().then((params) => {
+                    params.set('challenge_id', challengeId.toString());
+                    if(solutionId) {
+                        params.set('solution_id', solutionId.toString());
+                    }
+                    if(timestamp && solutionId) {
+                        params.set('updated_at', timestamp.toString());
+                    } else if(timestamp) {
+                        params.set('created_at', timestamp.toString());
+                    }
+                    if(tourId) {
+                        params.set('tour_id', tourId.toString());
+                    }
+                    if(stopId) {
+                        params.set('location_id', stopId.toString());
+                    }
     
-                this.http
-                    .post(saveUrl, params.toString(), {headers: this.utils.postHeaders()})
-                    .subscribe(
-                        data => {
-                            let resp = data.json();
-                            resolve();
-                        },
-                        err => {
-                            reject('save failed');
-                        }
-                    );
+                    this.http
+                        .post(saveUrl, params.toString(), {headers: this.utils.postHeaders()})
+                        .subscribe(
+                            data => {
+                                let resp = data.json();
+                                resolve();
+                            },
+                            err => {
+                                reject('save failed');
+                            }
+                        );
+                });
             });
         });
     }

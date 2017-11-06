@@ -1,5 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { Http, ResponseType, URLSearchParams, Headers } from '@angular/http';
+import { Platform } from 'ionic-angular';
 import 'rxjs/add/operator/toPromise';
 
 import { Device } from '@ionic-native/device';
@@ -18,26 +19,33 @@ export class TraipseUser {
     name: string;
     apiBase: string;
     loggedIn: boolean;
+    ready: boolean = false;
 
     constructor(
         @Inject(EnvVariables) public env,
         private http: Http,
         private device: Device,
-        private utils: TraipseUtils
+        private utils: TraipseUtils,
+        platform: Platform
     ) {
         this.apiBase = this.env.apiEndpoint + '/api/v2/users'; //methods added after this
 
-        lf.getItem('token').then(tok => {
-            this.token = tok;
-            if(this.token != null) {
-                this.loggedIn = true;
-            } else {
-                this.loggedIn = false;
-            }
-            console.log('got token',tok);
+        platform.ready().then(() => {
+            let p = [];
+            p.push(lf.getItem('token').then(tok => {
+                this.token = tok;
+                if(this.token != null) {
+                    this.loggedIn = true;
+                } else {
+                    this.loggedIn = false;
+                }
+                console.log('got token',tok);
+            }));
+            p.push(lf.getItem('email').then(email => this.email = email));
+            p.push(lf.getItem('name').then(name => this.name = name));
+
+            Promise.all(p).then(() => this.ready = true);
         });
-        lf.getItem('email').then(email => this.email = email);
-        lf.getItem('name').then(name => this.name = name);
     }
 
     getEmail() { 
@@ -64,11 +72,21 @@ export class TraipseUser {
     }
 
     // returns a URLSearchParams object with standard params needed by authenticated functions
-    getAuthParams(): URLSearchParams {
-        let params = new URLSearchParams();
-        params.set('user_token', this.token);
-        params.set('email', this.email);
-        return params;
+    getAuthParams(): Promise<URLSearchParams> {
+        return new Promise((resolve,reject) => {
+            let testAndReturn = () => {
+                if(!this.ready) {
+                    // not yet initialized
+                    setTimeout(testAndReturn, 100);
+                } else {
+                    let params = new URLSearchParams();
+                    params.set('user_token', this.token);
+                    params.set('email', this.email);
+                    resolve(params);
+                }
+            }
+            testAndReturn();
+        });
     }
 
     login(email: string, password: string): Promise<any> {

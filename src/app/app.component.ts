@@ -1,6 +1,6 @@
 import { Component, Inject } from '@angular/core';
 import { App, Platform, NavController } from 'ionic-angular';
-//import { StatusBar } from '@ionic-native/status-bar';
+import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { GoogleAnalytics } from '@ionic-native/google-analytics';
 import { File } from '@ionic-native/file';
@@ -33,6 +33,7 @@ import { ModalCertificate } from '../pages/modal_certificate/modal_certificate';
 import { TourList } from '../pages/tour_list/tour_list';
 import { TourMap } from '../pages/tour_map/tour_map'; //partial of map w/ pins. allows us to be able to place a non-interacive version on the TourDetailPage in the future
 import { TermsPage } from '../pages/terms/terms';
+import { LocalNotificationPage } from '../pages/local_notification/local_notification';
 
 import { EnvVariables } from './environments/environments.token';
 
@@ -56,6 +57,7 @@ export class MyApp {
         private imageLoaderConfig: ImageLoaderConfig,
         private deeplinks: Deeplinks,
         private localNotifications: LocalNotifications,
+        private statusBar: StatusBar,
         @Inject(EnvVariables) public env
     ) {
         this.platform.ready().then(() => {
@@ -70,81 +72,77 @@ export class MyApp {
             this.imageLoaderConfig.useImageTag(true);
             this.imageLoaderConfig.setFallbackUrl(this.file.applicationDirectory+'www/assets/images/missing/missing.png');
 
-            // local notifications setup
-            this.localNotifications.on('trigger', this.processNotification);
-            this.localNotifications.on('click', this.processNotification);
-
-            // check for launch data (for cold start)
-            if(window.cordova.plugins.notification.local.launchDetails) {
-                this.processNotification(window.cordova.plugins.notification.local.launchDetails);
-            }
-
-            // GA startup
-            this.ga.startTrackerWithId(this.env.googleAnalyticsId)
-                .then(() => {
-                    console.log('Google analytics started!');
-                })
-                .catch((err) => {
-                    console.log('problem starting GA:',err);
-                });
-
-            // Okay, so the platform is ready and our plugins are available.
-            // Here you can do any higher level native things you might need.
-            //statusBar.styleDefault();
-            if(this.platform.is('ios')) {
-                console.log('...detected iOS');
-                //statusBar.styleDefault();
-                //statusBar.hide();
-                //statusBar.overlaysWebView(false);
-            } else {
-                console.log('...detected non-iOS');
-                //statusBar.backgroundColorByHexString('#4cb48a');
-                //statusBar.overlaysWebView(true);
-            }
             this.splashScreen.hide();
+            this.statusBar.hide();
 
-            // incoming deeplinks routing
-            this.deeplinks
-                .route({
-                    /* can't get the dumb routes to match, but who cares, we'll just do everything from the nomatch block
-                    '/stop': StopDetailPage,
-                    '/home': HomePage,
-                    '/stop/:stopId': StopDetailPage,
-                    '/tour/:tourId': TourDetailPage
-                     */
-                })
-                .subscribe((match) => {
-                    console.log('>>deeplink match',match);
-                }, (nomatch) => {
-                    console.log('>>deeplink nomatch',nomatch.$link);
-                    let data = nomatch.$link;
-                    let path = data.path.match(/^\/([a-z]+)([/0-9]*)/i);
-                    console.log(path);
-                    if(path.length > 0 && path[1] == 'stop') {
-                        let stopId = parseInt(path[2].replace('/',''));
-                        console.log('stop match:',stopId);
-                        this.navCtrl.push(StopDetailPage, {
-                            stopId: stopId
-                        });
-                    }
-
-                    if(path.length > 0 && path[1] == 'tour') {
-                        let tourId = parseInt(path[2].replace('/',''));
-                        console.log('tour match:',tourId);
-                        this.navCtrl.push(TourDetailPage, {
-                            tourId: tourId
-                        });
-                    }
-                });
+            if(this.platform.is('cordova')) {
+                // GA startup
+                this.ga.startTrackerWithId(this.env.googleAnalyticsId)
+                    .then(() => {
+                        console.log('Google analytics started!');
+                    })
+                    .catch((err) => {
+                        console.log('problem starting GA:',err);
+                    });
+    
+                // local notifications setup
+                this.localNotifications.on('trigger', (data) => this.processNotification(data, this.seenNotifications));
+                this.localNotifications.on('click', (data) => this.processNotification(data, this.seenNotifications));
+    
+                // check for launch data (for cold start)
+                if(window.cordova && window.cordova.plugins.notification.local.launchDetails) {
+                    this.processNotification(window.cordova.plugins.notification.local.launchDetails,this.seenNotifications);
+                }
+    
+                // incoming deeplinks routing
+                this.deeplinks
+                    .route({
+                        /* can't get the dumb routes to match, but who cares, we'll just do everything from the nomatch block
+                        '/stop': StopDetailPage,
+                        '/home': HomePage,
+                        '/stop/:stopId': StopDetailPage,
+                        '/tour/:tourId': TourDetailPage
+                        */
+                    })
+                    .subscribe((match) => {
+                        console.log('>>deeplink match',match);
+                    }, (nomatch) => {
+                        console.log('>>deeplink nomatch',nomatch.$link);
+                        let data = nomatch.$link;
+                        let path = data.path.match(/^\/([a-z]+)([/0-9]*)/i);
+                        console.log(path);
+                        if(path.length > 0 && path[1] == 'stop') {
+                            let stopId = parseInt(path[2].replace('/',''));
+                            console.log('stop match:',stopId);
+                            this.navCtrl.push(StopDetailPage, {
+                                stopId: stopId
+                            });
+                        }
+    
+                        if(path.length > 0 && path[1] == 'tour') {
+                            let tourId = parseInt(path[2].replace('/',''));
+                            console.log('tour match:',tourId);
+                            this.navCtrl.push(TourDetailPage, {
+                                tourId: tourId
+                            });
+                        }
+                    });
+            }
 
         });
     }
 
-    private processNotification(nData: any) {
+    private processNotification(nData: any, seen: Array<number>) {
         console.log('-->>processing local notification:',nData);
-        if(this.seenNotifications.indexOf(nData.id) == -1) {
-            this.seenNotifications.push(nData.id);
-            //TODO: display in app
+        console.log('-->>seen:',seen);
+        if(seen.indexOf(nData.id) == -1) {
+            seen.push(nData.id);
+
+            this.navCtrl.push(LocalNotificationPage, {
+                data: JSON.parse(nData.data)
+            });
+        } else {
+            console.log('-->>local notification',nData,'was already seen, skipping');
         }
     }
 }

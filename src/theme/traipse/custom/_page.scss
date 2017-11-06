@@ -191,6 +191,87 @@ page-countdown {
 	}
 }
 
+page-local_notification {
+	position: relative;
+
+	text: {
+		align: center;
+	}
+
+	.center_message {
+		.message {
+			position: absolute;
+			left: $content-padding;
+			right: $content-padding;
+			top: 50%;
+			z-index: 100;
+
+			margin: {
+				top: -40px; //estimated offset
+			}
+		}
+	}
+
+	.sponsor_label {
+		background: {
+			color: get_color(dark);
+		}
+
+		padding: (2px) ($content-padding / 2);
+
+		font: {
+			size: 11px;
+		}
+		text: {
+			align: left;
+		}
+	}
+
+
+	.sponsor {
+		overflow: hidden;
+		
+		margin-top: 25%;
+
+		max: {
+			height: 75%;
+		}
+
+	}
+
+	.message {
+		margin: {
+			top: $content-padding;
+		}
+	}
+
+	.label {
+		text: {
+			transform: uppercase;
+		}
+	}
+
+	.timer {
+		font: {
+			family: $font_family_header;
+			size: 700%;
+		}
+		text: {
+			transform: uppercase;
+		}
+		line: {
+			height: 100%;
+		}
+	}
+
+	.image {
+		img {
+			width: 100%;
+			height: auto;
+		}
+	}
+}
+
 page-tour {
 	#score {
 		position: absolute; //positioned over the title but i think that's ok
