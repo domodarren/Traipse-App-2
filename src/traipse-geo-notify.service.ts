@@ -17,6 +17,8 @@ export class TraipseGeoNotify {
                                    //if the user is changing position quickly
     geoSub: Subscription;
 
+    seenNotifications: Array<number> = [];
+
     constructor(
         @Inject(EnvVariables) public env,
         platform: Platform,
@@ -81,6 +83,12 @@ export class TraipseGeoNotify {
 
     private processCoords(coords: any) {
         for(let n of this.notifications) {
+            if(this.seenNotifications.indexOf(n.id) != -1) {
+                // already seen this, don't bother sending checking the distance or generating the local
+                // notification (would be discarded later as a dup anyway)
+                return;
+            } 
+
             let nPosition: GeoCoord = {
                 latitude: n.lat,
                 longitude: n.lng
@@ -94,8 +102,6 @@ export class TraipseGeoNotify {
             let dist = this.hvService.getDistanceInMeters(myPosition, nPosition);
             if(dist < n.geofence) {
                 // generate a local notification
-                console.log('Close enough to notify!',n);
-
                 let now = new Date().getTime();
                 let start:any = false;
                 let end:any = false;
@@ -114,12 +120,15 @@ export class TraipseGeoNotify {
                     ((start===false && end===false))
                 ) {
                     // within the time window and/or no time window
+                    this.seenNotifications.push(n.id);
                     this.localNotifications.schedule({
                         id: n.id,
                         text: n.title,
                         data: n
                     });
                     //TODO: may want/need to specify additional fields...
+                } else {
+                    //console.log('--->outside notifications time window',n.start_date,n.end_date);
                 }
             }
         }

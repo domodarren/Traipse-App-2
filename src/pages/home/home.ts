@@ -35,6 +35,8 @@ export class HomePage {
     currentArea: string;
     currentAreaId: number;
 
+    firebaseToken: string;
+
     @ViewChild('homeTabs') homeTabs: Tabs;
 
     constructor(
@@ -104,9 +106,6 @@ export class HomePage {
             .loadData()
             .then((loginStatus) => {
                 this.runAreaInit();
-                if(loginStatus) {
-                    this.pushRegistration();
-                }
             })
             .catch((e) => {
                 console.log('error loading player data; may cause weird results...:',e);
@@ -121,34 +120,48 @@ export class HomePage {
             return;
         }
 
-        //if(this.platform.is('ios')) {
+        if(this.platform.is('ios')) {
             this.firebase.grantPermission()
                 .then(() => this.finishPushSetup())
                 .catch((err) => console.log('--->>firebase permissions failed!'));
-        //} else {
-        //this.finishPushSetup();
-        //}
+        } else {
+            this.firebase.grantPermission();
+            this.finishPushSetup();
+        }
     }
 
     private finishPushSetup() {
         this.firebase.hasPermission()
             .then((permStatus) => {
-                if(permStatus) {
+                console.log('firebase permissions',permStatus);
+                if(permStatus.isEnabled) {
                     // just request a token and see what happens for now
                     this.firebase.getBadgeNumber()
                         .then((num) => console.log('--->>firebase current badge number',num));
             
-                    /*
                     this.firebase.getToken()
-                        .then((token) => console.log('--->>firebase reg got token',token))
+                        .then((token) => {
+                            if(!token) {
+                                console.log('--->>firebase reg reports success, but no token?!');
+                            }
+                        })
                         .catch((err) => console.log('--->>firebase reg got error',err));
-                     */
             
                     this.firebase.onTokenRefresh()
-                        .subscribe((token) => console.log('--->>firebase got an updated token',token));
+                        .subscribe(
+                            (token) => {
+                                if(this.firebaseToken != token) {
+                                    //TODO: send token to API
+                                }
+                            },
+                            (error) => console.log('--->>firebase got a token error',error)
+                        );
             
                     this.firebase.onNotificationOpen()
-                        .subscribe((data) => console.log('--->>user opened notification',data));
+                        .subscribe(
+                            (data) => console.log('--->>user opened notification',data),
+                            (error) => console.log('-->>notification error',error)
+                        );
                 } else {
                     console.log('--->>!!! firebase detects no push permissions!');
                 }
@@ -204,6 +217,10 @@ export class HomePage {
         if(this.areaInitRun && !this.currentArea && this.traipseData.getSlideshowSeen()) {
             this.chooseArea(true);
             this.traipseData.setCurrentArea(-1); //magic value that tells the loader to go away
+        }
+
+        if(loginStatus) {
+            this.pushRegistration();
         }
     }
 

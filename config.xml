@@ -8,8 +8,10 @@
       added+intelligence llp
     </author>
     <content src="index.html" />
+    <content original-src="index.html" />
     <access origin="*" />
     <allow-navigation href="http://ionic.local/*" />
+    <allow-navigation href="file:///*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
     <allow-intent href="tel:*" />
@@ -35,6 +37,7 @@
     <preference name="AndroidLaunchMode" value="singleTask" />
     <platform name="android">
         <allow-intent href="market:*" />
+        <preference name="loadUrlTimeoutValue" value="700000" />
         <icon density="ldpi" src="resources/icons/android/drawable-ldpi-icon.png" />
         <icon density="mdpi" src="resources/icons/android/drawable-mdpi-icon.png" />
         <icon density="hdpi" src="resources/icons/android/drawable-hdpi-icon.png" />
@@ -86,8 +89,8 @@
         <splash height="960" src="resources/ios/splash/Default@2x~iphone.png" width="640" />
         <splash height="480" src="resources/ios/splash/Default~iphone.png" width="320" />
     </platform>
-    <engine name="android" spec="^6.3.0" />
     <engine name="ios" spec="~4.5.3" />
+    <engine name="android" spec="~6.3.0" />
     <plugin name="cordova-plugin-badge" spec="^0.8.2" />
     <plugin name="cordova-plugin-browsertab" spec="^0.2.0" />
     <plugin name="cordova-plugin-console" spec="^1.0.7" />
@@ -141,6 +144,6 @@
     <plugin name="cordova.plugins.diagnostic" spec="^3.6.7" />
     <plugin name="cordova-plugin-google-analytics" spec="^1.8.3" />
     <plugin name="cordova-plugin-statusbar" spec="^2.2.3" />
-    <plugin name="cordova-plugin-firebase" spec="^0.1.24" />
     <plugin name="cordova-plugin-compat" spec="^1.2.0" />
+    <plugin name="cordova-plugin-firebase" spec="^0.1.24" />
 </widget>

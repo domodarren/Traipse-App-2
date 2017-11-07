@@ -46,6 +46,10 @@ declare const window: any;
 export class MyApp {
     public rootPage:any = HomePage;
     private navCtrl: NavController;
+    
+    // this tracks notifications that have come through the system service - 
+    // secondary duplicate check (main check is in the geo-notify service), but 
+    // needed here too in case redundant notifications get queued
     private seenNotifications: Array<number> = [];
 
     constructor(
@@ -86,8 +90,14 @@ export class MyApp {
                     });
     
                 // local notifications setup
-                this.localNotifications.on('trigger', (data) => this.processNotification(data, this.seenNotifications));
-                this.localNotifications.on('click', (data) => this.processNotification(data, this.seenNotifications));
+                this.localNotifications.on('trigger', (data) => {
+                    //this.localNotifications.clearAll();
+                    this.processNotification(data, this.seenNotifications);
+                });
+                this.localNotifications.on('click', (data) => {
+                    this.localNotifications.clearAll();
+                    this.processNotification(data, this.seenNotifications);
+                });
     
                 // check for launch data (for cold start)
                 if(window.cordova && window.cordova.plugins.notification.local.launchDetails) {
@@ -133,8 +143,6 @@ export class MyApp {
     }
 
     private processNotification(nData: any, seen: Array<number>) {
-        console.log('-->>processing local notification:',nData);
-        console.log('-->>seen:',seen);
         if(seen.indexOf(nData.id) == -1) {
             seen.push(nData.id);
 
@@ -142,7 +150,7 @@ export class MyApp {
                 data: JSON.parse(nData.data)
             });
         } else {
-            console.log('-->>local notification',nData,'was already seen, skipping');
+            //console.log('-->>local notification',nData,'was already seen, skipping');
         }
     }
 }
