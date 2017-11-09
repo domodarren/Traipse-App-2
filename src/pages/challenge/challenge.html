@@ -1,15 +1,17 @@
 <ion-header>
-	<ion-navbar color="secondary">
+	<ion-navbar color="secondary" role="text">
 		<ion-title>Challenge</ion-title>
+		<span aria-label=". worth"></span>
+		<span aria-labelledby="points"></span>
 
 		<ion-buttons end>
-			<h6 no-margin class="normal_case" id="points"><ion-badge block color="secondary_dark">{{utils.humanizeNumber(challenge.points_shown)}}pt{{challenge.points_shown == 1 ? '' : 's'}}</ion-badge></h6>
+			<h6 no-margin class="normal_case" id="points" aria-hidden="true"><ion-badge block color="secondary_dark">{{utils.humanizeNumber(challenge.points_shown)}}pt{{challenge.points_shown == 1 ? '' : 's'}}</ion-badge></h6>
 		</ion-buttons>
 	</ion-navbar>
 </ion-header>
 
 <ion-content class="light">
-    <ion-slides [pager]="challenge.images.length > 1" class="image_slideshow" *ngIf="challenge.images && challenge.images.length > 0">
+    <ion-slides [pager]="challenge.images.length > 1" class="image_slideshow" *ngIf="challenge.images && challenge.images.length > 0" aria-hidden="true">
 		<ion-slide *ngFor="let item of challenge.images">
 			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(images[index])}"></div>
 		</ion-slide>
@@ -17,16 +19,19 @@
 
 	<div padding-horizontal>
         <br />
-		<div class="question" [innerHTML]="challenge.question"></div>
+		<div class="question" [innerHTML]="challenge.question" role="text"></div>
         <br />
 		<div class="response" *ngIf="challenge.challenge_type == 'text'">
 			<ion-input type="text" placeholder="Enter your answer" [(ngModel)]="response.answer" (keyup.enter)="submit()"></ion-input>
 		</div>
 
 		<div class="hints">
-			<div class="hint" *ngFor="let item of challenge.hints" [hidden]="item.status != 'active'">
-				<ion-badge block color="primary" *ngIf="challenge.points_per_hint">-{{utils.humanizeNumber(challenge.points_per_hint)}}pt{{challenge.points_per_hint == 1 ? '' : 's'}}</ion-badge>
+			<div class="hint" *ngFor="let item of challenge.hints; let i = index;" [hidden]="item.status != 'active'" role="text">
+				<ion-badge id="hint_{{i}}" block color="primary" *ngIf="challenge.points_per_hint" aria-hidden="true">-{{utils.humanizeNumber(challenge.points_per_hint)}}pt{{challenge.points_per_hint == 1 ? '' : 's'}}</ion-badge>
+
+				<span aria-label="hint."></span>
 				<span class="hint_text" [innerHTML]="item.body"></span>
+				<span [attr.aria-labelledby]="'hint_' + i"></span>
 			</div>
 		</div>
 	</div>
@@ -38,18 +43,18 @@
 			<ion-col col-6>
                 <span *ngIf="!isBonus">
 				    <button ion-button full fill padding no-margin color="background" (click)="useHint()" *ngIf="challenge.hints_left > 0">
-					    <ion-icon icon-huge name="traipse-hint"></ion-icon>
-					    <div class="label">Hint <ion-badge circle color="secondary">{{challenge.hints_left}}</ion-badge></div>
+					    <ion-icon icon-huge name="traipse-hint" aria-hidden="true"></ion-icon>
+					    <div class="label"><span aria-hidden="true">Hint</span> <ion-badge circle color="secondary">{{challenge.hints_left}}<span aria-label="hints left"></span></ion-badge></div>
 				    </button>
 				    <button ion-button full fill padding no-margin color="background" (click)="giveUp()" *ngIf="challenge.hints_left == 0">
-					    <ion-icon icon-large name="traipse-close" class="padded_right"></ion-icon>
+					    <ion-icon icon-large name="traipse-close" class="padded_right" aria-hidden="true"></ion-icon>
 					    <div class="label">No hints left</div>
 				    </button>
                 </span>
 			</ion-col>
 			<ion-col col-6>
 				<button ion-button full fill padding no-margin color="secondary" (click)="submit()">
-					<ion-icon icon-large name="traipse-arrow-action"></ion-icon>
+					<ion-icon icon-large name="traipse-arrow-action" aria-hidden="true"></ion-icon>
 					<div class="label">Submit</div>
 				</button>
 			</ion-col>

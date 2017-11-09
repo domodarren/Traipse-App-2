@@ -12,9 +12,9 @@
         </ion-buttons>
 
         <div class="area_selector_button">
-            <div class="label">Traipsing around in</div>
-            <div class="current_area" (click)="chooseArea()">
-                <ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
+            <div id="area_selector_button_label" class="label" aria-hidden="true">Traipsing around in</div>
+            <div class="current_area" (click)="chooseArea()" role="button">
+                <ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light" role="text" aria-hidden="true"></ion-icon>
                 {{currentArea}}
             </div>
         </div>

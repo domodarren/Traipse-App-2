@@ -2,12 +2,12 @@
 	<h5 class="divider" *ngIf="showAchievements">Achievements</h5>
 	<div margin text-left *ngIf="showAchievements">[[ to add later ]]</div>
 
-	<h5 class="divider" *ngIf="!loggedIn">Account</h5>
+	<h5 class="divider" *ngIf="!loggedIn" role="text">Account</h5>
     <div margin text-left *ngIf="!loggedIn">
 	    <button ion-button full color="primary" (click)="showAccount()">Log in or sign up</button>
     </div>
 
-	<h5 class="divider">Available Tours</h5>
+	<h5 class="divider" role="text">Available Tours</h5>
 	<ion-list class="tour_list">
 		<ion-list-header *ngIf="showListHeaders">Tours Near Me</ion-list-header>
 

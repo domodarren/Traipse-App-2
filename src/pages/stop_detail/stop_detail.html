@@ -16,11 +16,11 @@
 
     <div padding>
         <button ion-button full round margin-bottom color="secondary" *ngIf="loggedIn && showChallengeButton && !challengeDone && !fromTourDetailPage && !outsideGeofence" (click)="doChallenge()">
-            <ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
+            <ion-icon icon-large float-left name="traipse-quiz" aria-hidden="true"></ion-icon>
 
             Challenge Me!
 
-            <ion-icon end class="level_icon">{{stop.challenges[0].difficulty}}</ion-icon>
+            <ion-icon end class="level_icon"><span aria-label="Difficulty"></span>{{stop.challenges[0].difficulty}}</ion-icon>
         </button>
 
         <div *ngIf="loggedIn && showChallengeButton && challengeDone">
@@ -32,39 +32,44 @@
         </div>
 
         <button ion-button full round margin-bottom color="secondary" *ngIf="!loggedIn && showChallengeButton && !outsideGeofence" (click)="showLogin()">
-            <ion-icon icon-large float-left name="traipse-quiz"></ion-icon>
+            <ion-icon icon-large float-left name="traipse-quiz" aria-hidden="true"></ion-icon>
             Log in to be Challenged
         </button>
 
-        <h3 class="normal_case">
-            {{stop.name}}
-        </h3>
+		<div role="text">
+			<h3 class="normal_case" role="text">
+				{{stop.name}}<span aria-label="."></span>
+			</h3>
 
-        <div class="" *ngIf="stop.description" [innerHTML]="stop.description"></div>
+	        <div class="" *ngIf="stop.description" [innerHTML]="stop.description"></div>
 
-        <div *ngIf="stop.fun_fact">
-            <strong class="primary">Fun Fact</strong>
-            <span [innerHTML]="stop.fun_fact"></span>
-        </div>
+			<div *ngIf="stop.fun_fact">
+				<strong class="primary">Fun Fact<span aria-label="."></span></strong>
+				<span [innerHTML]="stop.fun_fact"></span>
+			</div>
 
-        <!-- currently on a tour, only show the stop number and tour details -->
-        <div *ngIf="isOnTour" margin-top class="emphasis">
-            This is the {{utils.formatOrdinal(stopNumber+1)}} stop for the tour<br />
-            <strong>{{tourName}}</strong>
-        </div>
+			<!-- currently on a tour, only show the stop number and tour details -->
+			<div *ngIf="isOnTour" margin-top class="emphasis">
+				This is the {{utils.formatOrdinal(stopNumber+1)}} stop for the tour<br />
+				<strong>{{tourName}}</strong>
+			</div>
+		</div>
 
         <!-- not on a tour, show a list of tours they can start -->
         <div *ngIf="!isOnTour && !fromTourDetailPage">
-            <h5 margin-top class="divider">Available Tours</h5>
+            <h5 margin-top class="divider" role="text">Available Tours</h5>
 
             <ion-list class="tour_list">
                 <ng-template ngFor let-item [ngForOf]="stop.tours">
                 <button ion-item *ngIf="item && item.name_clean" (click)="viewTourDetails(item.id)" [ngClass]="item.status">
-                    <ion-icon name="traipse-asterisk" color="text" *ngIf="item.status != 'completed' && item.featured"></ion-icon>
-                    <ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
+                    <ion-icon name="traipse-asterisk" color="text" *ngIf="item.status != 'completed' && item.featured" aria-hidden="true"></ion-icon>
+                    <ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'" aria-hidden="true"></ion-icon>
+
+					<span aria-label="featured tour." *ngIf="item.status != 'completed' && item.featured"></span>
+					<span aria-label="completed." *ngIf="item.status == 'completed'"></span>
 
                     <div class="info">
-                        <div class="label">{{item.name_clean}}</div>
+                        <div class="label">{{item.name_clean}}<span aria-label="."></span></div>
 
                         <div class="sub_label">
                             <div *ngIf="item.status == 'in_progress'">
@@ -91,18 +96,18 @@
             </ion-list>
         </div>
 
-        <div *ngIf="stop.directions" margin-top>
-            <h5 class="divider">Directions</h5>
+        <div *ngIf="stop.directions" margin-top role="text">
+            <h5 class="divider">Directions<span aria-label="."></span></h5>
             <div [innerHTML]="stop.directions"></div>
         </div>
 
-        <div *ngIf="stop.availability" margin-top>
-            <h5 class="divider">Hours</h5>
+        <div *ngIf="stop.availability" margin-top role="text">
+            <h5 class="divider">Hours<span aria-label="."></span></h5>
             <div [innerHTML]="utils.formatAvailability(stop.availability)"></div>
         </div>
 
-        <button *ngIf="!fromTourDetailPage" (click)="reportProblem()" ion-button full outline margin-top color="secondary">Something's not right</button>
-        <p *ngIf="!fromTourDetailPage">Sometimes things change around town. If there’s an issue, let us know so we can update the tour and stop information.</p>
+        <button *ngIf="!fromTourDetailPage" (click)="reportProblem()" ion-button full outline margin-top color="secondary" aria-describedby="not_right_description">Something's not right</button>
+        <p *ngIf="!fromTourDetailPage" id="not_right_description" aria-hidden="true">Sometimes things change around town. If there’s an issue, let us know so we can update the tour and stop information.</p>
         <br *ngIf="fromTourDetailPage" />
 
         <div *ngIf="showChallengeButton && loggedIn && !fromTourDetailPage && !outsideGeofence && !challengeDone">

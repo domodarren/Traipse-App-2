@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { TraipseUtils } from '../../traipse-utils.service';
 
 @Component({
 	selector: 'modal-answer',
@@ -14,6 +15,7 @@ export class ModalAnswer {
 		public navCtrl: NavController,
 		public params: NavParams,
 		public viewCtrl: ViewController,
+        private utils: TraipseUtils,
 	) {
 		this.parameters = params.data;
 

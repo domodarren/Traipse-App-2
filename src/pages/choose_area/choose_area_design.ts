@@ -10,7 +10,7 @@ import { ModalAreaMissing } from '../modal_area_missing/modal_area_missing_desig
 
 //********************************************
 export class ChooseAreaPage {
-	areas = [];
+    areas: any;
 
 	currentArea: any;
 	searchTerm: any;
@@ -31,6 +31,17 @@ export class ChooseAreaPage {
 
 		//if we started with a search term, then change to show that
 		if (this.searchTerm) {this.onChangeSearch(this.searchTerm);}
+
+		this.areas = [];
+
+		if (this.hasSearchQuery) {
+			for (let i = 0; i < 10; i++) {
+				this.areas.push({
+					name: this.searchTerm + ' area ' + (this.areas.length + 1),
+					num_tours: (Math.random() > .5) ? Math.floor(Math.random() * 20) + 1 : 0
+				});
+			}
+		}
 	}
 
 	//*****************

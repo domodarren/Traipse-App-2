@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { AlertController, ModalController, NavController } from 'ionic-angular';
+import { TraipseUtils } from '../../traipse-utils.service';
 
 import { ModalAnswer } from '../modal_answer/modal_answer_design';
 
@@ -12,6 +13,7 @@ import { ModalAnswer } from '../modal_answer/modal_answer_design';
 export class ChallengePage {
     challenge: any;
     response: any;
+    images: any;
 
     showIncorrect: any;
     scoreTimer: any; //used for score changes
@@ -19,14 +21,15 @@ export class ChallengePage {
     constructor(
         public alertCtrl: AlertController,
         public modalCtrl: ModalController,
-        public navCtrl: NavController
+        public navCtrl: NavController,
+        private utils: TraipseUtils,
     ) {
         this.scoreTimer = null;
 
         this.showIncorrect = false;
 
         this.challenge = {
-            'type': 'input',
+            'challenge_type': 'text',
             'question': '<p>When in Rome, add as the Romans do. When in Arabia, subtract as the Arabs do.</p><p>The total is your answer.</p><p><strong>Enter 1676 for the correct answer.</strong></p>',
             'points': 1275,
             'points_shown': 1275, //will start the same but use animation to change to the points
@@ -40,8 +43,8 @@ export class ChallengePage {
             'points_per_hint': 225, //here or part of the hints array
             'hints_left': 2,
             'hints': [
-                {'hint':'In order to solve this challenge, you will need to utilize your math skills.', 'status':'inactive'},
-                {'hint':'Look for old dates.', 'status':'inactive'}
+                {'body':'In order to solve this challenge, you will need to utilize your math skills.', 'status':'inactive'},
+                {'body':'Look for old dates.', 'status':'inactive'}
             ],
 
             'images': [
@@ -50,6 +53,12 @@ export class ChallengePage {
                 {'url':'assets/images/placeholder/stop_003.jpg', 'width':320, 'height':240}
             ],
         };
+
+		this.images = [
+			{'url':'assets/images/placeholder/stop_001.jpg', 'width':320, 'height':240},
+			{'url':'assets/images/placeholder/stop_002.jpg', 'width':320, 'height':240},
+			{'url':'assets/images/placeholder/stop_003.jpg', 'width':320, 'height':240}
+		];
 
         this.response = {
             'answer': ''

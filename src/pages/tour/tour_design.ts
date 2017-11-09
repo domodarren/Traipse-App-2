@@ -2,6 +2,8 @@ import { Component, ViewChild} from '@angular/core';
 import { NavController, Platform } from 'ionic-angular';
 //import { GoogleMap, GoogleMapsEvent, GoogleMapsLatLng } from 'ionic-native';
 
+import { TraipseUtils } from '../../traipse-utils.service';
+
 //https://www.joshmorony.com/integrating-native-google-maps-into-an-ionic-2-application/
 
 @Component({
@@ -19,6 +21,13 @@ export class TourPage {
 	selectedStop: any;
 	completedStops: any;
 	totalStops: any;
+	tour: any;
+
+	showSelected: any;
+    incompleteMarkerPath: string = "assets/images/markers/location-incomplete-numbered/";
+    completeMarkerPath: string = "assets/images/markers/location-complete-numbered/";
+    selectedMarkerPath: string = "assets/images/markers/location-selected-numbered/";
+    bonusChallenge: any;
 
 	score: any;
 
@@ -26,35 +35,75 @@ export class TourPage {
 
 	constructor(
 		public navCtrl: NavController,
-		public platform: Platform
+		public platform: Platform,
+
+        public utils: TraipseUtils
 	) {
 
 		this.currentTour = 'Explore Staunton Tour';
 
 		this.showStopsPulldown = false;
 		this.stops = [
-			{'stop_number':0, 'type':'stop', 'title':'The Depot Grille', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'completed'},
-			{'stop_number':1, 'type':'stop', 'title':'Shenandoah Valley Brewing Co.', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'completed'},
-			{'stop_number':2, 'type':'stop', 'title':'Sunspots Gallery with a really long title that should wrap', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'in_progress'},
-			{'stop_number':3, 'type':'stop', 'title':'Elder Antique Cars', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'ready'},
-			{'stop_number':4, 'type':'stop', 'title':'August Co. Courthouse', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Historical', 'score':0, 'status':'ready'},
-			{'stop_number':5, 'type':'stop', 'title':'PC6-Historic Train Caboose', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Historical', 'score':0, 'status':'ready'},
-			{'stop_number':6, 'type':'stop', 'title':'The Wine Cellar', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'ready'},
-			{'stop_number':7, 'type':'stop', 'title':'Statler Bros. Tribute', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'ready'},
-			{'stop_number':8, 'type':'stop', 'title':'Elder Antique Cars v2', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'completed'},
-			{'stop_number':9, 'type':'bonus', 'title':'Staunton Rail Depot', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Historical', 'score':0, 'status':'ready'},
-			{'stop_number':10, 'type':'bonus', 'title':'Pufferbellies Toys & Books', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Store', 'score':0, 'status':'completed'}
+			{'stop_number':0, 'type':'stop', 'name':'The Depot Grille', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'completed'},
+			{'stop_number':1, 'type':'stop', 'name':'Shenandoah Valley Brewing Co.', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'completed'},
+			{'stop_number':2, 'type':'stop', 'name':'Sunspots Gallery with a really long title that should wrap', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'in_progress'},
+			{'stop_number':3, 'type':'stop', 'name':'Elder Antique Cars', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'ready'},
+			{'stop_number':4, 'type':'stop', 'name':'August Co. Courthouse', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Historical', 'score':0, 'status':'ready'},
+			{'stop_number':5, 'type':'stop', 'name':'PC6-Historic Train Caboose', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Historical', 'score':0, 'status':'ready'},
+			{'stop_number':6, 'type':'stop', 'name':'The Wine Cellar', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'ready'},
+			{'stop_number':7, 'type':'stop', 'name':'Statler Bros. Tribute', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'ready'},
+			{'stop_number':8, 'type':'stop', 'name':'Elder Antique Cars v2', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Restaurant', 'score':0, 'status':'completed'},
+			{'stop_number':9, 'type':'bonus', 'name':'Staunton Rail Depot', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Historical', 'score':0, 'status':'ready'},
+			{'stop_number':10, 'type':'bonus', 'name':'Pufferbellies Toys & Books', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Store', 'score':0, 'status':'completed'}
 		];
 		this.selectedStop = 0;
 		this.completedStops = 4; //not counting bonus
 		this.totalStops = 9; //not counting bonus
 
+		this.showSelected = false;
+
 		this.score = 3325;
+		this.bonusChallenge = {'stop_number':10, 'type':'bonus', 'name':'Pufferbellies Toys & Books', 'directions':'Intersection of E Frederick and N Coalter Streets, Staunton, VA 24401', 'category':'Store', 'score':0, 'status':'completed'};
+
+		this.tour = {
+			'name_clean': 'tour name'
+		};
 
 		platform.ready().then(() => {
 			this.loadMap();
 //			this.select_stop(this.stops[0]);
 		});
+	}
+
+	//*****************
+	getSelectedMarker() {
+		let markerNum: string = (this.selectedStop+1).toString() + ".png";
+		return this.selectedMarkerPath + markerNum;
+	}
+
+	//*****************
+	getStopMarker(id) {
+		// get the index of this stop
+		let idx: number;
+		for(let i=0; i<this.stops.length; i++) {
+			if(this.stops[i].id == id) {
+				idx = i;
+				break;
+			}
+		}
+
+		let markerNum: string = (idx+1).toString() + ".png";
+
+		if(idx == this.selectedStop && this.showSelected) {
+			//return this.selectedMarkerPath + markerNum;
+			return ''; //should make the selected marker disappear in favor of the non-clustered version
+		} else {
+			if(this.stops[idx].status == 'completed') {
+				return this.completeMarkerPath + markerNum;
+			} else {
+				return this.incompleteMarkerPath + markerNum;
+			}
+		}
 	}
 
 	//*****************

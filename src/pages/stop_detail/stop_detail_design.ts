@@ -15,12 +15,20 @@ export class StopDetailPage {
 	isOnTour: any; //controls whether to show the current tour or a list of tours
 	showChallengeButton: any; //controls whether to show the challenge button or not (not linked to the isOnTour since darren wanted to be able to do a challenge anytime we're on this page)
 
+	loggedIn: any;
+	challengeDone: any;
+	outsideGeofence: any;
+
 	constructor(
         public navCtrl: NavController,
         public utils: TraipseUtils
 	) {
 		this.isOnTour = false;
 		this.showChallengeButton = true;
+
+		this.loggedIn = false;
+		this.challengeDone = false;
+		this.outsideGeofence = false;
 
 		this.tour = {
 			'name': 'Explore Staunton',
@@ -48,20 +56,20 @@ export class StopDetailPage {
 			],
 			'tours': [
 				{
-					'name': 'Explore Staunton',
+					'name_clean': 'Explore Staunton',
 					'completed': 82,
 					'score': '185',
 					'status': 'in_progress', //for simplicity, i didn't include all the data points for in_progress items since the template won't show them
 					'featured': true
 				},
 				{
-					'name': 'A road less traveled',
+					'name_clean': 'A road less traveled',
 					'completed': 26,
 					'score': '35',
 					'status': 'in_progress'
 				},
 				{
-					'name': 'Tour the lake',
+					'name_clean': 'Tour the lake',
 					'category': 'Exploring',
 					'time_to_complete': 45, //in minutes
 					'number_of_stops': 5,
@@ -70,7 +78,7 @@ export class StopDetailPage {
 					'featured': true
 				},
 				{
-					'name': 'American Classic',
+					'name_clean': 'American Classic',
 					'category': 'Foodie',
 					'time_to_complete': 143, //135, //in minutes
 					'number_of_stops': 6,
@@ -78,12 +86,17 @@ export class StopDetailPage {
 					'status': 'ready'
 				},
 				{
-					'name': 'Win a Suffolk Farmer’s Market Gift Card',
+					'name_clean': 'Win a Suffolk Farmer’s Market Gift Card',
 					'category': 'Contest',
 					'time_to_complete': 75, //in minutes
 					'number_of_stops': 8,
 					'score': '275',
 					'status': 'completed'
+				}
+			],
+			'challenges': [
+				{
+					'difficulty': 5,
 				}
 			]
 		};

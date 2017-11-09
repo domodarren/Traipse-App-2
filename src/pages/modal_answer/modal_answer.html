@@ -1,16 +1,16 @@
 <ion-content padding class="primary">
 	<div class="social">
-		<h6 no-margin *ngIf="showShareFB || showShareTwitter">Share on</h6>
+		<h6 no-margin *ngIf="showShareFB || showShareTwitter" aria-hidden="true">Share on</h6>
 
-		<button ion-button icon-only *ngIf="showShareTwitter" (click)="postToTwitter()"><ion-icon name="logo-twitter"></ion-icon></button>
-		<button ion-button icon-only *ngIf="showShareFB" (click)="postToFacebook()"><ion-icon name="logo-facebook"></ion-icon></button>
+		<button ion-button icon-only *ngIf="showShareTwitter" (click)="postToTwitter()"><ion-icon name="logo-twitter" aria-hidden="true"></ion-icon><span aria-label="share on twitter"></span></button>
+		<button ion-button icon-only *ngIf="showShareFB" (click)="postToFacebook()"><ion-icon name="logo-facebook" aria-hidden="true"></ion-icon><span aria-label="share on facebook"></span></button>
 	</div>
 
-	<h4 margin-top class="normal_case">{{parameters.correctAnswer}}</h4>
+	<h4 margin-top class="normal_case" role="text"><span aria-label="correct answer is"></span>{{parameters.correctAnswer}}</h4>
 
-	<h3 class="divider light secondary large" *ngIf="parameters.isCorrect">Correct!</h3>
-	<h3 class="divider light secondary large" *ngIf="!parameters.isCorrect">Incorrect</h3>
-	<h5 *ngIf="parameters.pointsEarned" no-margin class="normal_case">You Earned {{utils.humanizeNumber(parameters.pointsEarned)}} point{{parameters.pointsEarned == 1 ? '' : 's'}}</h5>
+	<h3 class="divider light secondary large" *ngIf="parameters.isCorrect" role="alert" aria-describedby="points_earned">Correct!</h3>
+	<h3 class="divider light secondary large" *ngIf="!parameters.isCorrect" role="alert">Incorrect</h3>
+	<h5 id="points_earned" *ngIf="parameters.pointsEarned" no-margin class="normal_case" aria-hidden="true">You Earned {{utils.humanizeNumber(parameters.pointsEarned)}} point{{parameters.pointsEarned == 1 ? '' : 's'}}</h5>
 
     <br *ngIf="parameters.completedImage" />
     <ion-slides class="image_slideshow" *ngIf="parameters.completedImage">
@@ -18,11 +18,12 @@
 	</ion-slides>
     <br *ngIf="parameters.completedImage" />
 
-	<div class="explanation" *ngIf="parameters.explanation" [innerHTML]="parameters.explanation"></div>
+	<div class="explanation" *ngIf="parameters.explanation" [innerHTML]="parameters.explanation" role="text"></div>
 
-	<button *ngIf="parameters.showBonusButton" ion-button full margin-bottom (click)="viewBonusChallenge()" class="bonus_challenge_button">
-		View Bonus Challenge <ion-icon name="traipse-bonus"></ion-icon>
-		<div class="sub_label">You’ve unlocked a clue for a bonus challenge!</div>
+	<button *ngIf="parameters.showBonusButton" ion-button full margin-bottom (click)="viewBonusChallenge()" class="bonus_challenge_button" aria-labelledby="bonus_challenge_label" aria-describedby="bonus_challenge_description">
+		<span id="bonus_challenge_label" aria-hidden="true">View Bonus Challenge</span> <ion-icon name="traipse-bonus" aria-hidden="true"></ion-icon>
+
+		<div id="bonus_challenge_description" class="sub_label" aria-hidden="true">You’ve unlocked a clue for a bonus challenge!</div>
 	</button>
 
 	<button ion-button color="primary_dark" outline full padding margin-vertical (click)="dismiss()">
@@ -30,7 +31,7 @@
         <span *ngIf="!parameters.fromStop">Continue</span>
     </button>
 
-	<h6 no-margin text-center *ngIf="parameters.showRating">Rate this challenge</h6>
+	<h6 no-margin text-center *ngIf="parameters.showRating" role="text">Rate this challenge</h6>
 	<button ion-button clear class="rating outline center" *ngIf="parameters.showRating" (click)="rateChallenge()">
 		<div class="rating_amount" *ngIf="parameters.rating" [ngStyle]="{'width': parameters.rating + '%'}"></div>
 		<div class="rating_background"></div>

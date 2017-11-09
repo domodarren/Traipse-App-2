@@ -1,28 +1,28 @@
 <ion-header>
     <ion-navbar color="primary">
         <ion-buttons end>
-            <button ion-button icon-only *ngIf="!hideBackButton" (click)="navCtrl.pop()">
+            <button ion-button icon-only *ngIf="!hideBackButton" (click)="navCtrl.pop()" role="button" aria-label="close">
 		        <ion-icon icon-small name="traipse-close" color="text"></ion-icon>
 	        </button>
         </ion-buttons>
 
 		<div class="area_selector_button" *ngIf="currentArea">
-			<div class="label">Traipsing around in</div>
-			<div class="current_area" (click)="showAreaDetails()">
-                <ion-icon name="ios-information-circle-outline" strong color="white"></ion-icon>
+			<div class="label" aria-hidden="true">Traipsing around in</div>
+			<div class="current_area" (click)="showAreaDetails()" role="button">
+                <ion-icon name="ios-information-circle-outline" strong color="white" aria-hidden="true"></ion-icon>
 				{{currentArea}}
 			</div>
 		</div>
 	</ion-navbar>
 
-    <!-- 
+    <!--
 	<ion-toolbar color="primary">
 	</ion-toolbar>
     -->
 </ion-header>
 
 <ion-content class="primary">
-	<h4 padding-horizontal class="light normal_case">Every good journey starts with one small step.</h4>
+	<h4 padding-horizontal class="light normal_case" role="text">Every good journey starts with one small step.</h4>
 
 	<ion-list *ngIf="showSearch" padding-horizontal padding-bottom no-margin>
 		<ion-item>
@@ -30,7 +30,7 @@
 		</ion-item>
 	</ion-list>
 
-	<div padding-horizontal *ngIf="!hasSearchQuery">
+	<div padding-horizontal *ngIf="!hasSearchQuery" role="text">
 		<p>If we don’t have a traipse in your area yet, make sure to request one (and get your friends to do so as well).<p>
 		<p><strong>We love exploring.</strong></p>
 	</div>
@@ -39,10 +39,10 @@
         <ng-template ngFor let-item [ngForOf]="areas">
             <button padding-horizontal ion-item *ngIf="item.num_tours > 0" (click)="chooseArea(item)" [ngClass]="item.num_tours == 0 ? 'no_tours' : ''">
 			<ion-label class="no_tours">
-				<ion-badge circle *ngIf="item.num_tours" item-start color="secondary">{{item.num_tours}}</ion-badge>
+				<ion-badge circle *ngIf="item.num_tours" item-start color="secondary" aria-hidden="true">{{item.num_tours}}</ion-badge>
 
 				<div class="info">
-					<div class="label">{{item.name}}</div>
+					<div class="label">{{item.name}}<span aria-label="."></span></div>
 
 					<div class="sub_label" *ngIf="item.num_tours">{{item.num_tours}} Tour{{item.num_tours == 1 ? '' : 's'}}</div>
 					<div class="sub_label" *ngIf="!item.num_tours">-</div>

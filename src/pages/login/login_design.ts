@@ -12,6 +12,8 @@ export class Login {
 	linkText: any;
 	formData: any;
 
+	TraipseUser: any;
+
 	constructor(
 		public navCtrl: NavController,
         public utils: TraipseUtils
