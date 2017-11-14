@@ -487,6 +487,42 @@ export class TraipseData {
         return this.offline;
     }
 
+    registerPushToken(token: string): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.traipseUser.isLoggedIn()
+                .then((status) => {
+                    if(status) {
+                        // send token
+                        let tokenUrl = this.apiBase + '/register_device';
+
+                        this.traipseUser.getAuthParams().then((params) => {
+                            params.set('token',token);
+    
+                            this.http
+                                .post(tokenUrl, params.toString(), { headers: this.utils.postHeaders() })
+                                .subscribe(
+                                    data => {
+                                        resolve('success');
+                                    },
+                                    err => {
+                                        console.log('network or other issue saving push token',err);
+                                        reject(err);
+                                    }
+                                );
+                        });
+                    } else {
+                        // not actually logged in...
+                        resolve('not_logged_in');
+                    }
+
+                })
+                .catch((err) => {
+                    reject('login_status_unknown');
+                });
+        });
+
+    }
+
     //******* private methods
     // reset and the geoNotify service and refresh the list of notifications it's monitoring
     private updateGeoNotify() {

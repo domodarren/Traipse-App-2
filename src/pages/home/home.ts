@@ -151,7 +151,9 @@ export class HomePage {
                         .subscribe(
                             (token) => {
                                 if(this.firebaseToken != token) {
-                                    //TODO: send token to API
+                                    this.traipseData.registerPushToken(token)
+                                        .then((result) => console.log('-->>push token send to API:',result))
+                                        .catch((err) => console.log('-->>err sending push token:',err));
                                 }
                             },
                             (error) => console.log('--->>firebase got a token error',error)
@@ -219,9 +221,12 @@ export class HomePage {
             this.traipseData.setCurrentArea(-1); //magic value that tells the loader to go away
         }
 
-        if(loginStatus) {
-            this.pushRegistration();
-        }
+        this.traipseUser.isLoggedIn()
+            .then((status) => {
+                if(status) {
+                    this.pushRegistration();
+                }
+            });
     }
 
     chooseArea(hideBack: boolean = false) {
