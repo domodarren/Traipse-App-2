@@ -42,7 +42,7 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 
 //********************************************
 export class MyApp {
-	rootPage:any = ChallengePage;
+	rootPage:any = TourCreate;
 
 	constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
 		platform.ready().then(() => {

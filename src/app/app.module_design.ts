@@ -8,7 +8,7 @@ import { AgmCoreModule } from '@agm/core';
 import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 import { IonicImageLoader, ImageLoader } from 'ionic-image-loader';
 import { EnvironmentsModule } from './environments/environments.module';
-import { IonicAudioModule } from 'ionic-audio';
+import { IonicAudioModule, AudioProvider } from 'ionic-audio';
 
 import { MyApp } from './app.component_design';
 import { TraipseUtils } from '../traipse-utils.service';
