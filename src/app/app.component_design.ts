@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Platform } from 'ionic-angular';
 import { StatusBar } from '@ionic-native/status-bar';
 import { SplashScreen } from '@ionic-native/splash-screen';
+import { IonicAudioModule } from 'ionic-audio';
 
 //add new pages to this list. HomePage name comes from the .ts files in the page folder
 import { IntroPage } from '../pages/intro/intro_design';
@@ -9,6 +10,9 @@ import { IntroPage } from '../pages/intro/intro_design';
 import { HomePage } from '../pages/home/home_design';
 import { MyJourney } from '../pages/my_journey/my_journey_design';
 import { NearMe } from '../pages/near_me/near_me_design';
+
+import { TourCreate } from '../pages/tour_create/tour_create_design';
+import { ModalTourCreate } from '../pages/modal_tour_create/modal_tour_create_design';
 
 import { ChooseAreaPage } from '../pages/choose_area/choose_area_design';
 import { ModalAreaMissing } from '../pages/modal_area_missing/modal_area_missing_design';
@@ -38,7 +42,7 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 
 //********************************************
 export class MyApp {
-	rootPage:any = HomePage;
+	rootPage:any = ChallengePage;
 
 	constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
 		platform.ready().then(() => {

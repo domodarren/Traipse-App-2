@@ -8,6 +8,7 @@ import { AgmCoreModule } from '@agm/core';
 import { AgmJsMarkerClustererModule } from '@agm/js-marker-clusterer';
 import { IonicImageLoader, ImageLoader } from 'ionic-image-loader';
 import { EnvironmentsModule } from './environments/environments.module';
+import { IonicAudioModule } from 'ionic-audio';
 
 import { MyApp } from './app.component_design';
 import { TraipseUtils } from '../traipse-utils.service';
@@ -18,6 +19,9 @@ import { IntroPage } from '../pages/intro/intro_design';
 import { HomePage } from '../pages/home/home_design';
 import { MyJourney } from '../pages/my_journey/my_journey_design';
 import { NearMe } from '../pages/near_me/near_me_design';
+
+import { TourCreate } from '../pages/tour_create/tour_create_design';
+import { ModalTourCreate } from '../pages/modal_tour_create/modal_tour_create_design';
 
 import { ChooseAreaPage } from '../pages/choose_area/choose_area_design';
 import { ModalAreaMissing } from '../pages/modal_area_missing/modal_area_missing_design';
@@ -51,6 +55,9 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 		MyJourney,
 		NearMe,
 
+		TourCreate,
+		ModalTourCreate,
+
 		ChooseAreaPage,
 		ModalAreaMissing,
 
@@ -80,7 +87,8 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
         }),
         AgmJsMarkerClustererModule,
         IonicImageLoader.forRoot(),
-		IonicModule.forRoot(MyApp)
+		IonicModule.forRoot(MyApp),
+		IonicAudioModule.forRoot()
 	],
 	bootstrap: [IonicApp],
 	entryComponents: [
@@ -90,6 +98,9 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 		HomePage,
 		MyJourney,
 		NearMe,
+
+		TourCreate,
+		ModalTourCreate,
 
 		ChooseAreaPage,
 		ModalAreaMissing,

@@ -11,11 +11,27 @@
 </ion-header>
 
 <ion-content class="light">
-    <ion-slides [pager]="challenge.images.length > 1" class="image_slideshow" *ngIf="challenge.images && challenge.images.length > 0" aria-hidden="true">
+	<!-- either video or image slideshow, not both -->
+	<div id="video" class="video" *ngIf="challenge.video_url">
+		<div class="video_container"></div>
+	</div>
+
+	<!-- image slideshow -->
+    <ion-slides [pager]="challenge.images.length > 1" class="image_slideshow" *ngIf="!challenge.video_url && challenge.images && challenge.images.length > 0" aria-hidden="true">
 		<ion-slide *ngFor="let item of challenge.images">
 			<div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(images[index])}"></div>
 		</ion-slide>
 	</ion-slides>
+
+	<!-- audio. supports multiple audio tracks -->
+	<ion-list *ngIf="challenge.audio.length > 0">
+		<audio-track #audio *ngFor="let track of challenge.audio" [track]="track" (onFinish)="onTrackFinished($event)">
+			<ion-item>
+				<audio-track-play dark [audioTrack]="audio"><ion-spinner></ion-spinner></audio-track-play>
+				<audio-track-progress-bar dark duration progress [audioTrack]="audio" [ngStyle]="{visibility: audio.completed > 0 ? 'visible' : 'hidden'}"></audio-track-progress-bar>
+			</ion-item>
+		</audio-track>
+	</ion-list>
 
 	<div padding-horizontal>
         <br />

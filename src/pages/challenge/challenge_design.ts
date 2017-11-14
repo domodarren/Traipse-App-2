@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, Provider } from '@angular/core';
 import { AlertController, ModalController, NavController } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
+import { AudioProvider } from 'ionic-audio';
 
 import { ModalAnswer } from '../modal_answer/modal_answer_design';
 
@@ -18,11 +19,15 @@ export class ChallengePage {
     showIncorrect: any;
     scoreTimer: any; //used for score changes
 
+	allTracks: any[];
+	selectedTrack: any;
+
     constructor(
         public alertCtrl: AlertController,
         public modalCtrl: ModalController,
         public navCtrl: NavController,
         private utils: TraipseUtils,
+		private _audioProvider: AudioProvider
     ) {
         this.scoreTimer = null;
 
@@ -52,6 +57,16 @@ export class ChallengePage {
                 {'url':'assets/images/placeholder/stop_002.jpg', 'width':320, 'height':240},
                 {'url':'assets/images/placeholder/stop_003.jpg', 'width':320, 'height':240}
             ],
+            'video_url': 'http://somelink.com/',
+            'audio': [
+            	{
+					src: 'https://archive.org/download/JM2013-10-05.flac16/V0/jm2013-10-05-t12-MP3-V0.mp3',
+					artist: 'John Mayer',
+					title: 'Why Georgia',
+//					art: '', //img/johnmayer.jpg',
+					preload: 'metadata' // tell the plugin to preload metadata such as duration for this track, set to 'none' to turn off
+				}
+            ]
         };
 
 		this.images = [
@@ -176,4 +191,25 @@ export class ChallengePage {
         });
         myModal.present();
     }
+
+    //*****************
+    //these audio functions need to be moved to a new audio library (instead of placed directly on the page)
+	ngAfterContentInit() {
+		// get all tracks managed by AudioProvider so we can control playback via the API
+		this.allTracks = this._audioProvider.tracks;
+	}
+
+	playSelectedTrack() {
+		// use AudioProvider to control selected track
+		this._audioProvider.play(this.selectedTrack);
+	}
+
+	pauseSelectedTrack() {
+		// use AudioProvider to control selected track
+		this._audioProvider.pause(this.selectedTrack);
+	}
+
+	onTrackFinished(track: any) {
+		console.log('Track finished', track)
+	}
 }

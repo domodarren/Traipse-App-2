@@ -23,6 +23,8 @@ $colors: (
 	background: #273236,
 	attention: #faef55, //yellow
 
+	filter_faded: darken(#fff, 80%),
+
 	primary_light: lighten(#4cb48a, 30%),
 	primary_dark: #3d906e, //#30958b,
 	primary_darkest: #1e7169,
@@ -133,6 +135,7 @@ $menu-wp-background: $menu-background;
 @import 'custom/badge';
 @import 'custom/banner';
 @import 'custom/body';
+@import 'custom/filter_by_category';
 @import 'custom/header';
 @import 'custom/hints';
 @import 'custom/icons';
@@ -148,3 +151,4 @@ $menu-wp-background: $menu-background;
 @import 'custom/text';
 @import 'custom/tour_header';
 @import 'custom/tour_list';
+@import 'custom/video';

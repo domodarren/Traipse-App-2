@@ -1,0 +1,36 @@
+<ion-content padding class="background">
+	<h3 class="divider light secondary large" role="alert">Found {{parameters.total_found}} stop{{parameters.total_found == 1 ? '' : 's'}}</h3>
+	<h5 class="light" no-margin>{{parameters.locations.length}} stop{{parameters.locations.length == 1 ? '' : 's'}} in this tour</h5>
+
+	<ion-list class="stops_list" margin-top *ngIf="parameters.locations.length > 0">
+		<div ion-item *ngFor="let loc of parameters.locations" [ngClass]="loc.checked == true ? 'checked' : ''">
+			<ion-icon name="traipse-checkmark" color="text" *ngIf="loc.checked == true"></ion-icon>
+
+			<div class="info" (click)="toggleStop(loc)">{{loc.name}}</div>
+		</div>
+	</ion-list>
+
+	<div *ngIf="parameters.showRandomizeButton">
+		<div class="tips">Fine tune your tour by toggling each stop. Any stop that is checked will be exchanged with another stop. Unchecked stops will stay in the tour.</div>
+		<button ion-button full margin-top padding color="faded" (click)="randomizeStops()">Replace checked stops</button>
+	</div>
+</ion-content>
+
+<ion-footer>
+	<ion-grid no-padding outline fixed_height>
+		<ion-row>
+			<ion-col col-6>
+				<button ion-button full fill padding no-margin color="background" (click)="cancel()">
+					<ion-icon icon-large name="traipse-arrow-action" aria-hidden="true"></ion-icon>
+					<div class="label">Cancel</div>
+				</button>
+			</ion-col>
+			<ion-col col-6>
+				<button ion-button full fill padding no-margin color="secondary" (click)="save()">
+					<ion-icon icon-large name="traipse-arrow-action" aria-hidden="true"></ion-icon>
+					<div class="label">Save</div>
+				</button>
+			</ion-col>
+		</ion-row>
+	</ion-grid>
+</ion-footer>

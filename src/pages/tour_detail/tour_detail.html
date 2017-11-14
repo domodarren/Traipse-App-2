@@ -48,7 +48,7 @@
                 </ion-col>
                 <ion-col col-10>
                     <button *ngIf="loggedIn" ion-button full (click)="startTour(tour.id)" color="secondary">
-                        <ion-icon name="traipse-map" icon-largearia-hidden="true"></ion-icon>
+                        <ion-icon name="traipse-map" icon-large aria-hidden="true"></ion-icon>
                         <span *ngIf="tour.status == 'ready'"> Start the journey</span>
                         <span *ngIf="tour.status == 'in_progress'"> Continue the journey</span>
                     </button>
