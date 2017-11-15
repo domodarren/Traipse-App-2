@@ -1,0 +1,71 @@
+/**************** account_button_list ******************/
+
+
+/**************** css ******************/
+
+.account_button_list {
+	margin: {
+		top: ($content-padding) !important;
+		right: -($content-padding) !important;
+		left: -($content-padding) !important;
+	}
+
+	button {
+		background: none;
+
+		padding: {
+			top: ($content-padding / 2);
+			bottom: ($content-padding / 2);
+			left: $content-padding;
+		}
+
+		font: {
+			family: $font_family_header;
+		}
+	}
+
+	.item-block {
+		min: {
+			height: 0px;
+		}
+
+		border: 0px !important;
+
+		&:first-child,
+		&:last-child {
+			border: 0px !important;
+		}
+
+		&.completed {
+			ion-label {
+				color: get_color(faded);
+			}
+
+			ion-icon {
+				background: {
+					color: get_color(faded);
+				}
+			}
+		}
+
+		.item-inner {
+			border: 0px !important;
+		}
+
+		ion-icon {
+			float: left;
+
+			font:{
+				family: $font_family_header;
+			}
+		}
+
+		ion-label {
+			color: get_color(text);
+
+			margin: ($content-padding / 4) (0px) !important;
+
+			white-space: normal;
+		}
+	}
+}

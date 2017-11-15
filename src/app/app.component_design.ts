@@ -30,6 +30,7 @@ import { ModalCertificate } from '../pages/modal_certificate/modal_certificate_d
 import { AccountPage } from '../pages/account/account_design';
 import { Login } from '../pages/login/login_design';
 import { Signup } from '../pages/signup/signup_design';
+import { ProfilePage } from '../pages/profile/profile_design';
 
 //partials
 import { TourList } from '../pages/tour_list/tour_list_design';
@@ -42,7 +43,7 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 
 //********************************************
 export class MyApp {
-	rootPage:any = TourCreate;
+	rootPage:any = ProfilePage;
 
 	constructor(platform: Platform, statusBar: StatusBar, splashScreen: SplashScreen) {
 		platform.ready().then(() => {
