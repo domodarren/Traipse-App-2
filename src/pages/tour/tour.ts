@@ -1,6 +1,7 @@
 import { Component, ViewChild } from '@angular/core';
-import { AlertController, NavParams, NavController, Platform } from 'ionic-angular';
+import { AlertController, NavParams, NavController, Platform, LoadingController } from 'ionic-angular';
 import { Subscription } from 'rxjs/Subscription';
+import { SocialSharing } from '@ionic-native/social-sharing';
 
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUser } from '../../traipse-user.service';
@@ -27,6 +28,9 @@ export class TourPage {
 
     tour: any;
     locations: Array<any>;
+
+    showShareFB: boolean = false;
+    showShareTwitter: boolean = false;
 
     showSelected: boolean = false;
     showStopsPulldown: boolean = false;
@@ -65,14 +69,16 @@ export class TourPage {
     @ViewChild(AgmMap) map: AgmMap;
 
     constructor(
-        public navCtrl: NavController,
-        public alertCtrl: AlertController,
-        public navParams: NavParams,
-        public traipseData: TraipseData,
-        public traipseUser: TraipseUser,
-        public traipseGeo: TraipseGeo,
-        public utils: TraipseUtils,
-        public platform: Platform
+        private navCtrl: NavController,
+        private alertCtrl: AlertController,
+        private navParams: NavParams,
+        private traipseData: TraipseData,
+        private traipseUser: TraipseUser,
+        private traipseGeo: TraipseGeo,
+        private utils: TraipseUtils,
+        private platform: Platform,
+        private social: SocialSharing,
+        private loadingCtrl: LoadingController
     ) {
         this.zoom = 15;
 
@@ -99,6 +105,20 @@ export class TourPage {
         this.showStopsPulldown = false;
 
         this.selectedStop = 0;
+        
+        // disable twitter button if twitter sharing isn't available
+        this.social.canShareVia(this.utils.getSharingAppName('twitter')).then(() => {
+            this.showShareTwitter = true;
+        }).catch(() => {
+            this.showShareTwitter = (this.platform.is('cordova')) ? false : true;
+        });
+        
+        // disable fb button if fb sharing isn't available
+        this.social.canShareVia(this.utils.getSharingAppName('facebook')).then(() => {
+            this.showShareFB = true;
+        }).catch(() => {
+            this.showShareFB = (this.platform.is('cordova')) ? false : true;
+        });
     }
 
     ionViewWillEnter() {
@@ -326,6 +346,55 @@ export class TourPage {
         });
 
         this.stops = list;
+    }
+
+    // social-sharing functions
+    postToTwitter() {
+        this.socialShare('twitter');
+    }
+
+    postToFacebook() {
+        this.socialShare('facebook');
+    }
+
+    private socialShare(shareType: string) {
+        let shareUrl = this.utils.getApiEndpoint()+'/content/tour/'+this.tourId;
+        let shareMessage = 'I\'m working on this Traipse tour: '+this.tour.name;
+        if(shareType == 'twitter') {
+            shareMessage = shareMessage + ' @TraipseApp';
+        } 
+
+        shareMessage = shareMessage + "\n" + shareUrl;
+
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Sharing'
+        });
+        loading.present();
+
+        console.log('>>> going to share '+shareUrl+' on '+shareType);
+        this.social.shareVia(this.utils.getSharingAppName(shareType), shareMessage, null, null)
+            .then(() => {
+                loading.dismiss();
+
+                this.traipseData.logSocialShare(
+                    shareType,
+                    null,
+                    null, 
+                    this.tourId,
+                    null
+                )
+                    .then((status) => {
+                        console.log('>>> '+shareType+' tour_detail share logged successfully');
+                    })
+                    .catch((err) => {
+                        console.log('>>> '+shareType+' tour_detail share successful but NO API log!',err);
+                    });
+            })
+            .catch((err) => {
+                loading.dismiss();
+                console.log('>>> '+shareType+' tour_detail share error: '+err);
+            });
     }
 
     // preloads the cache with all images from the passed-in location 

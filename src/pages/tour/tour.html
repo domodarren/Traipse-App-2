@@ -1,5 +1,14 @@
 <ion-header>
-    <ion-navbar color="primary" [hideBackButton]="true">
+    <ion-navbar vertical-center color="primary" [hideBackButton]="true">
+        <ion-buttons float-left>
+            <button ion-button icon-only *ngIf="showShareTwitter" (click)="postToTwitter()">
+	            <ion-icon color="text" name="logo-twitter"></ion-icon>
+            </button>
+            <button ion-button icon-only *ngIf="showShareFB" (click)="postToFacebook()">
+	            <ion-icon color="text" name="logo-facebook"></ion-icon>
+            </button>
+        </ion-buttons>
+
         <div class="tour_header hide_arrow">
             <div class="label">Currently enjoying</div>
             <div class="current_area">
