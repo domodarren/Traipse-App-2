@@ -61,6 +61,14 @@
 
         <div class="" *ngIf="tour.description" [innerHTML]="tour.description"></div>
 
+        <div *ngIf="loggedIn && ( showShareFB || showShareTwitter )" margin-top>
+            <h5 class="divider" margin-right>Share</h5>
+            <span class="social-details">
+	            <span *ngIf="showShareTwitter" (click)="postToTwitter()"><ion-icon icon-large name="logo-twitter"></ion-icon></span>
+	            <span *ngIf="showShareFB" (click)="postToFacebook()"><ion-icon icon-large name="logo-facebook"></ion-icon></span>
+            </span>
+        </div>
+
         <h5 class="divider" *ngIf="!fromStopPage">Stops</h5>
 
         <ion-list class="stops_list" *ngIf="!fromStopPage && locations && locations.length > 0">

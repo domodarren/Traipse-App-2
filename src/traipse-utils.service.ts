@@ -4,12 +4,20 @@ import { File } from '@ionic-native/file';
 import { ImageLoader } from 'ionic-image-loader';
 import { TraipseData } from './traipse-data.service';
 
+import { EnvVariables } from './app/environments/environments.token';
+
 @Injectable()
 export class TraipseUtils {
     constructor(
         private imgLoader: ImageLoader,
-        private file: File
+        private file: File,
+        @Inject(EnvVariables) private env
     ) {
+    }
+
+    // work-around for the injection problems EnvVariables has in some modules
+    getApiEndpoint() {
+        return this.env.apiEndpoint;
     }
 
     // time is in decimal hours (i.e., 0.75, 1.5, etc)
@@ -350,6 +358,17 @@ export class TraipseUtils {
 
             resolve(score);
         });
+    }
+
+    // encapsulate knowledge of social sharing app strings in one place
+    // needed primarily because using 'facebook' actually gets you Facebook Messenger,
+    // not the main facebook app
+    getSharingAppName(shareType: string) {
+        if(shareType == 'facebook') {
+            return 'com.facebook.katana';
+        } else {
+            return shareType;
+        }
     }
     
 }

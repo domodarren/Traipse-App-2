@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { NavController, NavParams, Platform, LoadingController } from 'ionic-angular';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { SocialSharing } from '@ionic-native/social-sharing';
 
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUtils } from '../../traipse-utils.service';
@@ -20,6 +21,9 @@ export class TourDetailPage {
 
     fromStopPage: boolean = false;
     showRating: boolean = false;
+
+    showShareFB: boolean = false;
+    showShareTwitter: boolean = false;
 
     tourId: number;
     tour: any = null;
@@ -44,7 +48,8 @@ export class TourDetailPage {
         public utils: TraipseUtils,
         public platform: Platform,
         public loadingCtrl: LoadingController, 
-        private iab: InAppBrowser
+        private iab: InAppBrowser,
+        private social: SocialSharing
     ) {
         this.stopDetailPage = StopDetailPage;
         this.tourPage = TourPage;
@@ -65,7 +70,6 @@ export class TourDetailPage {
         this.traipseData.getTour(this.tourId).then(tour => {
             console.log('tour data',tour);
             this.tour = tour;
-            //TODO: make this work correctly
             this.tour['status'] = 'ready';
 
             let visited = this.traipseData.getVisitedStops();
@@ -91,6 +95,20 @@ export class TourDetailPage {
                     this.utils.loadImgViaCache(img).then((path) => this.tourGalleryImages[i] = path);
                 }
             }
+        });
+        
+        // disable twitter button if twitter sharing isn't available
+        this.social.canShareVia(this.utils.getSharingAppName('twitter')).then(() => {
+            this.showShareTwitter = true;
+        }).catch(() => {
+            this.showShareTwitter = (this.platform.is('cordova')) ? false : true;
+        });
+        
+        // disable fb button if fb sharing isn't available
+        this.social.canShareVia(this.utils.getSharingAppName('facebook')).then(() => {
+            this.showShareFB = true;
+        }).catch(() => {
+            this.showShareFB = (this.platform.is('cordova')) ? false : true;
         });
     }
 
@@ -137,6 +155,54 @@ export class TourDetailPage {
         this.navCtrl.push(this.tourPage, {
             id: tourId
         }).then(() => loading.dismiss());
+    }
+
+    postToTwitter() {
+        this.socialShare('twitter');
+    }
+
+    postToFacebook() {
+        this.socialShare('facebook');
+    }
+
+    private socialShare(shareType: string) {
+        let shareUrl = this.utils.getApiEndpoint()+'/content/tour/'+this.tourId;
+        let shareMessage = 'Check out this Traipse tour! '+this.tour.name;
+        if(shareType == 'twitter') {
+            shareMessage = shareMessage + ' @TraipseApp';
+        } 
+
+        shareMessage = shareMessage + "\n" + shareUrl;
+
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Sharing'
+        });
+        loading.present();
+
+        console.log('>>> going to share '+shareUrl+' on '+shareType);
+        this.social.shareVia(this.utils.getSharingAppName(shareType), shareMessage, null, null)
+            .then(() => {
+                loading.dismiss();
+
+                this.traipseData.logSocialShare(
+                    shareType,
+                    null,
+                    null, 
+                    this.tourId,
+                    null
+                )
+                    .then((status) => {
+                        console.log('>>> '+shareType+' tour_detail share logged successfully');
+                    })
+                    .catch((err) => {
+                        console.log('>>> '+shareType+' tour_detail share successful but NO API log!',err);
+                    });
+            })
+            .catch((err) => {
+                loading.dismiss();
+                console.log('>>> '+shareType+' tour_detail share error: '+err);
+            });
     }
 
     // show sponsor details

@@ -42,28 +42,91 @@ export class ModalAnswer {
         }).catch(() => {
             this.showShareTwitter = false;
         });
+        
+        // disable fb button if fb sharing isn't available
+        this.social.canShareVia('facebook').then(() => {
+            this.showShareFB = true;
+        }).catch(() => {
+            this.showShareFB = false;
+        });
     }
 
     //*****************
     postToTwitter() {
-        let shareUrl = 'http://traipse.co';
+        let shareUrl = 'https://content.traipse.co/content/';
         let shareMessage = 'I just completed a Traipse ';
         if(this.parameters.stopName) {
             shareMessage = shareMessage + 'challenge at ' +this.parameters.stopName;
+            shareUrl += 'location/'+this.parameters.stopId;
         } else {
             shareMessage = shareMessage + 'bonus challenge';
+            shareUrl += 'tour/'+this.parameters.tourId;
         }
         shareMessage = shareMessage + "! @TraipseApp";
         if(this.parameters.stopTwitter) {
             shareMessage = shareMessage + ' ' + this.parameters.stopTwitter;
         }
 
-        this.social.shareViaTwitter(shareMessage, null, shareUrl);
+        this.social.shareViaTwitter(shareMessage, null, shareUrl)
+            .then(() => {
+                let areaId = this.traipseData.getCurrentAreaId();
+                this.traipseData.logSocialShare(
+                    'twitter', 
+                    this.parameters.stopId, 
+                    areaId, 
+                    this.parameters.tourId,
+                    null
+                )
+                    .then((status) => {
+                        console.log('>>> twitter modal_answer share logged successfully');
+                    })
+                    .catch((err) => {
+                        console.log('>>> twitter modal_answer share successful but NO API log!',err);
+                    });
+            })
+            .catch((err) => {
+                console.log('twitter share error: '+err);
+            });
     }
 
     //*****************
     postToFacebook() {
-        console.log('post to facebook');
+        //console.log('post to facebook');
+        let shareUrl = 'https://content.traipse.co/content/';
+        let shareMessage = 'I just completed a Traipse ';
+
+        if(this.parameters.stopName) {
+            shareMessage = shareMessage + 'challenge at ' +this.parameters.stopName;
+            shareUrl += 'location/'+this.parameters.stopId;
+        } else {
+            shareMessage = shareMessage + 'bonus challenge';
+            shareUrl += 'tour/'+this.parameters.tourId;
+        }
+        shareMessage = shareMessage + "!";
+
+        // image is null, but the opengraph tags on the content page should result in something reasonablee
+        // showing up 
+        this.social.shareViaFacebook(shareMessage, null, shareUrl)
+            .then(() => {
+                let areaId = this.traipseData.getCurrentAreaId();
+                this.traipseData.logSocialShare(
+                    'facebook', 
+                    this.parameters.stopId, 
+                    areaId, 
+                    this.parameters.tourId,
+                    null
+                )
+                    .then((status) => {
+                        console.log('>>> facebook share logged successfully');
+                    })
+                    .catch((err) => {
+                        console.log('>>> facebook share successful but NO API log!',err);
+                    });
+            })
+            .catch((err) => {
+                console.log('facebook share error: '+err);
+            });
+
     }
 
     //*****************

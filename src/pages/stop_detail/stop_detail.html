@@ -1,6 +1,9 @@
 <ion-header>
     <ion-navbar color="dark">
-        <ion-title>Stop Details</ion-title>
+        <ion-title>Stop Details
+
+        </ion-title>
+
     </ion-navbar>
 </ion-header>
 
@@ -99,6 +102,14 @@
         <div *ngIf="stop.availability" margin-top>
             <h5 class="divider">Hours</h5>
             <div [innerHTML]="utils.formatAvailability(stop.availability)"></div>
+        </div>
+
+        <div *ngIf="loggedIn && ( showShareFB || showShareTwitter )" margin-top>
+            <h5 class="divider" margin-right>Share</h5>
+            <span class="social-details">
+	            <span *ngIf="showShareTwitter" (click)="postToTwitter()"><ion-icon icon-large name="logo-twitter"></ion-icon></span>
+	            <span *ngIf="showShareFB" (click)="postToFacebook()"><ion-icon icon-large name="logo-facebook"></ion-icon></span>
+            </span>
         </div>
 
         <button *ngIf="!fromTourDetailPage" (click)="reportProblem()" ion-button full outline margin-top color="secondary">Something's not right</button>

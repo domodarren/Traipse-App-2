@@ -466,6 +466,60 @@ export class TraipseData {
             });
         });
     }
+    
+    logSocialShare(shareType: string, locationId: number = null, areaId: number = null, tourId: number = null, customTourId: number = null): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.traipseUser.isLoggedIn().then((status) => {
+                if(!status) {
+                    // need to be logged in to do a social share; shouldn't have
+                    // gotten here if not logged in...
+                    reject('not_logged_in');
+                    return;
+                }
+
+                if(!shareType || (shareType != 'twitter' && shareType != 'facebook')) {
+                    reject('type_not_set');
+                    return;
+                }
+                if(!locationId && !areaId && !tourId) {
+                    reject('params_not_set');
+                    return;
+                }
+
+                let url = this.apiBase + '/social';
+                this.traipseUser.getAuthParams().then((params) => {
+                    params.set('type', shareType);
+                    if(locationId != null) {
+                        params.set('location_id', locationId.toString());
+                    }
+                    if(areaId != null) {
+                        params.set('area_id', areaId.toString());
+                    }
+                    if(tourId != null) {
+                        params.set('tour_id', tourId.toString());
+                    }
+                    if(customTourId != null && tourId == null) {
+                        params.set('custom_traipse_id', customTourId.toString());
+                    }
+
+                    this.http
+                        .post(url, params.toString(), { headers: this.utils.postHeaders() })
+                        .subscribe(
+                            data => {
+                                // success; re-parse update userData
+                                let userData = data.json();
+                                this.parseUserData(userData);
+                                resolve(true);
+                            },
+                            err => {
+                                console.log('network error logging social share',err);
+                                reject(err);
+                            }
+                        );
+                });
+            });
+        });
+    }
 
     getCurrentBonusChallenge(): any {
         return this.currentBonusChallenge;
@@ -1018,6 +1072,7 @@ export class TraipseData {
     // it's also reputed to be the fastest way to do this, since JSON methods have native
     // implementations...
     private cloneData(data: any) {
+        if(!data) return null;
         return JSON.parse(JSON.stringify(data));
     }
 

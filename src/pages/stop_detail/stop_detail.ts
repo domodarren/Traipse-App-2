@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, Platform } from 'ionic-angular';
+import { NavController, LoadingController, NavParams, Platform } from 'ionic-angular';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
+import { SocialSharing } from '@ionic-native/social-sharing';
 
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseGeo } from '../../traipse-geo.service';
@@ -27,6 +28,9 @@ export class StopDetailPage {
     challengeDone: boolean = false;
     outsideGeofence: boolean = false;
 
+    showShareFB: boolean = false;
+    showShareTwitter: boolean = false;
+
     stopId: number;
     tourId: number;
     stop: any;
@@ -48,6 +52,7 @@ export class StopDetailPage {
 
     constructor(
         public navCtrl: NavController,
+        public loadingCtrl: LoadingController, 
         public navParams: NavParams,
         public platform: Platform,
         private traipseData: TraipseData,
@@ -55,7 +60,8 @@ export class StopDetailPage {
         private utils: TraipseUtils,
         private traipseUser: TraipseUser,
         private hvService: HaversineService,
-        private iab: InAppBrowser
+        private iab: InAppBrowser,
+        private social: SocialSharing
     ) {
         this.tourDetailPage = TourDetailPage;
         this.challengePage = ChallengePage;
@@ -96,6 +102,20 @@ export class StopDetailPage {
         if(navParams.get('fromTourDetail')) {
             this.fromTourDetailPage = true;
         }
+        
+        // disable twitter button if twitter sharing isn't available
+        this.social.canShareVia(this.utils.getSharingAppName('twitter')).then(() => {
+            this.showShareTwitter = true;
+        }).catch(() => {
+            this.showShareTwitter = (this.platform.is('cordova')) ? false : true;
+        });
+        
+        // disable fb button if fb sharing isn't available
+        this.social.canShareVia(this.utils.getSharingAppName('facebook')).then(() => {
+            this.showShareFB = true;
+        }).catch(() => {
+            this.showShareFB = (this.platform.is('cordova')) ? false : true;
+        });
 	}
 
     ionViewWillEnter() {
@@ -164,6 +184,60 @@ export class StopDetailPage {
 
     reportProblem() {
         this.iab.create('mailto:darren@traipse.co?subject=Problem with '+this.stop.name+'(id '+this.stopId+')','_system');
+    }
+
+    postToTwitter() {
+        this.socialShare('twitter');
+    }
+
+    postToFacebook() {
+        this.socialShare('facebook');
+    }
+
+    private socialShare(shareType: string) {
+        let shareUrl = this.utils.getApiEndpoint()+'/content/location/'+this.stopId;
+        let shareMessage = 'Check out '+this.stop.name;
+        if(shareType == 'twitter') {
+            if(this.stop.twitter) {
+                shareMessage = shareMessage + ' ' + this.stop.twitter;
+            }
+            shareMessage = shareMessage + '! @TraipseApp';
+        } else {
+            shareMessage = shareMessage + 'on Traipse!';
+        }
+
+        shareMessage = shareMessage + "\n" + shareUrl;
+
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Sharing'
+        });
+        loading.present();
+
+        console.log('>>> going to share '+shareUrl+' on '+shareType);
+        this.social.shareVia(this.utils.getSharingAppName(shareType), shareMessage, null, null)
+            .then(() => {
+                loading.dismiss();
+                let areaId = this.traipseData.getCurrentAreaId();
+
+                this.traipseData.logSocialShare(
+                    shareType,
+                    this.stopId, 
+                    areaId, 
+                    null,
+                    null
+                )
+                    .then((status) => {
+                        console.log('>>> '+shareType+' stop_detail share logged successfully');
+                    })
+                    .catch((err) => {
+                        console.log('>>> '+shareType+' stop_detail share successful but NO API log!',err);
+                    });
+            })
+            .catch((err) => {
+                loading.dismiss();
+                console.log('>>> '+shareType+' stop_detail share error: '+err);
+            });
     }
 
     private enumerateTours(loc): Object {

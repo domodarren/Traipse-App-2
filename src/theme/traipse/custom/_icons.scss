@@ -18,16 +18,19 @@ ion-icon {
 	&[icon-huge] {
 		width: 2em;
 		height: 2em;
+		font-size: xx-large;
 	}
 
 	&[icon-large] {
 		width: 1.4em;
 		height: 1.4em;
+		font-size: x-large;
 	}
 
 	&[icon-small] {
 		width: .7em;
 		height: .7em;
+		font-size: medium;
 	}
 
 	//logo
