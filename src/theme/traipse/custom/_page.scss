@@ -149,7 +149,7 @@ page-countdown {
 
 	.sponsor {
 		overflow: hidden;
-		
+
 		margin-top: 25%;
 
 		max: {
@@ -329,6 +329,72 @@ page-tour_detail {
 
 			margin: {
 				top: 4px; //super small padding between label and image
+			}
+		}
+	}
+}
+
+page-tour_create,
+modal-tour_create {
+	ion-list-header {
+		color: lighten(get_color(grey), 20%) !important;
+		background: none !important;
+
+		margin: {
+			left: -($content-padding / 2);
+		}
+
+		font: {
+			size: 110%;
+		}
+
+		& + .grid {
+			padding: {
+				top: 0px !important;
+			}
+		}
+	}
+
+	.tips {
+		color: get_color(grey);
+
+		font: {
+			style: italic;
+		}
+	}
+}
+
+modal-tour_create {
+	.stops_list {
+		.info {
+			min: {
+				height: 24px;
+			}
+		}
+
+		.item-block {
+			cursor: pointer;
+
+			ion-label {
+				color: lighten(get_color(background), 40%);
+			}
+
+			ion-icon {
+				background: {
+					color: get_color(primary);
+				}
+			}
+
+			&.checked {
+				ion-label {
+					color: #fff; //lighten(get_color(background), 30%);
+				}
+
+				ion-icon {
+					background: {
+						color: #fff; //lighten(get_color(background), 30%);
+					}
+				}
 			}
 		}
 	}

@@ -1,0 +1,40 @@
+/**************** filter_by_category ******************/
+
+
+.filter_by_category {
+	margin: {
+		top: $content-padding / 2;
+	}
+
+	@include clearfix();
+
+	button {
+		float: left;
+
+		color: #fff;
+		background: {
+			color: get_color(filter_faded);
+		}
+
+		margin: {
+			right: $content-padding / 4;
+			bottom: $content-padding / 4;
+		}
+		padding: ($content-padding / 2) $content-padding;
+
+		font: {
+			family: $font_family;
+			weight: bold;
+			size: 110%;
+		}
+		text: {
+			transform: uppercase;
+		}
+
+		&.active {
+			background: {
+				color: get_color(secondary);
+			}
+		}
+	}
+}

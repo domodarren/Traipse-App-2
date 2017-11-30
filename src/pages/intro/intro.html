@@ -1,37 +1,44 @@
 <ion-content>
 	<ion-slides [pager]="false">
 		<ion-slide>
-            <h1 class="light sans bold">Welcome to</h1>
-            <img src="assets/images/logo.png" width="180" height="180" />
-            <p class="light">Get ready for a fun and exciting adventure exploring your world! You can use Traipse (and earn Traipse rewards) a few ways.</p>
-            <button ion-button color="primary" (click)="slides.slideNext()">Next&nbsp;&nbsp;<ion-icon name="ios-arrow-forward"></ion-icon></button>
+			<div role="text">
+	            <h1 class="light sans bold">Welcome to</h1>
+	            <img src="assets/images/logo.png" width="180" height="180" aria-label="Traipse." />
+    	        <p class="light">Get ready for a fun and exciting adventure exploring your world! You can use Traipse (and earn Traipse rewards) a few ways.</p>
+    	    </div>
+            <button ion-button color="primary" (click)="slides.slideNext()" role="button">Next&nbsp;&nbsp;<ion-icon name="ios-arrow-forward" aria-hidden="true"></ion-icon></button>
 		</ion-slide>
 
 		<ion-slide style="background-color: #4cb48a">
-            <img padding-left padding-right src="assets/images/slides/abingdon.jpg" width="200" />
-            <p text-left padding-left padding-right padding-top>First, take one of our curated tours. The app will lead you to each stop on the tour where you’ll learn about the location and get a challenging puzzle to solve. <!-- Some tours have a theme, some just cover a particular neighborhood or area, and others are immersive “mission-based” adventures. --> Many tours include cool locally-owned businesses, where you’ll also unlock discounts. And each tour has a bonus challenge - you’ll get a clue for it after completing each stop.
-            </p>
-            <br />
-            <button ion-button color="dark" (click)="slides.slideNext()">Next&nbsp;&nbsp;<ion-icon name="ios-arrow-forward"></ion-icon></button>
+			<div role="text">
+	            <img padding-left padding-right src="assets/images/slides/abingdon.jpg" width="200" />
+	            <p text-left padding-left padding-right padding-top>First, take one of our curated tours. The app will lead you to each stop on the tour where you’ll learn about the location and get a challenging puzzle to solve. <!-- Some tours have a theme, some just cover a particular neighborhood or area, and others are immersive “mission-based” adventures. --> Many tours include cool locally-owned businesses, where you’ll also unlock discounts. And each tour has a bonus challenge - you’ll get a clue for it after completing each stop.</p>
+	            <br />
+	        </div>
+            <button ion-button color="dark" (click)="slides.slideNext()" role="button">Next&nbsp;&nbsp;<ion-icon name="ios-arrow-forward" aria-hidden="true"></ion-icon></button>
 		</ion-slide>
 
 		<ion-slide style="background-color: #4cb48a">
-            <img padding-left padding-right src="assets/images/slides/suffolk.jpg" width="200" />
-            <p text-left padding-left padding-right padding-top>Second, use the Traipse map to explore stops near you. You can see every nearby Traipse stop, and can pick and choose or try to hit them all! <!-- You’ll still get to do the puzzles and earn rewards, and if you later decide to do a tour, it will reflect your already-completed stops. -->
-            </p>
-            <br />
-            <button ion-button color="dark" (click)="slides.slideNext()">Next&nbsp;&nbsp;<ion-icon name="ios-arrow-forward"></ion-icon></button>
+			<div role="text">
+				<img padding-left padding-right src="assets/images/slides/suffolk.jpg" width="200" />
+				<p text-left padding-left padding-right padding-top>Second, use the Traipse map to explore stops near you. You can see every nearby Traipse stop, and can pick and choose or try to hit them all! <!-- You’ll still get to do the puzzles and earn rewards, and if you later decide to do a tour, it will reflect your already-completed stops. --></p>
+	            <br />
+	        </div>
+            <button ion-button color="dark" (click)="slides.slideNext()" role="button">Next&nbsp;&nbsp;<ion-icon name="ios-arrow-forward" aria-hidden="true"></ion-icon></button>
 		</ion-slide>
 
         <ion-slide>
-            <p class="light" text-left padding>However you use Traipse, there's some important stuff you should be aware of:</p>
-            <ul text-left padding-left no-margin>
-                <li class="light" text-left margin-left>Traipsing NEVER requires you to trespass on private property - so please don’t.</li>
-                <li class="light" text-left margin-left>While you’ll likely get caught up in the fun of Traipsing, you’ll still be in the real world - with other people and things like moving cars. Be safe, and be courteous, especially to participating business owners.</li>
-                <li class="light" text-left margin-left>You’ll find answers to other common questions about Traipse in our FAQ.</li>
-            </ul>
-            <h1 class="light sans bold">Happy Traipsing!</h1>
-            <button ion-button color="primary" (click)="finished()">Get started!</button>
+			<div role="text">
+	            <p class="light" text-left padding>However you use Traipse, there's some important stuff you should be aware of:</p>
+
+				<ul text-left padding-left no-margin>
+					<li class="light" text-left margin-left>Traipsing NEVER requires you to trespass on private property - so please don’t.</li>
+					<li class="light" text-left margin-left>While you’ll likely get caught up in the fun of Traipsing, you’ll still be in the real world - with other people and things like moving cars. Be safe, and be courteous, especially to participating business owners.</li>
+					<li class="light" text-left margin-left>You’ll find answers to other common questions about Traipse in our FAQ.</li>
+				</ul>
+			</div>
+            <h1 class="light sans bold" role="text">Happy Traipsing!</h1>
+            <button ion-button color="primary" (click)="finished()" role="button">Get started!</button>
         </ion-slide>
 	</ion-slides>
 </ion-content>

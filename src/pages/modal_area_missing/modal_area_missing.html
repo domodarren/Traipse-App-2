@@ -1,9 +1,11 @@
 <ion-content padding class="primary">
-	<h3 class="normal_case" padding-top>Oh no! There’s no tours for {{parameters.name}} (yet).</h3>
+	<div role="text">
+		<h3 class="normal_case" padding-top>Oh no! There’s no tours for {{parameters.name}} (yet).</h3>
 
-	<p>Help generate some excitement and request that we add a tour to this city and surrounding areas.</p>
-	<p><strong>And while you’re at it, get your friends and family to help out and vote!</strong></p>
+		<p>Help generate some excitement and request that we add a tour to this city and surrounding areas.</p>
+		<p><strong>And while you’re at it, get your friends and family to help out and vote!</strong></p>
+	</div>
 
-	<button ion-button outline color="primary_dark" full padding (click)="send_tour_request()">Request to add a tour</button>
-	<button ion-button outline color="primary" full padding faded (click)="dismiss()">Cancel</button>
+	<button ion-button outline color="primary_dark" full padding (click)="send_tour_request()" role="button">Request to add a tour</button>
+	<button ion-button outline color="primary" full padding faded (click)="dismiss()" role="button">Cancel</button>
 </ion-content>
