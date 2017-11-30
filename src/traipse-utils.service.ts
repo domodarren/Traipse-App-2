@@ -65,6 +65,43 @@ export class TraipseUtils {
         return this.humanizeNumber(number) + (suffix[(v-20)%10] || suffix[v] || suffix[0]);
     }
 
+    //*** start functions used in custom traipse screens
+    formatDifficulty(difficulty) {
+        let hasMin = (difficulty.min !== null) ? true : false;
+        let hasMax = (difficulty.max !== null) ? true : false;
+
+        if (!hasMin && !hasMax) {
+            return ''; //shouldn't get here
+        } else if (!hasMin) {
+            return 'Difficulty ' + difficulty.max + ' or less';
+        } else if (!hasMax) {
+            return 'Difficulty ' + difficulty.min + ' or greater';
+        } else if (Math.abs(difficulty.max - difficulty.min) == 1) {
+            //has both but only 1 apart
+            return 'Difficulty ' + difficulty.min + ' or ' + difficulty.max;
+        } else {
+            //has both
+            return 'Difficulty from ' + difficulty.min + ' to ' + difficulty.max;
+        }
+    }
+
+    formatDuration(duration) {
+        let hasMin = (duration.min !== null) ? true : false;
+        let hasMax = (duration.max !== null) ? true : false;
+
+        if (!hasMin && !hasMax) {
+            return ''; //shouldn't get here
+        } else if (!hasMin) {
+            return '< ' + this.formatTime(duration.max);
+        } else if (!hasMax) {
+            return '> ' + this.formatTime(duration.min);
+        } else {
+            //has both
+            return this.formatTime(duration.min) + ' - ' + this.formatTime(duration.max);
+        }
+    }
+    //*** end custom traipse screen functions
+
     humanizeNumber(number) {
         //https://stackoverflow.com/questions/40661634/formatting-a-number-to-have-commas-at-every-1000-factor
         return (number).toLocaleString('en');

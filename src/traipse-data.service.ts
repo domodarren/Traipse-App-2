@@ -488,7 +488,7 @@ export class TraipseData {
 
                 let url = this.apiBase + '/social';
                 this.traipseUser.getAuthParams().then((params) => {
-                    params.set('type', shareType);
+                    params.set('share_type', shareType);
                     if(locationId != null) {
                         params.set('location_id', locationId.toString());
                     }
@@ -507,9 +507,9 @@ export class TraipseData {
                         .subscribe(
                             data => {
                                 // success; re-parse update userData
-                                let userData = data.json();
-                                this.parseUserData(userData);
-                                resolve(true);
+                                let rewardData = data.json();
+                                this.parseRewardData(rewardData);
+                                resolve(rewardData);
                             },
                             err => {
                                 console.log('network error logging social share',err);
@@ -768,6 +768,18 @@ export class TraipseData {
                     reject('tour_sync_failed');
                 });
         });
+    }
+
+    private parseRewardData(data: any) {
+        for(let a of this.myAreas) {
+            if(a.id == data.area_id) {
+                a.reward_points = data.reward_points;
+                return;
+            }
+        }
+        // didn't find this area in myAreas, so add it
+        let a = {id: data.area_id, points: 0, reward_points: data.reward_points};
+        this.myAreas.push(a);
     }
 
     private parseUserData(data: any) {

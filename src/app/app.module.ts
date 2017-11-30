@@ -57,8 +57,9 @@ import { AccountPage } from '../pages/account/account';
 import { Login } from '../pages/login/login';
 import { Signup } from '../pages/signup/signup';
 import { TermsPage } from '../pages/terms/terms';
-import { TourCreate } from '../pages/tour_create/tour_create_design';
-import { ModalTourCreate } from '../pages/modal_tour_create/modal_tour_create_design';
+import { TourCreate } from '../pages/tour_create/tour_create';
+import { ModalTourCreate } from '../pages/modal_tour_create/modal_tour_create';
+import { ProfilePage } from '../pages/profile/profile';
 
 declare var require: Function;
 const lf: any = require('localforage');
@@ -88,7 +89,8 @@ const lf: any = require('localforage');
         TermsPage,
         LocalNotificationPage,
 		TourCreate,
-		ModalTourCreate
+        ModalTourCreate,
+        ProfilePage
     ],
     imports: [
         BrowserModule,
@@ -134,7 +136,8 @@ const lf: any = require('localforage');
         TermsPage,
         LocalNotificationPage,
 		TourCreate,
-		ModalTourCreate
+        ModalTourCreate,
+        ProfilePage
     ],
     providers: [
         StatusBar,

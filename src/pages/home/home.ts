@@ -11,6 +11,7 @@ import { Firebase } from '@ionic-native/firebase';
 //tab content
 import { MyJourney } from '../my_journey/my_journey';
 import { NearMe } from '../near_me/near_me';
+import { TourCreate } from '../tour_create/tour_create';
 import { ChooseAreaPage } from '../choose_area/choose_area';
 import { AccountPage } from '../account/account';
 import { IntroPage } from '../intro/intro';
@@ -26,6 +27,7 @@ export class HomePage {
 
     tabMyJourney: any;
     tabNearMe: any;
+    tabTourCreate: any;
     chooseAreaPage: any;
     accountPage: any;
     introPage: any;
@@ -54,6 +56,7 @@ export class HomePage {
     ) {
         this.tabMyJourney = MyJourney;
         this.tabNearMe = NearMe;
+        this.tabTourCreate = TourCreate;
         this.chooseAreaPage = ChooseAreaPage;
         this.accountPage = AccountPage;
         this.introPage = IntroPage;

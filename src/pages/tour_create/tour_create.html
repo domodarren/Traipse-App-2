@@ -9,7 +9,7 @@
 	<div class="tips">Toggle to filter by each category.</div>
 
 	<div class="filter_by_category">
-		<button *ngFor="let item of filter.category" (click)="toggleCategory(item)" [ngClass]="item.active ? 'active' : ''">
+		<button *ngFor="let item of categoryList" (click)="toggleCategory(item)" [ngClass]="categoryClasses[item.id]">
 			<div class="label">{{item.label}}</div>
 		</button>
 	</div>
@@ -24,7 +24,7 @@
 			</ion-col>
 			<ion-col>
 				<button ion-button full (click)="editDuration()" [color]="(filter.duration.min !== null || filter.duration.max !== null) ? 'primary' : 'filter_faded'">
-					<div *ngIf="filter.duration.min !== null || filter.duration.max !== null">{{format_duration(filter.duration)}}</div>
+					<div *ngIf="filter.duration.min !== null || filter.duration.max !== null">{{utils.formatDuration(filter.duration)}}</div>
 					<div *ngIf="filter.duration.min === null && filter.duration.max === null">Limit duration of tour</div>
 				</button>
 			</ion-col>
@@ -64,7 +64,7 @@
 			</ion-col>
 			<ion-col>
 				<button ion-button full (click)="editDifficulty()" [color]="(filter.difficulty.min !== null || filter.difficulty.max !== null) ? 'primary' : 'filter_faded'">
-					<div *ngIf="filter.difficulty.min !== null || filter.difficulty.max !== null">{{format_difficulty(filter.difficulty)}}</div>
+					<div *ngIf="filter.difficulty.min !== null || filter.difficulty.max !== null">{{utils.formatDifficulty(filter.difficulty)}}</div>
 					<div *ngIf="filter.difficulty.min === null && filter.difficulty.max === null">Filter by difficulty</div>
 				</button>
 			</ion-col>
