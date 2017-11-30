@@ -10,7 +10,7 @@
         </ion-buttons>
 
         <div class="tour_header hide_arrow">
-            <div class="label">Currently enjoying</div>
+            <div class="label" aria-hidden="true">Currently enjoying</div>
             <div class="current_area">
                 <ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>
                 {{tour.name_clean}}
@@ -18,14 +18,14 @@
         </div>
 
         <ion-buttons end>
-            <button ion-button icon-only (click)="confirmClose()">
-		        <ion-icon icon-small name="traipse-close" color="text"></ion-icon>
+            <button ion-button icon-only (click)="confirmClose()" role="button">
+		        <ion-icon icon-small name="traipse-close" color="text" aria-label="close"></ion-icon>
 	        </button>
         </ion-buttons>
     </ion-navbar>
 
-    <button ion-button full clear no-padding no-margin color="text" class="stops_list_toggle" (click)="toggleStopList()">
-        <div class="icon_block">
+    <button ion-button full clear no-padding no-margin color="text" class="stops_list_toggle" (click)="toggleStopList()" role="button">
+        <div class="icon_block" aria-hidden="true">
             <ion-icon *ngIf="!showStopsPulldown" name="traipse-arrow-closed" color="text"></ion-icon>
             <ion-icon *ngIf="showStopsPulldown" name="traipse-arrow-opened" color="text"></ion-icon>
         </div>
@@ -33,7 +33,7 @@
     </button>
 
     <div id="score" class="badge_symbol lower in_right">
-        <div class="content">
+        <div class="content" role="text">
             <h1 no-margin>{{utils.humanizeNumber(score)}}</h1>
             <h6 no-margin>Point{{score == 1 ? '' : 's'}}</h6>
         </div>
@@ -42,65 +42,68 @@
 
 <ion-content class="dark no-scroll">
     <div class="map_controls">
-        <ion-icon name="md-refresh" color="dark" (click)="mapRefresh()"></ion-icon>
+        <ion-icon name="md-refresh" color="dark" (click)="mapRefresh()" role="button"></ion-icon>
     </div>
 
-    <agm-map 
-        [usePanning]="true" 
+    <agm-map
+        [usePanning]="true"
         [clickableIcons]="false"
-        [latitude]="lat" 
-        [longitude]="lng" 
-        [(zoom)]="zoom" 
+        [latitude]="lat"
+        [longitude]="lng"
+        [(zoom)]="zoom"
         (zoomChange)="closeSelected()"
         (mapClick)="closeSelected()">
-        <agm-marker 
+        <agm-marker
             iconUrl="assets/images/markers/gpsloc-sm.png"
             [zIndex]="myZIndex"
-            [latitude]="myLat" 
+            [latitude]="myLat"
             [longitude]="myLng">
         </agm-marker><!-- me -->
 
-        <agm-marker 
+        <agm-marker
             [iconUrl]="getSelectedMarker()"
             [zIndex]="myZIndex"
-            [latitude]="selectedStopLat" 
+            [latitude]="selectedStopLat"
             [longitude]="selectedStopLng"
             [visible]="showSelected"
             (markerClick)="selectStop(selectedStop)">
         </agm-marker><!-- selected marker *outside* clusters-->
 
-        <agm-marker-cluster 
+        <agm-marker-cluster
             imagePath="assets/images/markers/m"
             [gridSize]="40"
             [minimumClusterSize]="4"
             [maxZoom]="18">
             <agm-marker *ngFor="let stop of stops"
                 [iconUrl]="getStopMarker(stop.id)"
-                [latitude]="stop.lat" 
+                [latitude]="stop.lat"
                 [longitude]="stop.lng"
                 (markerClick)="selectStopById(stop.id)">
             </agm-marker>
         </agm-marker-cluster>
     </agm-map>
 
-    <ion-list no-lines id="stop_list" class="stops_list pulldown" [ngClass]="{'active': showStopsPulldown}">
+    <ion-list no-lines id="stop_list" class="stops_list pulldown" [ngClass]="{'active': showStopsPulldown}" [attr.aria-hidden]="!showStopsPulldown">
         <br />
         <button ion-item *ngIf="bonusChallenge && !bonusChallenge.disabled" [ngClass]="{'completed':completedStops==0}" (click)="openBonus()">
-            <ion-icon name="traipse-bonus" color="text"></ion-icon>
+            <ion-icon name="traipse-bonus" color="text" aria-hidden="true"></ion-icon>
             <div class="info">Bonus challenge<span *ngIf="completedStops==0"> (locked)</span><span *ngIf="bonusCompleted"> solved!</span></div>
         </button>
         <button ion-item *ngFor="let item of stops; let idx=index" [ngClass]="{'selected':idx == selectedStop && showSelected, 'completed':item.status == 'completed'}" (click)="selectStop(idx)">
-            <ion-icon color="text" *ngIf="item.status != 'completed'">{{idx+1}}</ion-icon>
-            <ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
+            <ion-icon color="text" *ngIf="item.status != 'completed'">{{idx+1}}<span aria-label="."></span></ion-icon>
+            <ion-icon name="traipse-checkmark" color="text" role="text" aria-hidden="true" *ngIf="item.status == 'completed'"></ion-icon>
 
-            <div class="info">{{item.name}}</div>
+            <div class="info">
+            	<span *ngIf="item.status == 'completed'" aria-label="completed."></span>
+            	{{item.name}}
+            </div>
         </button>
     </ion-list>
 
     <div class="map_info " [ngClass]="{'active':showSelected, 'completed':stops[selectedStop].status == 'completed'}">
-        <h5 no-margin class="divider" [ngClass]="stops[selectedStop].status == 'completed' ? 'grey' : 'secondary'">
+        <h5 no-margin class="divider" [ngClass]="stops[selectedStop].status == 'completed' ? 'grey' : 'secondary'" role="text">
             {{(selectedStop + 1)}}
-            <span *ngIf="stops[selectedStop].status == 'completed'" class="addon"> <ion-icon icon-small name="traipse-checkmark"></ion-icon> Completed</span>
+            <span *ngIf="stops[selectedStop].status == 'completed'" class="addon"> <ion-icon icon-small name="traipse-checkmark" aria-hidden="true"></ion-icon> Completed</span>
         </h5>
 
         <div (click)="viewStopDetails(selectedStop)" class="stopDetails">
@@ -115,14 +118,14 @@
             <ion-row>
                 <ion-col>
                     <button ion-button full fill padding no-margin color="background" (click)="confirmClose()">
-                        <ion-icon icon-large name="traipse-close"></ion-icon>
+                        <ion-icon icon-large name="traipse-close" aria-hidden="true"></ion-icon>
                         Leave Tour
                     </button>
                 </ion-col>
                 <ion-col col-6 *ngIf="stops[selectedStop].status == 'completed'">
                     <button ion-button full fill padding no-margin color="secondary" (click)="nextStop()">
                         <div class="label">Next</div>
-                        <ion-icon icon-large name="traipse-arrow-forward"></ion-icon>
+                        <ion-icon icon-large name="traipse-arrow-forward" aria-hidden="true"></ion-icon>
                     </button>
                 </ion-col>
             </ion-row>

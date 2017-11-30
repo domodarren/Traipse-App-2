@@ -1,0 +1,26 @@
+/**************** video ******************/
+
+$video_ratio: 100% * (9 / 16);
+
+.video {
+	position: relative;
+
+	heigth: 0px;
+
+	padding: {
+		bottom: $video_ratio;
+	}
+
+	.video_container {
+		position: absolute;
+		left: 0px;
+		right: 0px;
+		top: 0px;
+		bottom: 0px;
+		z-index: 100;
+
+		background: {
+			color: darken(get_color(background), 5%);
+		}
+	}
+}

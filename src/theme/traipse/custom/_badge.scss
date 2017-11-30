@@ -97,6 +97,15 @@ $wreath_url: url-encode($svg_traipse_wreath);
 			family: $font_family;
 		}
 	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		color: get_color(text);
+	}
 }
 
 .wreath {
