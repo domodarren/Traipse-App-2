@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { ModalController, NavController } from 'ionic-angular';
+import { ModalController, NavController, LoadingController } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseData } from '../../traipse-data.service';
 
 import { ModalTourCreate } from '../modal_tour_create/modal_tour_create';
 
@@ -12,19 +13,19 @@ import { ModalTourCreate } from '../modal_tour_create/modal_tour_create';
 //********************************************
 export class TourCreate {
     tourClass: any = "secondary";
+    
+    // various filter chunk toggles
+    showDurationFilter: boolean = false;
+    showNumStopsFilter: boolean = true;
+    showDistanceFilter: boolean = false;
+    showDifficultyFilter: boolean = true;
+    showOpenFilter: boolean = true;
+    showCompletedStopsFilter: boolean = false;
 
     tourData = [];
 
     // TODO: get this from API...
-    categoryList: any = [
-        {id:1, label: 'Foodie'},
-        {id:2, label: 'Historical'},
-        {id:3, label: 'Restaurant'},
-        {id:4, label: 'Store'},
-        {id:5, label: 'Landmark'},
-    ];
-    categoryClasses: any = {};
-    
+    categoryList: any = [];
 
     // default filter; will be changed by user controls (and maybe prefs in future?)
     filter: any = {
@@ -39,22 +40,53 @@ export class TourCreate {
             max: null
         },
         includeCompletedStops: false, //true/false toggle
-        numberOfStops: 8, 
+        numberOfStops: 0,
         distance: 0 //in miles
     };
 
     constructor(
         private utils: TraipseUtils,
+        private traipseData: TraipseData,
         private navCtrl: NavController,
-        private modalCtrl: ModalController
+        private modalCtrl: ModalController,
+        private loadingCtrl: LoadingController
     ) {
+        this.traipseData.getCategories()
+            .then((cats) => {
+                this.categoryList = cats;
+                for(let cat of this.categoryList) {
+                    cat.selected = true; // add selected flag; start with everything selected
+                    this.filter.categories.push(cat.id);
+                }
+            })
+            .catch((err) => console.log('problem fetching categories',err));
     }
 
-    //*****************
+    ionViewDidLoad() {
+    }
+
+    //figure out matching stops, then show confirmation/refinement modal 
     submit() {
-        //show confirmation/refinement modal
-        let confirmation = this.modalCtrl.create(ModalTourCreate); //, {} add data in real function call
-        confirmation.present();
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Finding stops'
+        });
+        loading.present();
+
+        this.gatherResults().then((stops) => {
+            let data = {
+                locations: stops,
+                tourLength: this.filter.numberOfStops
+            };
+            let confirmation = this.modalCtrl.create(ModalTourCreate, data); //, {} add data in real function call
+            confirmation.present().then(() => loading.dismiss());
+        });
+    }
+
+    // takes the current filter critera and finds matching stops - returns a Promise
+    private gatherResults(): Promise<any> {
+        return new Promise((resolve,reject) => {
+        });
     }
 
     //*****************
@@ -62,11 +94,12 @@ export class TourCreate {
         let idx = this.filter.categories.indexOf(category.id);
         if(idx != -1) {
             this.filter.categories.splice(idx,1);
-            this.categoryClasses[category.id] = "";
+            category.selected = false;
         } else {
             this.filter.categories.push(category.id);
-            this.categoryClasses[category.id] = "active";
+            category.selected = true;
         }
+        console.log('toggled category, now',category);
     }
 
     //*****************

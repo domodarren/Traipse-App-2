@@ -6,38 +6,40 @@ $site_path: '../assets/';
 /**************** colors ******************/
 
 $colors: (
-	//ionic defaults
-	primary: #4cb48a, //#40b4a8,
-	secondary: #be1e2d, //#f85c60,
-	danger: #f85c60,
-	light: #273236,
-	dark: #13191b,
+    //ionic defaults
+    primary: #4cb48a, //#40b4a8,
+    secondary: #be1e2d, //#f85c60,
+    danger: #f85c60,
+    light: #273236,
+    dark: #13191b,
 
-	default: #4cb48a, //same as primary, but used as a backup if no color was specified
+    default: #4cb48a, //same as primary, but used as a backup if no color was specified
 
-	//custom
-	text: #fff,
-	faded: darken(#fff, 60%),
-	selected: lighten(#216598, 20%), //#55bcf9,
-	grey: #828c8b,
-	background: #273236,
-	attention: #faef55, //yellow
+    //custom
+    text: #fff,
+    faded: darken(#fff, 60%),
+    selected: lighten(#216598, 20%), //#55bcf9,
+    grey: #828c8b,
+    background: #273236,
+    attention: #faef55, //yellow
 
-	primary_light: lighten(#4cb48a, 30%),
-	primary_dark: #3d906e, //#30958b,
-	primary_darkest: #1e7169,
-	secondary_light: lighten(#be1e2d, 30%),
-	secondary_dark: #981824, //#bf4145,
+    filter_faded: darken(#fff, 80%),
 
-	stops_list_color: #30958b,
-	stops_list_background: #1e7169,
+    primary_light: lighten(#4cb48a, 30%),
+    primary_dark: #3d906e, //#30958b,
+    primary_darkest: #1e7169,
+    secondary_light: lighten(#be1e2d, 30%),
+    secondary_dark: #981824, //#bf4145,
 
-	form_background: #3c987f, //#36988e,
+    stops_list_color: #30958b,
+    stops_list_background: #1e7169,
 
-	//social
-	facebook: #4469b0,
-	google: #fda629,
-	twitter: #45cbfd
+    form_background: #3c987f, //#36988e,
+
+    //social
+    facebook: #4469b0,
+    google: #fda629,
+    twitter: #45cbfd
 );
 
 
@@ -154,3 +156,4 @@ $menu-wp-background: $menu-background;
 @import 'custom/text';
 @import 'custom/tour_header';
 @import 'custom/tour_list';
+@import 'custom/filter_by_category';

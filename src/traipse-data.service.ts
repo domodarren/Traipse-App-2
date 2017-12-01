@@ -158,6 +158,22 @@ export class TraipseData {
         }
     }
 
+    // gets the categories from the last-loaded blob - these should always be the same across
+    // multiple areas, so it doesn't really matter what the last loaded one was
+    getCategories(): Promise<any> {
+        let areaId = this.getCurrentAreaId();
+        if(!areaId) return Promise.reject('no_current_area');
+
+        if(!this.areaBlobs || !this.areaBlobs[areaId] || this.areasUpdated) {
+            return this.getArea(areaId).then(data => { 
+                return data['categories'];
+            })
+            .catch(this.handleError);
+        } else {
+            return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['categories']));
+        }
+    }
+
     getLocationsForArea(areaId: number): Promise<any[]> {
         if(!this.areaBlobs || !this.areaBlobs[areaId] || this.areasUpdated) {
             return this.getArea(areaId).then(data => {

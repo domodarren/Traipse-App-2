@@ -2,23 +2,24 @@
 	<div role="text">
 		<h2 role="text">Create a tour</h2>
 
-		<p>This is where we tell the user how/why to create a custom tour.</p>
+        <!-- TODO: update this text... -->
+        <p>You can create your own tour, configured to fit your interests and schedule!</p>
 	</div>
 
-	<ion-list-header>Filter by category</ion-list-header>
+    <h5 class="divider">Filter by category</h5>
 	<div class="tips">Toggle to filter by each category.</div>
 
 	<div class="filter_by_category">
-		<button *ngFor="let item of categoryList" (click)="toggleCategory(item)" [ngClass]="categoryClasses[item.id]">
-			<div class="label">{{item.label}}</div>
+		<button class="cat_button" *ngFor="let item of categoryList" (click)="toggleCategory(item)" [ngClass]="item.selected ? 'active' : ''">
+			<div class="label">{{item.name}}</div>
 		</button>
 	</div>
 
-	<ion-list-header>Length of tour</ion-list-header>
+    <h5 class="divider">Length of tour</h5>
 	<div class="tips">Estimated time to compelete the tour.</div>
 
 	<ion-grid full>
-		<ion-row>
+		<ion-row *ngIf="showDurationFilter">
 			<ion-col col-2 *ngIf="filter.duration.min !== null || filter.duration.max !== null">
 				<button ion-button icon-only full color="faded" (click)="resetDuration()" aria-label="reset duration"><ion-icon name="traipse-close" color="background" aria-hidden="true"></ion-icon></button>
 			</ion-col>
@@ -30,19 +31,19 @@
 			</ion-col>
 		</ion-row>
 
-		<ion-row>
-			<ion-col col-2 *ngIf="filter.number_of_stops > 0">
+		<ion-row *ngIf="showNumStopsFilter">
+			<ion-col col-2 *ngIf="filter.numberOfStops > 0">
 				<button ion-button icon-only full color="faded" (click)="resetNumberOfStops()" aria-label="reset number of stops"><ion-icon name="traipse-close" color="background" aria-hidden="true"></ion-icon></button>
 			</ion-col>
 			<ion-col>
-				<button ion-button full (click)="editNumberOfStops()" [color]="(filter.number_of_stops > 0) ? 'primary' : 'filter_faded'">
-					<div *ngIf="filter.number_of_stops > 0"><span aria-label="limit to"></span>{{filter.number_of_stops}} stop{{filter.number_of_stops == 1 ? '' : 's'}}</div>
-					<div *ngIf="filter.number_of_stops == 0">Limit stops in this tour</div>
+				<button ion-button full (click)="editNumberOfStops()" [color]="(filter.numberOfStops > 0) ? 'primary' : 'filter_faded'">
+					<div *ngIf="filter.numberOfStops > 0"><span aria-label="limit to"></span>{{filter.numberOfStops}} stop{{filter.numberOfStops == 1 ? '' : 's'}}</div>
+					<div *ngIf="filter.numberOfStops == 0">Limit stops in this tour</div>
 				</button>
 			</ion-col>
 		</ion-row>
 
-		<ion-row>
+		<ion-row *ngIf="showDistanceFilter">
 			<ion-col col-2 *ngIf="filter.distance > 0">
 				<button ion-button icon-only full color="faded" (click)="resetDistance()" aria-label="reset distance"><ion-icon name="traipse-close" color="background" aria-hidden="true"></ion-icon></button>
 			</ion-col>
@@ -55,10 +56,10 @@
 		</ion-row>
 	</ion-grid>
 
-	<ion-list-header>Filter by stop details</ion-list-header>
+	<h5 class="divider">Filter by stop details</h5>
 
 	<ion-grid full>
-		<ion-row>
+		<ion-row *ngIf="showDifficultyFilter">
 			<ion-col col-2 *ngIf="filter.difficulty.min !== null || filter.difficulty.max !== null">
 				<button ion-button icon-only full color="faded" (click)="resetDifficulty()" aria-label="reset difficulty"><ion-icon name="traipse-close" color="background" aria-hidden="true"></ion-icon></button>
 			</ion-col>
@@ -70,23 +71,24 @@
 			</ion-col>
 		</ion-row>
 
-		<ion-row>
+		<ion-row *ngIf="showOpenFilter">
 			<ion-col col-2 *ngIf="filter.currently_open == true">
 				<button ion-button icon-only full color="faded" (click)="toggleCurrentlyOpen()" aria-label="Switch to return open or closed stops"><ion-icon name="traipse-close" color="background" aria-hidden="true"></ion-icon></button>
 			</ion-col>
 			<ion-col>
-				<button ion-button full (click)="toggleCurrentlyOpen()" [color]="(filter.currently_open == true) ? 'secondary' : 'filter_faded'">
-					Are currently open
+				<button ion-button full (click)="toggleCurrentlyOpen()" [color]="(filter.currentlyOpen == true) ? 'primary' : 'filter_faded'">
+                    <span *ngIf="!filter.currentlyOpen">Any availability</span>
+                    <span *ngIf="filter.currentlyOpen">Only currently open</span>
 				</button>
 			</ion-col>
 		</ion-row>
 
-		<ion-row>
-			<ion-col col-2 *ngIf="filter.include_completed_stops == true">
+		<ion-row *ngIf="showCompletedStopsFilter">
+			<ion-col col-2 *ngIf="filter.includeCompletedStops == true">
 				<button ion-button icon-only full color="faded" (click)="toggleIncludeCompletedStops()" aria-label="Ignore completed stops"><ion-icon name="traipse-close" color="background" aria-hidden="true"></ion-icon></button>
 			</ion-col>
 			<ion-col>
-				<button ion-button full (click)="toggleIncludeCompletedStops()" [color]="(filter.include_completed_stops == true) ? 'secondary' : 'filter_faded'">
+				<button ion-button full (click)="toggleIncludeCompletedStops()" [color]="(filter.includeCompletedStops == true) ? 'secondary' : 'filter_faded'">
 					Include completed stops
 				</button>
 			</ion-col>

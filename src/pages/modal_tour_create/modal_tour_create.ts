@@ -9,7 +9,10 @@ import { TraipseUtils } from '../../traipse-utils.service';
 
 //********************************************
 export class ModalTourCreate {
-	parameters: any;
+    locations: any = {};
+    tourLength: number = 0;
+    totalFound: number = 0;
+    showRandomizeButton: boolean = true;
 
 	constructor(
 		public navCtrl: NavController,
@@ -17,10 +20,24 @@ export class ModalTourCreate {
 		public viewCtrl: ViewController,
         private utils: TraipseUtils,
 	) {
-		this.parameters = params.data;
+		this.locations = this.params.get('locations');
+        this.decorateLocations(this.locations); // add some UI-related stuff
 
-		//supply sample data if not provided (only for design page)
-		if (!params.data.correct_answer) {
+        if(this.locations) {
+            // this the TOTAL # of matching tours
+            this.totalFound = this.locations.length;
+        }
+
+        // this is the user-requested tour length - if shorter than totalFound, 
+        // pick a random set of results from locations
+        this.tourLength = this.params.get('tourLength');
+
+        if(this.tourLength < this.totalFound) {
+            this.randomizeStops();
+        }
+
+
+        /*
 			this.parameters = {
 				'locations': [
 					{'type':'stop', 'name':'The Depot Grille', 'score':0, 'status':'completed', 'checked':false},
@@ -37,7 +54,7 @@ export class ModalTourCreate {
 				'total_found': 30,
 				'showRandomizeButton': true //toggle to show the randomize button (only shown if we find total_found is more than the number of locations displayed)
 			}
-		}
+         */
 	}
 
 	//*****************
@@ -61,35 +78,70 @@ export class ModalTourCreate {
 	}
 
 	//*****************
-	randomizeStops() {
-		//swap out the list of checked stops (keeping the unchecked items at the top of the array)
+	private randomizeStops() {
+        // items that are 'selected' are actually displayed and selected for inclusion in the tour. 
+        // items that are NOT 'checked' have been de-selected by the user, and not displaying/including 
+        // them is preferred - though they can be actually picked if the user unchecks more stops 
+        // than the desired tour length.
+        //
+        // when data is loaded from the intial custom tour screen, all locations will be selected AND
+        // checked. this function will de-select as many as necessary to come in under the tourLength
+        // parameter (the user-specified length).
+        
+        let checked = [];
+        let unchecked = [];
 
-		//remove checked items from the list (keep track to make sure we don't add these back in unless we have to. example: we only have 12 found, saved 5, and need 5 - going to need to reshow at least 3 of the previous stops)
+        // first, randomize the order of the locations array - changes the order of everything. 
+        // after that we'll preferentially set the 'selected' flags to favor checked items 
+        // (no matter what the master array order).
+        this.utils.shuffleArray(this.locations);
 
-		//find new random stops and append to the bottom of the list
+        // split the locations list into 'checked' and 'unchecked' buckets
+        for(let loc of this.locations) {
+            if(loc.checked) {
+                checked.push(loc);
+            } else {
+                unchecked.push(loc);
+            }
+        }
+
+        // select/unselect elements up to tourLength
+        let selected = 0;
+        for(let loc of checked) {
+            if(selected < this.tourLength) {
+                loc.selected = true;
+                selected++;
+            } else {
+                loc.selected = false;
+            }
+        }
+        for(let loc of unchecked) {
+            if(selected < this.tourLength) {
+                loc.selected = true;
+                selected++;
+            } else {
+                loc.selected = false;
+            }
+        }
+
+        // sort checked items before unchecked items in the array
+        this.locations.sort((a,b) => {
+            if( (a.checked && b.checked) || (!a.checked && !b.checked) ) {
+                return 0;
+            } else if(a.checked && !b.checked) {
+                return -1;
+            } else {
+                return 1;
+            }
+        });
 	}
 
-	//*****************
-	//need to make this a global function to avoid copy/pasting into each .ts file
-	format_time(time) {
-		//round to nearest 15 minute mark
-		time = Math.round(time / 15) * 15;
+    private decorateLocations(locations: any) {
+        for(let loc of locations) {
+            loc.checked = true; // all included by default; randomize will knock
+                                // some out (later) if there are more than desired
+            loc.selected = true; 
+        }
+    }
 
-		var label = '';
-
-		var hours = time / 60; //Math.floor(time / 60);
-		var minutes = (time % 60); //ignore any hours
-
-		if (hours >= 1) {
-			//hours
-			label = "" + hours + ' hour';
-			label += (hours == 1) ? '' : 's';
-		} else {
-			//minutes
-			label = "" + minutes + ' minute';
-			label += (minutes == 1) ? '' : 's';
-		}
-
-		return label;
-	}
 }
