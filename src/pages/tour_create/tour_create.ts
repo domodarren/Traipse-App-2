@@ -1,9 +1,15 @@
 import { Component } from '@angular/core';
 import { ModalController, NavController, LoadingController } from 'ionic-angular';
+
+import { MapsAPILoader } from '@agm/core';
+
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
+import { TraipseGeo } from '../../traipse-geo.service';
 
 import { ModalTourCreate } from '../modal_tour_create/modal_tour_create';
+
+declare var google: any;
 
 @Component({
     selector: 'page-tour_create',
@@ -22,7 +28,9 @@ export class TourCreate {
     showOpenFilter: boolean = true;
     showCompletedStopsFilter: boolean = false;
 
-    tourData = [];
+    defaultNumStops: number = 10;
+    allowedNumStops: Array<number> = [3,5,10,15,20];
+    difficultyRange: Array<number> = [1,2,3,4,5,0];//this is the order they'll show up in the UI
 
     // TODO: get this from API...
     categoryList: any = [];
@@ -31,16 +39,13 @@ export class TourCreate {
     filter: any = {
         categories: [],
         currentlyOpen: false, //true/false toggle
-        difficulty: {
-            min: null, //null if not set, otherwise 1-5
-            max: null
-        },
+        difficulty: [0], // array of indiviual values from buttons
         duration: {
             min: null,
             max: null
         },
         includeCompletedStops: false, //true/false toggle
-        numberOfStops: 0,
+        numberOfStops: 10,
         distance: 0 //in miles
     };
 
@@ -49,7 +54,9 @@ export class TourCreate {
         private traipseData: TraipseData,
         private navCtrl: NavController,
         private modalCtrl: ModalController,
-        private loadingCtrl: LoadingController
+        private loadingCtrl: LoadingController,
+        private mapsLoader: MapsAPILoader,
+        private traipseGeo: TraipseGeo
     ) {
         this.traipseData.getCategories()
             .then((cats) => {
@@ -73,19 +80,97 @@ export class TourCreate {
         });
         loading.present();
 
-        this.gatherResults().then((stops) => {
-            let data = {
-                locations: stops,
-                tourLength: this.filter.numberOfStops
-            };
-            let confirmation = this.modalCtrl.create(ModalTourCreate, data); //, {} add data in real function call
-            confirmation.present().then(() => loading.dismiss());
+        this.traipseGeo.getPosition().then((position) => { 
+            console.log('traipseGeo reported current pos',position);
+            this.gatherResults().then((stops) => {
+                let data = {
+                    startingLocation: position, //TODO: address input
+                    locations: stops,
+                    tourLength: (this.filter.numberOfStops > 0) ? this.filter.numberOfStops : this.defaultNumStops
+                };
+                let confirmation = this.modalCtrl.create(ModalTourCreate, data); 
+                confirmation.present().then(() => loading.dismiss());
+            });
         });
     }
 
     // takes the current filter critera and finds matching stops - returns a Promise
     private gatherResults(): Promise<any> {
         return new Promise((resolve,reject) => {
+            console.log('custom traipse filter',this.filter);
+
+            let resultStops = [];
+            //start with ALL stops in this tour
+            this.traipseData.getLocationsForArea(this.traipseData.getCurrentAreaId())
+                .then((locations) => {
+                    let solvedChallenges = this.traipseData.getSolvedChallenges();
+                    for(let loc of locations) {
+                        // first check open status; if user is requesting only open stops, we might be able
+                        // to throw it out right away, and if not we'll need this to determine which
+                        // challenge to check anyway
+                        let isOpen = this.utils.isStopOpen(loc);
+                        if(!isOpen && this.filter.currentlyOpen) {
+                            continue;
+                        }
+
+                        // figure out which challenge we should be looking at
+                        let challenge: any = null;
+                        if(loc.challenges.length == 1) {
+                            // only one choice...
+                            challenge = loc.challenges[0];
+                        } else {
+                            for(let chal of loc.challenges) {
+                                if(isOpen && chal.interior && chal.primary) {
+                                    challenge = chal;
+                                    break;
+                                }
+                                if(!isOpen && chal.interior) {
+                                    continue;
+                                }
+                                if(chal.primary) {
+                                    // if we got here, the interior filters didn't skip it so it 
+                                    // must be the right one
+                                    challenge = chal;
+                                    break;
+                                } else {
+                                    // store this for now, but we'll also loop through again
+                                    // and it might get replaced by a primary challenge
+                                    challenge = chal;
+                                }
+                            }
+                        }
+                        if(challenge == null) {
+                            console.log('PROBLEM finding a working challenge for stop',loc.id,'when trying to make a tour! skipping it...');
+                            continue;
+                        }
+
+                        // skip this stop if challenge difficulty is outside requested range
+                        if(this.filter.difficulty.indexOf(0) == -1) {
+                            let minFilter = Math.min(...this.filter.difficulty);
+                            let maxFilter = Math.max(...this.filter.difficulty);
+                            if( minFilter > challenge.difficulty ) {
+                                continue;
+                            }
+                            if( maxFilter < challenge.difficulty ) {
+                                continue;
+                            }
+                        }
+
+                        // skip it if only uncompleted stops is requested, and we've done this one
+                        if(solvedChallenges.indexOf(challenge.id) > -1 && !this.filter.includeCompletedStops) {
+                            continue;
+                        }
+
+                        // we've passed all the (implemented) filters, so keep this stop
+                        resultStops.push(loc);
+                    }
+
+                    resolve(resultStops);
+                })
+                .catch((err) => {
+                    console.log('error getting locations!',err);
+                    reject(err);
+                });
         });
     }
 
@@ -99,7 +184,6 @@ export class TourCreate {
             this.filter.categories.push(category.id);
             category.selected = true;
         }
-        console.log('toggled category, now',category);
     }
 
     //*****************
@@ -142,13 +226,70 @@ export class TourCreate {
     }
 
     //*****************
-    editNumberOfStops() {
-        this.filter.numberOfStops = 10;
+    setNumStops(num) {
+        this.filter.numberOfStops = num;
+    }
+
+    toggleDifficulty(num) {
+        if(num == 0) {
+            // clear everything else
+            this.filter.difficulty = [0];
+        } else {
+            let idx;
+            
+            // make sure 0 (any) is removed from the array
+            idx = this.filter.difficulty.indexOf(0);
+            if(idx > -1) {
+                this.filter.difficulty.splice(idx,1);
+            }
+
+            // update other values
+            idx = this.filter.difficulty.indexOf(num);
+            let min = Math.min(...this.filter.difficulty);
+            let max = Math.max(...this.filter.difficulty);
+            // fill in for NaN values...
+            if(isNaN(min) || !isFinite(min)) min = num;
+            if(isNaN(max) || !isFinite(max)) max = num;
+
+            console.log(min,max);
+
+            if(idx != -1) {
+                //this.filter.difficulty.splice(idx,1);
+                if(num >= min && (max-num > num-min)) {
+                    min = num;
+                } else if(num <= max && (max-num < num-min)) {
+                    max = num;
+                } else if(max-num == num-min) {
+                    //assume high side
+                    min = num+1;
+                }
+            } else {
+                //this.filter.difficulty.push(num);
+                if(num > max) { 
+                    max = num;
+                } else if(num < min) {
+                    min = num;
+                } else {
+                    if(max-num < num-min) {
+                        max = num;
+                    } else {
+                        min = num;
+                    }
+                } 
+            }
+            
+            // we want the array to run from min to max (inclusive), so clear and fill in 
+            // missing vals
+            this.filter.difficulty = [];
+            for(let i=min; i <= max; i++) {
+                this.filter.difficulty.push(i);
+            }
+        }
     }
 
     //*****************
     resetNumberOfStops() {
-        this.filter.numberOfStops = 0;
+        this.filter.numberOfStops = this.defaultNumStops;
     }
 
     //*****************

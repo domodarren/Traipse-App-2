@@ -416,5 +416,38 @@ export class TraipseUtils {
             [array[i], array[j]] = [array[j], array[i]];
         }
     }
+
+    // given a location object, parse the availability info and decide if it's open now (or at a requested time)
+    // args: (required) location, (optional) JS Date object of the time to check
+    isStopOpen(loc: any, requestedTime: Date = null) {
+        // first make sure availability data exists...if it does, assumed to always be available
+        if(!loc.availability) {
+            return true;
+        }
+
+        if(requestedTime == null) {
+            requestedTime = new Date();
+        }
+
+        let day = requestedTime.getDay();
+        let hour = requestedTime.getHours();
+        let min = requestedTime.getMinutes();
+
+        for(let avail of loc.availability) {
+            if(avail[0] == day) {
+                let startHr = parseInt(avail[1].split(':')[0]);
+                let startMin = parseInt(avail[1].split(':')[1]);
+                let endHr = parseInt(avail[2].split(':')[0]);
+                let endMin = parseInt(avail[2].split(':')[1]);
+
+                if((startHr <= hour && endHr >= hour) && (startMin <= min && endMin > min)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     
 }
