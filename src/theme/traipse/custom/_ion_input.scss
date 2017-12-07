@@ -30,4 +30,21 @@ ion-input[type="password"] {
 	}
 
 	border: 2px solid get_color(primary_light) !important;
+
 }
+
+.input_custom_tour {
+	width: auto !important; //stretch full width
+
+    margin: {
+		top: $content-padding / 2;
+        right: $content-padding / 4;
+        bottom: $content-padding / 4;
+    }
+
+	background-color: get_color(filter_faded);
+	color: get_color(text);
+
+	border: 2px solid get_color(primary_light) !important;
+}
+

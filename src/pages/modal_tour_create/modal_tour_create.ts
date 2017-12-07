@@ -19,6 +19,7 @@ export class ModalTourCreate {
     showRandomizeButton: boolean = true;
 
     startingLocation: any = true;
+    codedAddress: string = '';
 
 	constructor(
 		public navCtrl: NavController,
@@ -40,6 +41,9 @@ export class ModalTourCreate {
         this.tourLength = this.params.get('tourLength');
 
         this.startingLocation = this.params.get('startingLocation');
+        if(this.params.get('codedAddress')) {
+            this.codedAddress = this.params.get('codedAddress');
+        }
 
         if(this.tourLength < this.totalFound) {
             this.stopsRequested = this.tourLength;

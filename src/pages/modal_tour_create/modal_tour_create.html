@@ -2,6 +2,8 @@
 	<h3 class="divider light secondary large" role="alert">Found {{totalFound}} stop{{totalFound == 1 ? '' : 's'}}</h3>
 	<h5 class="light" no-margin>{{tourLength}} stop{{tourLength == 1 ? '' : 's'}} in this tour</h5>
     <h6 *ngIf="stopsRequested > tourLength" class="light" no-margin>out of {{stopsRequested}} stops requested</h6>
+    <h6 *ngIf="codedAddress.length > 0" class="light" no-margin>starting from {{codedAddress}}</h6>
+    <h6 *ngIf="!(codedAddress.length > 0)" class="light" no-margin>starting from your current location</h6>
 
 	<ion-list class="stops_list" margin-top *ngIf="locations.length > 0">
         <ng-template ngFor let-loc [ngForOf]="locations">

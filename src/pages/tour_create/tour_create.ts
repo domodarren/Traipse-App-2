@@ -32,6 +32,10 @@ export class TourCreate {
     allowedNumStops: Array<number> = [3,5,10,15,20];
     difficultyRange: Array<number> = [1,2,3,4,5,0];//this is the order they'll show up in the UI
 
+    startFromHere: boolean = true;
+    startingAddress: string = '';
+    addressError: string = '';
+
     // TODO: get this from API...
     categoryList: any = [];
 
@@ -74,26 +78,73 @@ export class TourCreate {
 
     //figure out matching stops, then show confirmation/refinement modal 
     submit() {
+        this.addressError = '';
+
         let loading = this.loadingCtrl.create({
             spinner: 'dots',
             content: 'Finding stops'
         });
         loading.present();
 
-        this.traipseGeo.getPosition().then((position) => { 
-            console.log('traipseGeo reported current pos',position);
+        this.getStartPos().then((position) => { 
+            console.log('getStartPos reported current pos',position);
             this.gatherResults().then((stops) => {
-                let data = {
+                let data:any = {
                     startingLocation: position, //TODO: address input
                     locations: stops,
                     tourLength: (this.filter.numberOfStops > 0) ? this.filter.numberOfStops : this.defaultNumStops
                 };
+                if(position.formatted_address) {
+                    data.codedAddress = position.formatted_address;
+                }
                 let confirmation = this.modalCtrl.create(ModalTourCreate, data); 
                 confirmation.present().then(() => loading.dismiss());
             });
+        }).catch((err) => {
+            console.log('probably got an address formatting error');
+            this.addressError = 'Couldn\'t find that address!';
+            loading.dismiss();
         });
     }
 
+    // either gets your current position, or makes a google Geocoder API call
+    private getStartPos() {
+        return new Promise((resolve,reject) => {
+            if(this.startFromHere) {
+                this.traipseGeo.getPosition().then((position) => { 
+                    resolve(position);
+                });
+            } else {
+                if(this.startingAddress == '') {
+                    // no real address provided
+                    reject('no_address');
+                    return;
+                }
+
+                this.mapsLoader.load().then(() => {
+                    console.log('google maps lib loaded!');
+                    let geocoder = new google.maps.Geocoder();
+                    geocoder.geocode({address: this.startingAddress}, (results,status) => {
+                        if(status == google.maps.GeocoderStatus.OK) {
+                            console.log(results);
+
+                            let coords: any = {
+                                coords: {
+                                    latitude: results[0].geometry.location.lat,
+                                    longitude: results[0].geometry.location.lng
+                                },
+                                formatted_address: results[0].formatted_address
+                            };
+                            resolve(coords);
+                        } else {
+                            console.log('geocoder error: ',results,'--status: ',status);
+                            reject('geocoder_error');
+                        }
+                    });
+                });
+            }
+        });
+    }
     // takes the current filter critera and finds matching stops - returns a Promise
     private gatherResults(): Promise<any> {
         return new Promise((resolve,reject) => {
@@ -175,6 +226,16 @@ export class TourCreate {
     }
 
     //*****************
+    doStartFromHere() {
+        this.startFromHere = true;
+        console.log(this.startFromHere);
+    }
+
+    doStartFromAddress() {
+        this.startFromHere = false;
+        console.log(this.startFromHere);
+    }
+
     toggleCategory(category) {
         let idx = this.filter.categories.indexOf(category.id);
         if(idx != -1) {

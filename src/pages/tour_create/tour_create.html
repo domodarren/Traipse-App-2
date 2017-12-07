@@ -6,6 +6,27 @@
         <p>You can create your own tour, configured to fit your interests and schedule!</p>
     </div>
 
+    <h5 class="divider">Starting location</h5>
+    <div class="tips">Where do you want to start your tour?</div>
+    <div class="filter_by_category">
+        <button class="cat_button" (click)="doStartFromHere()" [ngClass]="startFromHere ? 'active' : ''">
+            <div class="label">
+                My current location
+            </div>
+        </button>
+        <button class="cat_button" (click)="doStartFromAddress()" [ngClass]="!startFromHere ? 'active' : ''">
+            <div class="label">
+                Specify an address
+            </div>
+        </button>
+    </div>
+    <ion-input *ngIf="!startFromHere" class="input_custom_tour" type="text" name="startAddressInput" [(ngModel)]="startingAddress"></ion-input>
+    <div *ngIf="addressError.length > 0" class="filter_by_category">
+        <div class="address_error">
+            {{addressError}}
+        </div>
+    </div>
+
     <h5 class="divider">Filter by category</h5>
     <div class="tips">Toggle to filter by each category. Note, if you want to include uncategorized stops, de-select all categories.</div>
 
