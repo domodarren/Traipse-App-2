@@ -1,7 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, LoadingController } from 'ionic-angular';
+import { TraipseUser } from '../../traipse-user.service';
 import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseData } from '../../traipse-data.service';
 import { HaversineService, GeoCoord } from 'ng2-haversine';
+import { TourPage } from '../tour/tour';
+
+declare var navigator: any;
 
 @Component({
 	selector: 'modal-tour_create',
@@ -14,18 +19,23 @@ export class ModalTourCreate {
 
     locations: any = {};
     stopsRequested: number = 0;
+    categories: Array<number> = [];
     tourLength: number = 0;
     totalFound: number = 0;
-    showRandomizeButton: boolean = true;
+
+    showSwapButton: boolean = true;
 
     startingLocation: any = true;
     codedAddress: string = '';
 
 	constructor(
-		public navCtrl: NavController,
-		public params: NavParams,
-		public viewCtrl: ViewController,
+		private navCtrl: NavController,
+		private params: NavParams,
+		private viewCtrl: ViewController,
+		private loadingCtrl: LoadingController,
         private utils: TraipseUtils,
+        private traipseData: TraipseData,
+        private traipseUser: TraipseUser,
         private hvService: HaversineService
 	) {
 		this.locations = this.params.get('locations');
@@ -36,8 +46,10 @@ export class ModalTourCreate {
             this.totalFound = this.locations.length;
         }
 
+        this.categories = this.params.get('categories');
+
         // this is the user-requested tour length - if shorter than totalFound, 
-        // pick a random set of results from locations
+        // we'll pick a subset of results from locations
         this.tourLength = this.params.get('tourLength');
 
         this.startingLocation = this.params.get('startingLocation');
@@ -49,8 +61,10 @@ export class ModalTourCreate {
             this.stopsRequested = this.tourLength;
             this.sortByDistance();
         } else {
+            this.showSwapButton = false;
             this.stopsRequested = this.tourLength;
             this.tourLength = this.totalFound; //<= so the max # stops we can have is totalFound
+            this.sortByDistance(); //still want to distance-order them
         }
 	}
 
@@ -66,8 +80,49 @@ export class ModalTourCreate {
 
 	//*****************
 	save() {
-		this.viewCtrl.dismiss();
+        // get all the checked stops
+        let selectedStops = this.locations.filter((elem,idx,array) => {
+            return elem.checked;
+        });
+
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Creating your tour'
+        });
+        loading.present();
+
+        /*
+        let name = this.traipseUser.getName();
+        if(name) {
+            name = name + '\'s ';
+        }
+        name = (name)?name:'' +'custom tour at '+this.utils.friendlyTimestamp();
+         */
+
+        this.traipseData.createCustomTraipse(selectedStops, this.categories)
+            .then((newTour) => {
+                console.log('created custom traipse:',newTour);
+                loading.dismiss();
+                this.startCustomTraipse(newTour.id);
+            })
+            .catch((err) => {
+                console.log('error creating custom traipse!',err);
+                loading.dismiss();
+            });
 	}
+
+    startCustomTraipse(id: number) {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Starting tour'
+        });
+        loading.present();
+
+        this.navCtrl.popToRoot();
+        this.navCtrl.push(TourPage, {
+            customId: id
+        }).then(() => loading.dismiss());
+    }
 
 	//*****************
 	toggleStop(loc) {

@@ -1,4 +1,16 @@
 <ion-content padding class="dark">
+    <div role="text" *ngIf="!canDoCustomTraipse">
+        <h2 role="text">Create a tour</h2>
+        <p>Sorry, this Traipse area doesn't support custom Traipse tours yet. Please check back soon!</p>
+    </div>
+
+    <div role="text" *ngIf="!loggedIn && canDoCustomTraipse">
+        <h2 role="text">Log in</h2>
+        <p>You need to log in before creating custom Traipse tours!</p>
+	    <button ion-button full color="primary" (click)="showAccount()">Log in or sign up</button>
+    </div>
+
+    <span *ngIf="loggedIn && canDoCustomTraipse">
     <div role="text">
         <h2 role="text">Create a tour</h2>
 
@@ -28,7 +40,7 @@
     </div>
 
     <h5 class="divider">Filter by category</h5>
-    <div class="tips">Toggle to filter by each category. Note, if you want to include uncategorized stops, de-select all categories.</div>
+    <div class="tips">Toggle to filter by each category. If no categories are selected, results will not be filtered by category.</div>
 
     <div class="filter_by_category">
         <button class="cat_button" *ngFor="let item of categoryList" (click)="toggleCategory(item)" [ngClass]="item.selected ? 'active' : ''">
@@ -117,6 +129,7 @@
         </button>
     </div>
 
+    <h6 *ngIf="showOpenFilter" class="divider">Availability</h6>
     <ion-grid full>
         <ion-row *ngIf="showOpenFilter">
             <ion-col col-2 *ngIf="filter.currently_open == true">
@@ -141,6 +154,7 @@
             </ion-col>
         </ion-row>
     </ion-grid>
+    </span>
 </ion-content>
 
 <ion-footer>

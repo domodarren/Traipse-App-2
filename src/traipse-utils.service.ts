@@ -6,6 +6,8 @@ import { TraipseData } from './traipse-data.service';
 
 import { EnvVariables } from './app/environments/environments.token';
 
+declare var navigator: any;
+
 @Injectable()
 export class TraipseUtils {
     constructor(
@@ -447,6 +449,19 @@ export class TraipseUtils {
         }
 
         return false;
+    }
+
+    // make up a friendly-looking date/time stamp, hopefully in the user's locale
+    friendlyTimestamp(): string {
+        let locale;
+        if(navigator && navigator.language) {
+            locale = navigator.language;
+        } else {
+            locale = 'en-US';
+            console.log('friendlyTimestamp warning, couldn\'t figure out locale so using default');
+        }
+        let d = new Date();
+        return d.toLocaleString(locale, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
     }
 
     

@@ -45,6 +45,8 @@ export class TraipseData {
     visitedStops: Array<any> = [];
     startedTours: Array<any> = [];
     myAreas: Array<any> = [];
+    
+    customTraipses: Array<any> = [];
 
     currentBonusChallenge: any = null; //temporary storage area
 
@@ -110,8 +112,10 @@ export class TraipseData {
     // updates the currentArea Observable, which basically acts
     // as a message bus to inform any interested views about changes to
     // the current area...
-    setCurrentArea(areaId: number): void {
-        if(!this.areas || !this.areas['all']) return;
+    // 
+    // returns the selected area object
+    setCurrentArea(areaId: number): any {
+        if(!this.areas || !this.areas['all']) return null;
 
         if(areaId == -1) {
             // do a fake value
@@ -129,10 +133,17 @@ export class TraipseData {
         }
         this.currentArea.next(this.currentAreaObj);
         this.updateGeoNotify();
+
+        return this.cloneData(this.currentAreaObj);
     }
 
     getCurrentArea(): Observable<any> {
         return this.currentArea.asObservable();
+    }
+
+    // return the current area object synchronously - note, can return null!
+    getCurrentAreaSync(): any {
+        return this.cloneData(this.currentAreaObj);
     }
 
     getCurrentAreaId(): number {
@@ -224,6 +235,18 @@ export class TraipseData {
         .catch(this.handleError);
     }
 
+    getCustomTraipse(traipseId: number): Promise<any> {
+        return new Promise((resolve,reject) => {
+            for(let ct of this.customTraipses) {
+                if(ct.id == traipseId) {
+                    resolve(this.cloneData(ct));
+                    return;
+                } 
+            }
+            reject('no_such_custom_traipse');
+        });
+    }
+
     getAreaMeta(id: number): Promise<any> {
         return this.getAreas().then(data => {
             for(let a of data['all']) {
@@ -295,6 +318,52 @@ export class TraipseData {
                     lf.setItem('cached_startedTours', this.startedTours);
                 });
         }
+    }
+
+    createCustomTraipse(stops: Array<any>, categories: Array<number> = [], name: string = null, desc: string = null): Promise<any> {
+        return new Promise((resolve,reject) => {
+            if(!stops || stops.length == 0) {
+                reject('bad_args');
+                return;
+            }
+
+            this.traipseUser.isLoggedIn().then((status) => {
+                if(!status) {
+                    reject('login_required');
+                    return;
+                }
+                let saveUrl = this.apiBase + '/custom_traipse';
+
+                this.traipseUser.getAuthParams().then((params) => {
+                    params.set('area_id',this.getCurrentAreaId().toString());
+                    if(name) {
+                        params.set('name',name);
+                    }
+                    if(desc) {
+                        params.set('description',desc);
+                    }
+                    let stopIds = stops.map((stop) => stop.id);
+                    let postData = params.toString() + '&' + this.utils.postArrayString('location_ids',stopIds);
+                    if(categories.length > 0) {
+                        postData = postData + '&' + this.utils.postArrayString('category_ids',categories);
+                    }
+
+                    this.http
+                        .post(saveUrl,postData, { headers: this.utils.postHeaders() })
+                        .subscribe(
+                            (data) => {
+                                let out = data.json()['custom_traipse'];
+                                this.customTraipses.push(out);
+                                resolve(this.cloneData(out));
+                            },
+                            (err) => {
+                                console.log('error creating custom traipse!',err);
+                                reject(err);
+                            }
+                        );
+                });
+            });
+        });
     }
 
     visitStop(stopId: number) {
@@ -808,6 +877,7 @@ export class TraipseData {
         let locations = data['myData']['locations'];
         let tours = data['myData']['tours'];
         let areas = data['myData']['user_areas'];
+        let customTraipses = data['myData']['custom_traipses'];
         
         // make objects for inserting into our local arrays
         for(let id of challenges) {
@@ -843,6 +913,15 @@ export class TraipseData {
             let a = {id: area.area_id, points: area.points, reward_points: area.reward_points};
             this.myAreas.push(a);
         }
+        for(let ct of customTraipses) {
+            // traipses we created in this session might already be in the array, so don't
+            // duplicate
+            if(this.customTraipses.map((t) => t.id).indexOf(ct.id) != -1) {
+                continue;
+            }
+            this.customTraipses.push(ct);
+        }
+        //TODO: save updated arrays to localstorage?? 
     }
 
     private hasSolvedChallenge(challengeId: number): boolean {

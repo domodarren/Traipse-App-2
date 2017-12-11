@@ -3,11 +3,13 @@ import { ModalController, NavController, LoadingController } from 'ionic-angular
 
 import { MapsAPILoader } from '@agm/core';
 
+import { TraipseUser } from '../../traipse-user.service';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseGeo } from '../../traipse-geo.service';
 
 import { ModalTourCreate } from '../modal_tour_create/modal_tour_create';
+import { AccountPage } from '../account/account';
 
 declare var google: any;
 
@@ -36,6 +38,9 @@ export class TourCreate {
     startingAddress: string = '';
     addressError: string = '';
 
+    loggedIn: boolean = false;
+    canDoCustomTraipse: boolean = true;
+
     // TODO: get this from API...
     categoryList: any = [];
 
@@ -60,20 +65,40 @@ export class TourCreate {
         private modalCtrl: ModalController,
         private loadingCtrl: LoadingController,
         private mapsLoader: MapsAPILoader,
-        private traipseGeo: TraipseGeo
+        private traipseGeo: TraipseGeo,
+        private traipseUser: TraipseUser
     ) {
         this.traipseData.getCategories()
             .then((cats) => {
                 this.categoryList = cats;
                 for(let cat of this.categoryList) {
-                    cat.selected = true; // add selected flag; start with everything selected
-                    this.filter.categories.push(cat.id);
+                    cat.selected = false; // add selected flag; start with nothing selected
                 }
             })
             .catch((err) => console.log('problem fetching categories',err));
     }
 
-    ionViewDidLoad() {
+    ionViewWillEnter() {
+        this.traipseUser.isLoggedIn().then((status) => {
+            this.loggedIn = status;
+        });
+        
+        // check # of stop options against the minimum size tour we can create,
+        // and eliminate any options that won't work
+        let area = this.traipseData.getCurrentAreaSync();
+        if(area['num_custom_challenges'] == 0) {
+            this.canDoCustomTraipse = false;
+        } else {
+            this.canDoCustomTraipse = true;
+        }
+        console.log('custom traipse status:',this.canDoCustomTraipse);
+        if(!area['min_custom_traipse_locations']) {
+            area['min_custom_traipse_locations'] = 1;
+        }
+        this.allowedNumStops = this.allowedNumStops.filter((elem,idx,array) => {
+            return (elem >= area['min_custom_traipse_locations']);
+        });
+
     }
 
     //figure out matching stops, then show confirmation/refinement modal 
@@ -89,13 +114,14 @@ export class TourCreate {
         this.getStartPos().then((position) => { 
             console.log('getStartPos reported current pos',position);
             this.gatherResults().then((stops) => {
-                let data:any = {
+                let data: any = {
                     startingLocation: position, //TODO: address input
                     locations: stops,
+                    categories: this.filter.categories,
                     tourLength: (this.filter.numberOfStops > 0) ? this.filter.numberOfStops : this.defaultNumStops
                 };
-                if(position.formatted_address) {
-                    data.codedAddress = position.formatted_address;
+                if(position['formatted_address']) {
+                    data.codedAddress = position['formatted_address'];
                 }
                 let confirmation = this.modalCtrl.create(ModalTourCreate, data); 
                 confirmation.present().then(() => loading.dismiss());
@@ -195,8 +221,13 @@ export class TourCreate {
                             continue;
                         }
 
+                        // skip it if only uncompleted stops is requested, and we've done this one
+                        if(solvedChallenges.indexOf(challenge.id) > -1 && !this.filter.includeCompletedStops) {
+                            continue;
+                        }
+
                         // skip this stop if challenge difficulty is outside requested range
-                        if(this.filter.difficulty.indexOf(0) == -1) {
+                        if(this.filter.difficulty.indexOf(0) == -1 && this.filter.difficulty.length > 0) {
                             let minFilter = Math.min(...this.filter.difficulty);
                             let maxFilter = Math.max(...this.filter.difficulty);
                             if( minFilter > challenge.difficulty ) {
@@ -205,11 +236,6 @@ export class TourCreate {
                             if( maxFilter < challenge.difficulty ) {
                                 continue;
                             }
-                        }
-
-                        // skip it if only uncompleted stops is requested, and we've done this one
-                        if(solvedChallenges.indexOf(challenge.id) > -1 && !this.filter.includeCompletedStops) {
-                            continue;
                         }
 
                         // we've passed all the (implemented) filters, so keep this stop
@@ -358,4 +384,7 @@ export class TourCreate {
         this.filter.includeCompletedStops = !this.filter.includeCompletedStops;
     }
 
+    showAccount() {
+        this.navCtrl.parent.parent.push(AccountPage);
+    }
 }

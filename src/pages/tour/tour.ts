@@ -25,6 +25,7 @@ export class TourPage {
 
     currentTour: any;
     tourId: number;
+    isCustomTour: boolean = false;
 
     tour: any;
     locations: Array<any>;
@@ -84,17 +85,24 @@ export class TourPage {
 
         if(typeof navParams.get('id') == 'number') {
             this.tourId = navParams.get('id');
+            this.isCustomTour = false;
             console.log('tour id',this.tourId);
+        } else if(typeof navParams.get('customId') == 'number') {
+            this.isCustomTour = true;
+            this.tourId = navParams.get('customId');
         } else {
             console.log('no tour ID passed to tour detail...');
             return;
         }
 
-        this.traipseData.getTour(this.tourId).then(tour => {
+        this.fetchTour().then((tour) => {
             //console.log('tour data',tour);
             this.tour = tour;
 
             this.tour['status'] = 'ready';
+            if(this.isCustomTour) {
+                this.tour['name_clean'] = this.tour['name'];
+            }
             this.bonusChallenge = tour['challenge'];
             //console.log(this.bonusChallenge);
             this.populateStops();
@@ -205,6 +213,17 @@ export class TourPage {
 
     ionViewWillLeave() {
         this.geoSub.unsubscribe();
+    }
+
+    // used to get the right tour data - custom or regular tour
+    private fetchTour(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            if(this.isCustomTour) {
+                this.traipseData.getCustomTraipse(this.tourId).then((tour) => resolve(tour));
+            } else {
+                this.traipseData.getTour(this.tourId).then((tour) => resolve(tour));
+            }
+        });
     }
 
     toggleStopList() {

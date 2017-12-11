@@ -36,6 +36,9 @@ export class HomePage {
 
     currentArea: string;
     currentAreaId: number;
+    areaData: any = null;
+
+    loggedIn: boolean = false;
 
     firebaseToken: string;
 
@@ -102,6 +105,7 @@ export class HomePage {
                 });
 
         });
+
     }
 
     private postDiagnostic() {
@@ -176,6 +180,7 @@ export class HomePage {
     private runAreaInit() {
         this.traipseData.getAreas().then(data => {
             this.areaInitRun = true;
+            
             if(data == 'no_areas') {
                 // offline, and have never been online - just show an error message
                 this.noNetworkAlert(true);
@@ -209,6 +214,7 @@ export class HomePage {
             if(area !== null) {
                 this.currentArea = area['name'];
                 this.currentAreaId = area['id'];
+                this.areaData = area;
             }
         });
 
@@ -226,6 +232,7 @@ export class HomePage {
 
         this.traipseUser.isLoggedIn()
             .then((status) => {
+                this.loggedIn = status;
                 if(status) {
                     this.pushRegistration();
                 }
