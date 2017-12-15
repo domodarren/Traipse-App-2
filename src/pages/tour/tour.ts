@@ -179,7 +179,6 @@ export class TourPage {
                 this.utils.calcTourScore(updatedTour, this.traipseData).then((score) => this.score = score);
             }, 500);
         });
-
     }
 
     confirmClose() {

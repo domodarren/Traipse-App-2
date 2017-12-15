@@ -25,13 +25,13 @@ import { TermsPage } from '../terms/terms';
 export class HomePage {
     pageName: string = "HomePage";
 
-    tabMyJourney: any;
-    tabNearMe: any;
-    tabTourCreate: any;
-    chooseAreaPage: any;
-    accountPage: any;
-    introPage: any;
-    termsPage: any;
+    myJourneyPage: any;
+    nearMePage: any;
+    tourCreatePage: any;
+    //chooseAreaPage: any;
+    //accountPage: any;
+    //introPage: any;
+    //termsPage: any;
     areaInitRun: boolean = false;
 
     currentArea: string;
@@ -43,6 +43,7 @@ export class HomePage {
     firebaseToken: string;
 
     @ViewChild('homeTabs') homeTabs: Tabs;
+    @ViewChild('myJourneyTab') myJourneyTab: Tab;
 
     constructor(
         public navCtrl: NavController, 
@@ -57,13 +58,9 @@ export class HomePage {
         private diag: Diagnostic,
         private app: App
     ) {
-        this.tabMyJourney = MyJourney;
-        this.tabNearMe = NearMe;
-        this.tabTourCreate = TourCreate;
-        this.chooseAreaPage = ChooseAreaPage;
-        this.accountPage = AccountPage;
-        this.introPage = IntroPage;
-        this.termsPage = TermsPage;
+        this.myJourneyPage = MyJourney;
+        this.nearMePage = NearMe;
+        this.tourCreatePage = TourCreate;
 
         this.currentArea = '';
 
@@ -205,7 +202,7 @@ export class HomePage {
     // ionic's function that will fire when the view loads
     ionViewDidLoad() {
         if(!this.traipseData.getSlideshowSeen()) {
-            this.navCtrl.push(this.introPage);
+            this.navCtrl.push(IntroPage);
         }
 
         // this observable subscription maintains the current area
@@ -222,6 +219,23 @@ export class HomePage {
             console.log('homeTabs ionChange',ev);
             this.ga.trackView(ev.root.pageName || ev.root.name);
         });
+
+        this.traipseData.getTabActivity().subscribe((message) => {
+            switch(message) {
+                case 'selectMyJourney':
+                    this.homeTabs.select(0);
+                    break;
+                case 'selectNearbyStops':
+                    this.homeTabs.select(1);
+                    break;
+                case 'selectCustomTraipse':
+                    this.homeTabs.select(2);
+                    break;
+                default:
+                    break;
+            }
+        }, (err) => {
+        });
     }
 
     ionViewDidEnter() {
@@ -237,10 +251,17 @@ export class HomePage {
                     this.pushRegistration();
                 }
             });
+
+        // propagate this event to myJourney page, which won't get the viewWillEnter event
+        // if it's already the selected tab
+        if(this.homeTabs.getSelected() == this.myJourneyTab) {
+            console.log('detected myJourney as active tab');
+            this.traipseData.sendTabMessage('updateMyJourney');
+        }
     }
 
     chooseArea(hideBack: boolean = false) {
-        this.navCtrl.push(this.chooseAreaPage, {
+        this.navCtrl.push(ChooseAreaPage, {
             hideBack: hideBack,
             currentArea: this.currentArea
         });
@@ -252,19 +273,19 @@ export class HomePage {
     }
 
 	viewTermsOfUse() {
-        this.navCtrl.push(this.termsPage, {
+        this.navCtrl.push(TermsPage, {
             whichInfo: 'terms'
         });
 	}
 
 	viewPrivacyPolicy() {
-        this.navCtrl.push(this.termsPage, {
+        this.navCtrl.push(TermsPage, {
             whichInfo: 'privacy'
         });
 	}
 
 	viewFAQ() {
-        this.navCtrl.push(this.termsPage, {
+        this.navCtrl.push(TermsPage, {
             whichInfo: 'faq'
         });
 	}

@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { NavController, NavParams, Platform, LoadingController } from 'ionic-angular';
+import { AlertController, NavController, NavParams, Platform, LoadingController } from 'ionic-angular';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { SocialSharing } from '@ionic-native/social-sharing';
 
@@ -27,6 +27,7 @@ export class TourDetailPage {
 
     tourId: number;
     tour: any = null;
+    isCustomTour: boolean = false;
     area: any;
     locations: Array<any> = null;
 
@@ -49,25 +50,30 @@ export class TourDetailPage {
         public platform: Platform,
         public loadingCtrl: LoadingController, 
         private iab: InAppBrowser,
-        private social: SocialSharing
+        private social: SocialSharing,
+        private alertCtrl: AlertController
     ) {
         this.stopDetailPage = StopDetailPage;
         this.tourPage = TourPage;
         this.accountPage = AccountPage;
 
-        if(typeof navParams.get('id') == 'number') {
+        if(typeof this.navParams.get('id') == 'number') {
             this.tourId = navParams.get('id');
             console.log('tour id',this.tourId);
+        } else if(typeof this.navParams.get('customId') == 'number') {
+            this.tourId = this.navParams.get('customId');
+            this.isCustomTour = true;
+            console.log('CUSTOM tour id',this.tourId);
         } else {
             console.log('no tour ID passed to tour detail...');
             return;
         }
 
-        if(navParams.get('fromStop')) {
+        if(this.navParams.get('fromStop')) {
             this.fromStopPage = true;
         }
 
-        this.traipseData.getTour(this.tourId).then(tour => {
+        this.fetchTour().then(tour => {
             console.log('tour data',tour);
             this.tour = tour;
             this.tour['status'] = 'ready';
@@ -101,6 +107,7 @@ export class TourDetailPage {
         this.social.canShareVia(this.utils.getSharingAppName('twitter')).then(() => {
             this.showShareTwitter = true;
         }).catch(() => {
+            // show anyway if we're not running in cordova, for dev work in browser environment
             this.showShareTwitter = (this.platform.is('cordova')) ? false : true;
         });
         
@@ -151,10 +158,16 @@ export class TourDetailPage {
         });
         loading.present();
 
+        let data = {
+        };
+        if(this.isCustomTour) {
+            data['customId'] = this.tourId;
+        } else {
+            data['id'] = this.tourId;
+        }
+
         this.navCtrl.popToRoot();
-        this.navCtrl.push(this.tourPage, {
-            id: tourId
-        }).then(() => loading.dismiss());
+        this.navCtrl.push(this.tourPage, data).then(() => loading.dismiss());
     }
 
     postToTwitter() {
@@ -166,8 +179,14 @@ export class TourDetailPage {
     }
 
     private socialShare(shareType: string) {
-        let shareUrl = this.utils.getApiEndpoint()+'/content/tour/'+this.tourId;
-        let shareMessage = 'Check out this Traipse tour! '+this.tour.name;
+        let shareUrl;
+        if(this.isCustomTour) {
+            shareUrl = this.utils.getApiEndpoint()+'/content/custom_traipse/'+this.tourId;
+        } else {
+            shareUrl = this.utils.getApiEndpoint()+'/content/tour/'+this.tourId;
+        }
+
+        let shareMessage = 'Check out my custom Traipse tour! '+this.tour.name;
         if(shareType == 'twitter') {
             shareMessage = shareMessage + ' @TraipseApp';
         } 
@@ -189,19 +208,19 @@ export class TourDetailPage {
                     shareType,
                     null,
                     null, 
-                    this.tourId,
-                    null
+                    (this.isCustomTour) ? null : this.tourId,
+                    (this.isCustomTour) ? this.tourId : null
                 )
                     .then((status) => {
-                        console.log('>>> '+shareType+' tour_detail share logged successfully');
+                        console.log('>>> '+shareType+' tour_detail ' + (this.isCustomTour)?'custom ':'' + 'share logged successfully');
                     })
                     .catch((err) => {
-                        console.log('>>> '+shareType+' tour_detail share successful but NO API log!',err);
+                        console.log('>>> '+shareType+' tour_detail ' + (this.isCustomTour)?'custom ':'' + 'share successful but NO API log!',err);
                     });
             })
             .catch((err) => {
                 loading.dismiss();
-                console.log('>>> '+shareType+' tour_detail share error: '+err);
+                console.log('>>> '+shareType+ (this.isCustomTour)?' custom':'' + ' tour_detail share error: '+err);
             });
     }
 
@@ -215,6 +234,92 @@ export class TourDetailPage {
     
     reportProblem() {
         this.iab.create('mailto:darren@traipse.co?subject=Problem with '+this.tour['name_clean']+'(id '+this.tour['id']+')','_system');
+    }
+
+    askDeleteCustomTour() {
+        let buttons = [
+            {
+                text: 'Yes',
+                cssClass: 'secondary',
+                handler: () => {
+                    this.confirmDeleteCustomTour()
+                }
+            },
+            {
+                text: 'No',
+                cssClass: 'grey',
+                role: 'cancel',
+                handler: () => {
+                    // don't do anything
+                }
+            }
+        ];
+
+        var alertOptions = {
+            title: 'Delete this tour?',
+            subTitle: 'This custom tour will be removed from your account, but you will still get credit for any stops you have solved. This action cannot be undone.',
+            enableBackdropDismiss: true, 
+            cssClass: 'primary',
+            buttons: buttons
+        };
+
+        this.alertCtrl.create(alertOptions).present();
+    }
+
+    confirmDeleteCustomTour() {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Deleting custom tour'
+        });
+        loading.present();
+
+        this.traipseData.deleteCustomTraipse(this.tourId).then(() => {
+            loading.dismiss();
+
+            let msg = this.loadingCtrl.create({
+                spinner: 'dots',
+                content: 'Custom tour deleted!'
+            });
+            msg.present();
+            setTimeout(() => {
+                msg.dismiss();
+            }, 3000);
+
+            this.navCtrl.pop();
+        }).catch((err) => {
+            console.log('delete failed!');
+            loading.dismiss();
+
+            let msg = this.loadingCtrl.create({
+                spinner: 'dots',
+                content: 'Delete failed!'
+            });
+            msg.present();
+            setTimeout(() => {
+                msg.dismiss();
+            }, 3000);
+        });
+    }
+
+    // used to get the right tour data - custom or regular tour
+    private fetchTour(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            if(this.isCustomTour) {
+                this.traipseData.getCustomTraipse(this.tourId).then((tour) => {
+                    if(!tour.image) {
+                        this.traipseData.getAreaMeta(this.traipseData.getCurrentAreaId()).then((meta) => {
+                            console.log('found area metadata: '+meta);
+                            tour.image = meta.intro_image; //show image for area
+
+                            tour.name_clean = tour.name;
+                            resolve(tour);
+                        });
+                    } 
+                });
+            } else {
+                this.traipseData.getTour(this.tourId).then((tour) => resolve(tour));
+            }
+        });
     }
 
 }

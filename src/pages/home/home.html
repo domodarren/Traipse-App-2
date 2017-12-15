@@ -32,7 +32,7 @@
 
     <ion-content>
         <ion-list>
-            <button ion-item menuClose (click)="navCtrl.push(accountPage)">My account</button>
+            <button ion-item menuClose (click)="navCtrl.push(AccountPage)">My account</button>
             <button ion-item menuClose (click)="viewTermsOfUse()">Terms &amp; Conditions</button>
             <button ion-item menuClose (click)="viewPrivacyPolicy()">Privacy policy</button>
             <button ion-item menuClose (click)="viewFAQ()">FAQ</button>
@@ -47,8 +47,8 @@
 
 <ion-content>
     <ion-tabs #homeTabs tabsPlacement="top" class="tabs-stable tabs-icon-top">
-        <ion-tab #myJourneyTab [root]="tabMyJourney" tabTitle="My Journey"></ion-tab>
-        <ion-tab #nearMeTab [root]="tabNearMe" tabTitle="Nearby Stops"></ion-tab>
-        <ion-tab #customTraipseTab [root]="tabTourCreate" tabTitle="Custom Traipse"></ion-tab>
+        <ion-tab #myJourneyTab [root]="myJourneyPage" tabTitle="My Journey"></ion-tab>
+        <ion-tab #nearMeTab [root]="nearMePage" tabTitle="Nearby Stops"></ion-tab>
+        <ion-tab #customTraipseTab [root]="tourCreatePage" tabTitle="Custom Traipse"></ion-tab>
     </ion-tabs>
 </ion-content>

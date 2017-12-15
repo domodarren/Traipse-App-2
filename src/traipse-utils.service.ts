@@ -461,7 +461,24 @@ export class TraipseUtils {
             console.log('friendlyTimestamp warning, couldn\'t figure out locale so using default');
         }
         let d = new Date();
-        return d.toLocaleString(locale, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+        return d.toLocaleString(locale, {hour: 'numeric', minute: '2-digit'});
+    }
+
+    // friendly-looking date stamp
+    friendlyDatestamp(includeYear: boolean = false): string {
+        let locale;
+        if(navigator && navigator.language) {
+            locale = navigator.language;
+        } else {
+            locale = 'en-US';
+            console.log('friendlyTimestamp warning, couldn\'t figure out locale so using default');
+        }
+        let d = new Date();
+        let params = {month: 'short', day: 'numeric'};
+        if(includeYear) {
+            params['year'] = 'numeric';
+        }
+        return d.toLocaleString(locale, params);
     }
 
     

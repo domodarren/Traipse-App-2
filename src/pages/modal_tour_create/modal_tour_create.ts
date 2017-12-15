@@ -91,15 +91,9 @@ export class ModalTourCreate {
         });
         loading.present();
 
-        /*
-        let name = this.traipseUser.getName();
-        if(name) {
-            name = name + '\'s ';
-        }
-        name = (name)?name:'' +'custom tour at '+this.utils.friendlyTimestamp();
-         */
-
-        this.traipseData.createCustomTraipse(selectedStops, this.categories)
+        let name = 'Custom tour of ' + this.utils.friendlyDatestamp();
+        let desc = 'Generated on ' + this.utils.friendlyDatestamp(true) + ' at ' + this.utils.friendlyTimestamp();
+        this.traipseData.createCustomTraipse(selectedStops, this.categories, name, desc)
             .then((newTour) => {
                 console.log('created custom traipse:',newTour);
                 loading.dismiss();
@@ -118,7 +112,9 @@ export class ModalTourCreate {
         });
         loading.present();
 
-        this.navCtrl.popToRoot();
+        this.viewCtrl.dismiss();
+        this.traipseData.sendTabMessage('selectMyJourney');
+
         this.navCtrl.push(TourPage, {
             customId: id
         }).then(() => loading.dismiss());

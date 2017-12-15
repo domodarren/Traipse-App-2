@@ -32,6 +32,9 @@ export class TraipseData {
     currentArea: BehaviorSubject<any> = new BehaviorSubject(null);
     currentAreaObj: any = null;
 
+    // used as a message bus so the root home page can tell tabs things (and vice versa, if needed)
+    tabActivity: BehaviorSubject<string> = new BehaviorSubject(null);
+
     apiBase: string;
 
     icons: Object = {
@@ -98,6 +101,13 @@ export class TraipseData {
        
         //TODO: actually cache areas for offline use ONLY
         //NOTE myAreas is *not* cached locally - list is only provided by API
+    }
+
+    sendTabMessage(message: string): void {
+        this.tabActivity.next(message);
+    }
+    getTabActivity(): Observable<string> {
+        return this.tabActivity.asObservable();
     }
 
     getSlideshowSeen(): boolean {
@@ -247,6 +257,12 @@ export class TraipseData {
         });
     }
 
+    getAllCustomTraipse(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            resolve(this.cloneData(this.customTraipses));
+        });
+    }
+
     getAreaMeta(id: number): Promise<any> {
         return this.getAreas().then(data => {
             for(let a of data['all']) {
@@ -358,6 +374,44 @@ export class TraipseData {
                             },
                             (err) => {
                                 console.log('error creating custom traipse!',err);
+                                reject(err);
+                            }
+                        );
+                });
+            });
+        });
+    }
+
+    deleteCustomTraipse(id: number): Promise<any> {
+        return new Promise((resolve,reject) => {
+            if(!id) {
+                reject('bad_args');
+                return;
+            }
+
+            this.traipseUser.isLoggedIn().then((status) => {
+                if(!status) {
+                    reject('login_required');
+                    return;
+                }
+                let deleteUrl = this.apiBase + '/custom_traipse';
+
+                this.traipseUser.getAuthParams().then((params) => {
+                    deleteUrl = deleteUrl + '?' + params.toString() + '&custom_traipse_id=' + id.toString();
+
+                    this.http
+                        .delete(deleteUrl)
+                        .subscribe(
+                            () => {
+                                for(let i=0; i<this.customTraipses.length; i++) {
+                                    if(this.customTraipses[i].id == id) {
+                                        this.customTraipses.splice(i,1); //remove from local list
+                                    }
+                                }
+                                resolve();
+                            },
+                            (err) => {
+                                console.log('error deleteing custom traipse!',err);
                                 reject(err);
                             }
                         );
@@ -571,7 +625,12 @@ export class TraipseData {
                     return;
                 }
 
-                let url = this.apiBase + '/social';
+                let url;
+                if(customTourId != null) {
+                    url = this.apiBase + '/share_custom_traipse';
+                } else {
+                    url = this.apiBase + '/social';
+                }
                 this.traipseUser.getAuthParams().then((params) => {
                     params.set('share_type', shareType);
                     if(locationId != null) {
