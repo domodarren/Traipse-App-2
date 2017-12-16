@@ -1206,11 +1206,17 @@ export class TraipseData {
         return null;
     }
 
-    private findAreaPath(id: number): string {
+    private findAreaPath(id: number /*, admin: boolean = false*/): string {
         if(!this.areas) return null;
 
         for(let area of this.areas['all']) {
             if(area.id == id) {
+                let path = area.path;
+                /*
+                if(admin) {
+                    path = 
+                }
+                 */
                 return area.path;
             }
         }
