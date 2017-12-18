@@ -32,7 +32,8 @@
 
     <ion-content>
         <ion-list>
-            <button ion-item menuClose (click)="navCtrl.push(AccountPage)">My account</button>
+            <button *ngIf="loggedIn" ion-item menuClose (click)="viewProfile()">My profile</button>
+            <button *ngIf="!loggedIn" ion-item menuClose (click)="viewAccount()">Log in or sign up</button>
             <button ion-item menuClose (click)="viewTermsOfUse()">Terms &amp; Conditions</button>
             <button ion-item menuClose (click)="viewPrivacyPolicy()">Privacy policy</button>
             <button ion-item menuClose (click)="viewFAQ()">FAQ</button>

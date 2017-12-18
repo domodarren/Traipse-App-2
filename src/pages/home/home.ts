@@ -16,6 +16,7 @@ import { ChooseAreaPage } from '../choose_area/choose_area';
 import { AccountPage } from '../account/account';
 import { IntroPage } from '../intro/intro';
 import { TermsPage } from '../terms/terms';
+import { ProfilePage } from '../profile/profile';
 
 @Component({
     selector: 'page-home',
@@ -290,6 +291,15 @@ export class HomePage {
         });
 	}
 
+	viewAccount() {
+        this.navCtrl.push(AccountPage);
+	}
+
+	viewProfile() {
+        this.navCtrl.push(ProfilePage);
+	}
+
+    // force reload area data from the API, and update currently-loaded blob if 
     // force reload area data from the API, and update currently-loaded blob if 
     // it's out of date
     refreshData() {

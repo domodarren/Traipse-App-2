@@ -37,6 +37,7 @@ export class TraipseData {
 
     apiBase: string;
 
+    //TODO: these icons are a dumb hack that needs to go away (eventually...probably soon)
     icons: Object = {
         mbu: "assets/images/icons/MBU_traipse_color.jpg"
     };
@@ -177,6 +178,25 @@ export class TraipseData {
         } else {
             return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['tours']));
         }
+    }
+
+    getMyData(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.traipseUser.isLoggedIn().then((status) => {
+                if(status) {
+                    let data = {
+                        points: this.points,
+                        areas: this.cloneData(this.myAreas),
+                        tours: this.cloneData(this.startedTours),
+                        challenges: this.cloneData(this.solvedChallenges),
+                        stops: this.cloneData(this.visitedStops)
+                    };
+                    resolve(data);
+                } else {
+                    resolve(false);
+                }
+            });
+        });
     }
 
     // gets the categories from the last-loaded blob - these should always be the same across
@@ -929,6 +949,7 @@ export class TraipseData {
     private parseUserData(data: any) {
         // just set this
         this.points = data['myData']['points'];
+        //this.rewardPoints[this.getCurrentAreaId()] = data['myData']['reward_points'];
 
         // extract data types from input
         let challenges = data['myData']['challenges'];

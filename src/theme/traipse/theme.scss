@@ -53,17 +53,17 @@ $font_family_header: 'averia serif libre', Arial, sans-serif;
 /**************** indexes ******************/
 
 $indexes: (
-	default: 1000,
+    default: 1000,
 
-	loading: 5100,
-	modal: 5000,
-	notification: 4900
+    loading: 5100,
+    modal: 5000,
+    notification: 4900
 );
 
 [vertical-center] {
-	vertical-align: middle;
+    vertical-align: middle;
     height: 100%;
-	line-height: 100%;
+    line-height: 100%;
 }
 
 
@@ -158,3 +158,5 @@ $menu-wp-background: $menu-background;
 @import 'custom/tour_list';
 @import 'custom/filter_by_category';
 @import 'custom/custom_tour';
+@import 'custom/account_button_list';
+@import 'custom/video';

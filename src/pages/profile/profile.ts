@@ -1,54 +1,51 @@
 import { Component } from '@angular/core';
 import { NavController } from 'ionic-angular';
+import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseData } from '../../traipse-data.service';
 
 @Component({
-	selector: 'page-profile',
-	templateUrl: 'profile.html',
+    selector: 'page-profile',
+    templateUrl: 'profile.html',
 })
 
 //********************************************
 export class ProfilePage {
-	showAchievements: any;
+    pageName: string = "ProfilePage";
 
-	number_of_stops: any;
-	score: any;
-	time_to_complete: any;
-	leaderboard_position: any;
+    showAchievements: boolean = false;
 
-	constructor(
-		public navCtrl: NavController,
-	) {
-		this.showAchievements = false;
+    userData: any;
 
-		this.number_of_stops = 27;
-		this.score = 3745;
-		this.time_to_complete = 373;
-		this.leaderboard_position = 279;
-	}
+    numberOfChallenges: number = 0;
+    numberOfStops: number = 0;
+    numberOfTours: number = 0;
+    points: number = 0;
+    leaderboardPosition: number = 0;
 
-	//*****************
-	updateEmail() {
-	}
+    constructor(
+        private navCtrl: NavController,
+        private utils: TraipseUtils,
+        private traipseData: TraipseData
+    ) {
+        this.showAchievements = false;
 
-	//*****************
-	changePassword() {
-	}
+        this.traipseData.getMyData().then((userData) => {
+            this.userData = userData;
 
-	//*****************
-	//need to make this a global function to avoid copy/pasting into each .ts file
-	format_ordinal(number) {
-		//https://stackoverflow.com/questions/13627308/add-st-nd-rd-and-th-ordinal-suffix-to-a-number
+            this.points = userData.points;
+            this.numberOfTours = userData.tours.length;
+            this.numberOfChallenges = userData.challenges.length;
+            this.numberOfStops = userData.stops.length;
+        });
 
-		var suffix = ['th', 'st', 'nd', 'rd'];
-		var v = number % 100;
+    }
 
-		return this.humanize_number(number) + (suffix[(v-20)%10] || suffix[v] || suffix[0]);
-	}
+    //*****************
+    updateEmail() {
+    }
 
-	//*****************
-	//need to make this a global function to avoid copy/pasting into each .ts file
-	humanize_number(number) {
-		//https://stackoverflow.com/questions/40661634/formatting-a-number-to-have-commas-at-every-1000-factor
-		return (number).toLocaleString('en');
-	}
+    //*****************
+    changePassword() {
+    }
+
 }
