@@ -118,6 +118,18 @@ $menu-ios-background: $menu-background;
 $menu-md-background: $menu-background;
 $menu-wp-background: $menu-background;
 
+/**************** audio player ************/
+$ionic-audio-track-color:   color($colors, primary) !default; //progress bar background
+$ionic-audio-track-focus-color:   color($colors, primary) !default;
+$ionic-audio-track-height:  2px !default;
+$ionic-audio-thumb-color:   color($colors, primary) !default; //progress bar indicator
+$ionic-audio-thumb-focus-color:   color($colors, primary) !default;
+$ionic-audio-thumb-height:  15px !default;
+$ionic-audio-thumb-width:   15px !default;
+$ionic-audio-thumb-border:  1px solid color($colors, dark) !default;
+$ionic-audio-thumb-shadow:  (0px 0px 0px #333333, 0px 0px 0px #404040) !default;
+$ionic-audio-thumb-radius:  5px !default;
+
 /**************** custom ******************/
 
 @import 'custom/fonts'; //before any other css (probably even before any other imports, but will leave here for now)

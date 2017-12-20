@@ -42,7 +42,26 @@
         <h3 class="normal_case">
             {{stop.name}}
         </h3>
+    </div>
 
+    <div *ngIf="videoId">
+        <youtube-player 
+            [playerId]='"playerContainer"'
+            [width]="utils.getAppWidth()" 
+            [height]="utils.getAppWidth()*(2/3)" 
+            [videoId]="videoId">
+        </youtube-player>
+    </div>
+
+    <div *ngIf="audioTrack">
+        <h6 padding-left>Audio</h6>
+        <audio-track #audio [track]="audioTrack" (onFinish)="onTrackFinished($event)">
+            <audio-track-play light [audioTrack]="audio"><ion-spinner></ion-spinner></audio-track-play>
+            <audio-track-progress-bar padding-left padding-right light progress duration [audioTrack]="audio"></audio-track-progress-bar>
+        </audio-track>
+    </div>
+
+    <div padding>
         <div class="" *ngIf="stop.description" [innerHTML]="stop.description"></div>
 
         <div *ngIf="stop.fun_fact">

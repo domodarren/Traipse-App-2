@@ -10,7 +10,13 @@
 
 <ion-content class="light">
     <!-- either video or image slideshow, not both -->
-    <div #playerContainer class="video_container" *ngIf="vimeoId">
+    <div *ngIf="videoId" class="video_container">
+        <youtube-player 
+            [playerId]='"playerContainer"'
+            [width]="utils.getAppWidth()" 
+            [height]="utils.getAppWidth()*(2/3)" 
+            [videoId]="videoId">
+        </youtube-player>
     </div>
 
     <!-- image slideshow -->
@@ -20,12 +26,12 @@
         </ion-slide>
     </ion-slides>
 
-    <!-- audio. supports multiple audio tracks -->
+    <!-- audio -->
     <div *ngIf="audioTrack">
-        <h6 padding-left>Audio narration</h6>
+        <h6 padding-left>Audio</h6>
         <audio-track #audio [track]="audioTrack" (onFinish)="onTrackFinished($event)">
             <audio-track-play light [audioTrack]="audio"><ion-spinner></ion-spinner></audio-track-play>
-            <audio-track-progress-bar light progress duration [audioTrack]="audio"></audio-track-progress-bar>
+            <audio-track-progress-bar padding-left padding-right light progress duration [audioTrack]="audio"></audio-track-progress-bar>
         </audio-track>
     </div>
 

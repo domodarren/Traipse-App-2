@@ -3,7 +3,6 @@ import { AlertController, NavController, NavParams, Platform } from 'ionic-angul
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
 import { ModalAnswer } from '../modal_answer/modal_answer';
-import * as Player from '@vimeo/player/dist/player.js';
 
 @Component({
     selector: 'page-challenge',
@@ -11,14 +10,12 @@ import * as Player from '@vimeo/player/dist/player.js';
 })
 
 export class ChallengePage {
-    @ViewChild('playerContainer') playerContainer: ElementRef;
-
     pageName: string = "ChallengePage";
 
     challenge: any;
     response: any;
     completedImage: string;
-    vimeoId: number = 0;
+    videoId: string = null;
 
     showIncorrect: any;
     scoreTimer: any; //used for score changes
@@ -34,7 +31,6 @@ export class ChallengePage {
     images: Array<string> = [];
 
     audioTrack: any = null;
-    videoPlayer: Player;
 
     constructor(
         public alertCtrl: AlertController,
@@ -64,8 +60,8 @@ export class ChallengePage {
         }
         //console.log(this.challenge);
 
-        if(this.challenge.vimeo && this.challenge.vimeo.length > 0) {
-            this.vimeoId = parseInt(this.challenge.vimeo);
+        if(this.challenge.youtube && this.challenge.youtube.length > 0) {
+            this.videoId = this.challenge.youtube;
         }
 
         if(this.challenge.audio) {
@@ -95,15 +91,6 @@ export class ChallengePage {
     }
 
     ionViewDidEnter() {
-        console.log(this.playerContainer);
-        // if there's a video, load it
-        if(this.vimeoId) {
-            this.videoPlayer = new Player(this.playerContainer.nativeElement, {
-                id: this.vimeoId,
-                width: this.utils.getAppWidth()
-            });
-        }
-
         this.traipseData.timestampChallenge(this.challenge.id, this.stopId, this.tourId);
 
         // activate any hints that should be revealed - different for bonus v. stop challenge

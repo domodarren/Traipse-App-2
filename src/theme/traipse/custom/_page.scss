@@ -96,6 +96,10 @@ page-challenge {
 			border: 2px solid get_color(primary);
 		}
 	}
+
+	audio-track-play > button {
+		width: auto !important;
+	}
 }
 
 page-choose_area {

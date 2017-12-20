@@ -24,6 +24,7 @@ import { Firebase } from '@ionic-native/firebase';
 import { IonicImageLoader, ImageLoader } from 'ionic-image-loader';
 import { LocalNotifications } from '@ionic-native/local-notifications';
 import { IonicAudioModule, defaultAudioProviderFactory } from 'ionic-audio';
+import { YoutubePlayerMiniModule }  from 'ng2-youtube-player-mini';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -103,7 +104,8 @@ const lf: any = require('localforage');
         }),
         AgmJsMarkerClustererModule,
         IonicImageLoader.forRoot(),
-        IonicModule.forRoot(MyApp)
+        IonicModule.forRoot(MyApp),
+        YoutubePlayerMiniModule
     ],
     bootstrap: [IonicApp],
     entryComponents: [
