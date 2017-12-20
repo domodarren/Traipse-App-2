@@ -23,6 +23,7 @@ import { GoogleAnalytics } from '@ionic-native/google-analytics';
 import { Firebase } from '@ionic-native/firebase';
 import { IonicImageLoader, ImageLoader } from 'ionic-image-loader';
 import { LocalNotifications } from '@ionic-native/local-notifications';
+import { IonicAudioModule, defaultAudioProviderFactory } from 'ionic-audio';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -96,6 +97,7 @@ const lf: any = require('localforage');
         BrowserModule,
         EnvironmentsModule,
         HttpModule,
+        IonicAudioModule.forRoot(defaultAudioProviderFactory),
         AgmCoreModule.forRoot({
             apiKey: 'AIzaSyD2RXPsOgjrrk4eUCoh00fJKeQ2d7oz-8s'
         }),
@@ -163,6 +165,7 @@ const lf: any = require('localforage');
         ImageLoader,
         File,
         LocalNotifications,
+        //AudioProvider,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]
 })

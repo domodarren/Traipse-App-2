@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { AlertController, NavController, NavParams, Platform } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
 import { ModalAnswer } from '../modal_answer/modal_answer';
+import * as Player from '@vimeo/player/dist/player.js';
 
 @Component({
     selector: 'page-challenge',
@@ -10,11 +11,14 @@ import { ModalAnswer } from '../modal_answer/modal_answer';
 })
 
 export class ChallengePage {
+    @ViewChild('playerContainer') playerContainer: ElementRef;
+
     pageName: string = "ChallengePage";
 
     challenge: any;
     response: any;
     completedImage: string;
+    vimeoId: number = 0;
 
     showIncorrect: any;
     scoreTimer: any; //used for score changes
@@ -28,6 +32,9 @@ export class ChallengePage {
     stopsSolved: number;
 
     images: Array<string> = [];
+
+    audioTrack: any = null;
+    videoPlayer: Player;
 
     constructor(
         public alertCtrl: AlertController,
@@ -51,10 +58,22 @@ export class ChallengePage {
 
         if(this.navParams.get('challengeData')) {
             this.challenge = this.decorateChallenge(this.navParams.get('challengeData'));
+            console.log('challenge',this.challenge);
         } else {
             console.log('no challenge data passed, will cause problems');
         }
         //console.log(this.challenge);
+
+        if(this.challenge.vimeo && this.challenge.vimeo.length > 0) {
+            this.vimeoId = parseInt(this.challenge.vimeo);
+        }
+
+        if(this.challenge.audio) {
+            this.audioTrack = {
+                src: this.challenge.audio,
+                preload: 'metadata'
+            };
+        }
 
         if(this.challenge.images) {
             for(let i=0; i<this.challenge.images.length; i++) {
@@ -62,6 +81,8 @@ export class ChallengePage {
                 this.utils.loadImgViaCache(img).then((path) => this.images[i] = path);
             }
         }
+
+        console.log('images',this.images);
 
         if(this.navParams.get('completedImage')) {
             this.completedImage = this.navParams.get('completedImage');
@@ -74,6 +95,15 @@ export class ChallengePage {
     }
 
     ionViewDidEnter() {
+        console.log(this.playerContainer);
+        // if there's a video, load it
+        if(this.vimeoId) {
+            this.videoPlayer = new Player(this.playerContainer.nativeElement, {
+                id: this.vimeoId,
+                width: this.utils.getAppWidth()
+            });
+        }
+
         this.traipseData.timestampChallenge(this.challenge.id, this.stopId, this.tourId);
 
         // activate any hints that should be revealed - different for bonus v. stop challenge
@@ -247,6 +277,9 @@ export class ChallengePage {
         
         // now add extra fields
         c.points_per_hint = (this.isBonus) ? 0 : 2;
+        if(!c.difficulty) {
+            c.difficulty = 1;
+        }
         let points = (this.isBonus) ? 25 : c.difficulty*2;
         c.points = points;
         c.points_shown = points;
@@ -273,5 +306,9 @@ export class ChallengePage {
              */
 
         return c;
+    }
+
+    onTrackFinished(e) {
+        console.log('track finished',e);
     }
 }

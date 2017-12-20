@@ -70,6 +70,8 @@ export class StopDetailPage {
         if(typeof navParams.get('stopId') == 'number') {
             this.stopId = navParams.get('stopId');
             this.traipseData.getStop(this.stopId).then(stop => {
+                console.log(stop);
+
                 // get tours
                 stop = this.enumerateTours(stop);
                 this.stop = stop;

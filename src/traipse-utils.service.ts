@@ -6,6 +6,8 @@ import { TraipseData } from './traipse-data.service';
 
 import { EnvVariables } from './app/environments/environments.token';
 
+declare const window: any;
+
 @Injectable()
 export class TraipseUtils {
     constructor(
@@ -406,6 +408,11 @@ export class TraipseUtils {
         } else {
             return shareType;
         }
+    }
+
+    // get the actual current width in pixels
+    getAppWidth(): number {
+        return window.innerWidth;
     }
     
 }
