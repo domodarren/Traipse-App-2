@@ -31,6 +31,7 @@ import { AccountPage } from '../pages/account/account_design';
 import { Login } from '../pages/login/login_design';
 import { Signup } from '../pages/signup/signup_design';
 import { ProfilePage } from '../pages/profile/profile_design';
+import { ModalAccountUpdate } from '../pages/modal_account_update/modal_account_update_design';
 
 //partials
 import { TourList } from '../pages/tour_list/tour_list_design';

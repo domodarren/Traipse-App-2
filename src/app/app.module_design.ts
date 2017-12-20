@@ -40,6 +40,7 @@ import { AccountPage } from '../pages/account/account_design';
 import { Login } from '../pages/login/login_design';
 import { Signup } from '../pages/signup/signup_design';
 import { ProfilePage } from '../pages/profile/profile_design';
+import { ModalAccountUpdate } from '../pages/modal_account_update/modal_account_update_design';
 
 //partials
 import { TourList } from '../pages/tour_list/tour_list_design';
@@ -79,7 +80,8 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 		AccountPage,
 		Login,
 		Signup,
-		ProfilePage
+		ProfilePage,
+		ModalAccountUpdate
 	],
 	imports: [
 		BrowserModule,
@@ -124,7 +126,8 @@ import { TourMap } from '../pages/tour_map/tour_map_design'; //partial of map w/
 		AccountPage,
 		Login,
 		Signup,
-		ProfilePage
+		ProfilePage,
+		ModalAccountUpdate
 	],
 	providers: [
 		StatusBar,

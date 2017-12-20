@@ -21,6 +21,7 @@ $colors: (
 	selected: lighten(#216598, 20%), //#55bcf9,
 	grey: #828c8b,
 	background: #273236,
+	background_dark: darken(#273236, 5%), //used for cancel buttons over a normal background
 	attention: #faef55, //yellow
 
 	filter_faded: darken(#fff, 80%),

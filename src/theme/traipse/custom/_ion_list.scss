@@ -54,6 +54,12 @@ ion-list {
 		ion-item {
 			color: get_color(text);
 			background: none;
+
+			&:last-child {
+				border: {
+					bottom: 0px !important;
+				}
+			}
 		}
 	}
 

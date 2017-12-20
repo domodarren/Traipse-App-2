@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { ModalController, NavController } from 'ionic-angular';
+
+import { ModalAccountUpdate } from '../modal_account_update/modal_account_update_design';
 
 @Component({
 	selector: 'page-profile',
@@ -17,6 +19,7 @@ export class ProfilePage {
 
 	constructor(
 		public navCtrl: NavController,
+        public modalCtrl: ModalController,
 	) {
 		this.showAchievements = false;
 
@@ -28,6 +31,13 @@ export class ProfilePage {
 
 	//*****************
 	updateEmail() {
+        //show answer modal
+        let myModal = this.modalCtrl.create(ModalAccountUpdate, {
+            'email': 'fromprofile@test.com',
+            'password': '11',
+            'password_confirm': 'somethinglong'
+        });
+        myModal.present();
 	}
 
 	//*****************
