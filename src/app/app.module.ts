@@ -60,6 +60,7 @@ import { TermsPage } from '../pages/terms/terms';
 import { TourCreate } from '../pages/tour_create/tour_create';
 import { ModalTourCreate } from '../pages/modal_tour_create/modal_tour_create';
 import { ProfilePage } from '../pages/profile/profile';
+import { ModalAccountUpdate } from '../pages/modal_account_update/modal_account_update';
 
 declare var require: Function;
 const lf: any = require('localforage');
@@ -90,6 +91,7 @@ const lf: any = require('localforage');
         LocalNotificationPage,
         TourCreate,
         ModalTourCreate,
+        ModalAccountUpdate,
         ProfilePage
     ],
     imports: [
@@ -137,6 +139,7 @@ const lf: any = require('localforage');
         LocalNotificationPage,
         TourCreate,
         ModalTourCreate,
+        ModalAccountUpdate,
         ProfilePage
     ],
     providers: [

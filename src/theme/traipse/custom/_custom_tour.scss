@@ -1,0 +1,9 @@
+.address_error {
+		font: {
+			family: $font_family;
+			weight: bold;
+			size: 110%;
+		}
+
+		color: get_color(danger);
+}

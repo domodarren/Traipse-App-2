@@ -87,7 +87,11 @@ export class ChallengePage {
             for(let h of this.challenge.hints) {
                 if(usedHints.indexOf(h.id) != -1) {
                     h.status = 'active';
-                    this.updatePoints(this.challenge.points - this.challenge.points_per_hint);
+
+                    let candidatePoints = this.challenge.points - this.challenge.points_per_hint;
+                    if(candidatePoints < 0) candidatePoints = 0;
+
+                    this.updatePoints(candidatePoints);
                     this.challenge.hints_left--;
                 }
             }
@@ -102,7 +106,10 @@ export class ChallengePage {
                 this.challenge.hints[i].status = 'active';
 
                 //reduce score
-                this.updatePoints(this.challenge.points - this.challenge.points_per_hint);
+                let candidatePoints = this.challenge.points - this.challenge.points_per_hint;
+                if(candidatePoints < 0) candidatePoints = 0;
+
+                this.updatePoints(candidatePoints);
 
                 // tell data store about it
                 this.traipseData.useHint(this.challenge.hints[i].id);

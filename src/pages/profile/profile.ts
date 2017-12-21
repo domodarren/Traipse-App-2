@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { ModalController, NavController } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseUser } from '../../traipse-user.service';
 import { TraipseData } from '../../traipse-data.service';
+import { ModalAccountUpdate } from '../modal_account_update/modal_account_update';
 
 @Component({
     selector: 'page-profile',
@@ -22,10 +24,15 @@ export class ProfilePage {
     points: number = 0;
     leaderboardPosition: number = 0;
 
+    email: string = null;
+    name: string = null;
+
     constructor(
         private navCtrl: NavController,
         private utils: TraipseUtils,
-        private traipseData: TraipseData
+        private traipseData: TraipseData,
+        private traipseUser: TraipseUser,
+        private modalCtrl: ModalController
     ) {
         this.showAchievements = false;
 
@@ -38,14 +45,24 @@ export class ProfilePage {
             this.numberOfStops = userData.stops.length;
         });
 
+        this.email = this.traipseUser.getEmail();
+        this.name = this.traipseUser.getName();
     }
 
     //*****************
     updateEmail() {
+        this.modalCtrl.create(ModalAccountUpdate, {
+            email: this.email,
+            name: this.name,
+            formType: 'email'
+        }).present();
     }
 
     //*****************
     changePassword() {
+        this.modalCtrl.create(ModalAccountUpdate, {
+            formType: 'password'
+        }).present();
     }
 
 }
