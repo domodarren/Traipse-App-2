@@ -7,6 +7,32 @@
 	    <button ion-button full color="primary" (click)="showAccount()">Log in or sign up</button>
     </div>
 
+	<h5 class="divider" *ngIf="hasCustomTours">My Custom Tours</h5>
+	<ion-list class="tour_list" *ngIf="hasCustomTours">
+		<button ion-item *ngFor="let item of customTours" (click)="viewCustomTourDetails(item)" [ngClass]="item.status">
+			<ion-icon name="traipse-asterisk" color="text" *ngIf="item.status != 'completed' && item.featured"></ion-icon>
+			<ion-icon name="traipse-checkmark" color="text" *ngIf="item.status == 'completed'"></ion-icon>
+
+			<div class="info">
+                <div class="label" [innerHTML]="item.name"></div>
+
+				<div class="sub_label">
+					<div *ngIf="item.status == 'in_progress'">
+						<span>{{item.completed}}% complete</span>
+						<span *ngIf="item.score">{{item.score}} point{{item.score == 1 ? '' : 's'}}</span>
+					</div>
+
+					<div *ngIf="item.status != 'in_progress'">
+						<span *ngIf="item.category">{{item.category}}</span>
+						<span *ngIf="item.duration">{{utils.formatTime(item.duration)}}</span>
+						<span *ngIf="item.locations.length">{{item.locations.length}} stop{{item.locations.length == 1 ? '' : 's'}}</span>
+					</div>
+				</div>
+			</div>
+		</button>
+
+    </ion-list>
+
 	<h5 class="divider">Available Tours</h5>
 	<ion-list class="tour_list">
 		<ion-list-header *ngIf="showListHeaders">Tours Near Me</ion-list-header>

@@ -1,6 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, LoadingController } from 'ionic-angular';
+import { TraipseUser } from '../../traipse-user.service';
 import { TraipseUtils } from '../../traipse-utils.service';
+import { TraipseData } from '../../traipse-data.service';
+import { HaversineService, GeoCoord } from 'ng2-haversine';
+import { TourPage } from '../tour/tour';
+
+declare var navigator: any;
 
 @Component({
 	selector: 'modal-tour_create',
@@ -9,35 +15,57 @@ import { TraipseUtils } from '../../traipse-utils.service';
 
 //********************************************
 export class ModalTourCreate {
-	parameters: any;
+    FAKE_DISTANCE: number = 99999;
+
+    locations: any = {};
+    stopsRequested: number = 0;
+    categories: Array<number> = [];
+    tourLength: number = 0;
+    totalFound: number = 0;
+
+    showSwapButton: boolean = true;
+
+    startingLocation: any = true;
+    codedAddress: string = '';
 
 	constructor(
-		public navCtrl: NavController,
-		public params: NavParams,
-		public viewCtrl: ViewController,
+		private navCtrl: NavController,
+		private params: NavParams,
+		private viewCtrl: ViewController,
+		private loadingCtrl: LoadingController,
         private utils: TraipseUtils,
+        private traipseData: TraipseData,
+        private traipseUser: TraipseUser,
+        private hvService: HaversineService
 	) {
-		this.parameters = params.data;
+		this.locations = this.params.get('locations');
+        this.decorateLocations(this.locations); // add some UI-related stuff
 
-		//supply sample data if not provided (only for design page)
-		if (!params.data.correct_answer) {
-			this.parameters = {
-				'locations': [
-					{'type':'stop', 'name':'The Depot Grille', 'score':0, 'status':'completed', 'checked':false},
-					{'type':'stop', 'name':'Shenandoah Valley Brewing Co.', 'score':0, 'status':'completed', 'checked':false},
-					{'type':'stop', 'name':'Sunspots Gallery with a really long title that should wrap', 'score':0, 'status':'in_progress', 'checked':false},
-					{'type':'stop', 'name':'Elder Antique Cars', 'score':0, 'status':'ready', 'checked':false},
-					{'type':'stop', 'name':'August Co. Courthouse', 'score':0, 'status':'ready', 'checked':false},
-					{'type':'stop', 'name':'PC6-Historic Train Caboose', 'score':0, 'status':'ready', 'checked':false},
-					{'type':'stop', 'name':'The Wine Cellar', 'score':0, 'status':'ready', 'checked':false},
-					{'type':'stop', 'name':'Statler Bros. Tribute', 'score':0, 'status':'ready', 'checked':false},
-					{'type':'stop', 'name':'Staunton Rail Depot', 'score':0, 'status':'ready', 'checked':false},
-					{'type':'stop', 'name':'Pufferbellies Toys & Books', 'score':0, 'status':'completed', 'checked':false}
-				],
-				'total_found': 30,
-				'showRandomizeButton': true //toggle to show the randomize button (only shown if we find total_found is more than the number of locations displayed)
-			}
-		}
+        if(this.locations) {
+            // this the TOTAL # of matching tours
+            this.totalFound = this.locations.length;
+        }
+
+        this.categories = this.params.get('categories');
+
+        // this is the user-requested tour length - if shorter than totalFound, 
+        // we'll pick a subset of results from locations
+        this.tourLength = this.params.get('tourLength');
+
+        this.startingLocation = this.params.get('startingLocation');
+        if(this.params.get('codedAddress')) {
+            this.codedAddress = this.params.get('codedAddress');
+        }
+
+        if(this.tourLength < this.totalFound) {
+            this.stopsRequested = this.tourLength;
+            this.sortByDistance();
+        } else {
+            this.showSwapButton = false;
+            this.stopsRequested = this.tourLength;
+            this.tourLength = this.totalFound; //<= so the max # stops we can have is totalFound
+            this.sortByDistance(); //still want to distance-order them
+        }
 	}
 
 	//*****************
@@ -52,44 +80,108 @@ export class ModalTourCreate {
 
 	//*****************
 	save() {
-		this.viewCtrl.dismiss();
+        // get all the checked stops
+        let selectedStops = this.locations.filter((elem,idx,array) => {
+            return elem.checked;
+        });
+
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Creating your tour'
+        });
+        loading.present();
+
+        let name = 'Custom tour of ' + this.utils.friendlyDatestamp();
+        let desc = 'Generated on ' + this.utils.friendlyDatestamp(true) + ' at ' + this.utils.friendlyTimestamp();
+        this.traipseData.createCustomTraipse(selectedStops, this.categories, name, desc)
+            .then((newTour) => {
+                console.log('created custom traipse:',newTour);
+                loading.dismiss();
+                this.startCustomTraipse(newTour.id);
+            })
+            .catch((err) => {
+                console.log('error creating custom traipse!',err);
+                loading.dismiss();
+            });
 	}
+
+    startCustomTraipse(id: number) {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Starting tour'
+        });
+        loading.present();
+
+        this.viewCtrl.dismiss();
+        this.traipseData.sendTabMessage('selectMyJourney');
+
+        this.navCtrl.push(TourPage, {
+            customId: id
+        }).then(() => loading.dismiss());
+    }
 
 	//*****************
 	toggleStop(loc) {
 		loc.checked = !loc.checked;
+        if(loc.distance) {
+            if(!loc.checked) {
+                loc.savedDistance = loc.distance;
+                loc.distance = this.FAKE_DISTANCE; //fake distance to move it to the bottom of the array
+                this.FAKE_DISTANCE++; //so that de-selected stops will be recycled in fifo order
+            } else {
+                loc.distance = loc.savedDistance; //put this back where it goes for re-sorting
+            }
+        }
 	}
 
-	//*****************
-	randomizeStops() {
-		//swap out the list of checked stops (keeping the unchecked items at the top of the array)
+    // sort stops by distance - either current position, or an input address (todo)
+    private sortByDistance() {
+        console.log('doing sortByDistance');
 
-		//remove checked items from the list (keep track to make sure we don't add these back in unless we have to. example: we only have 12 found, saved 5, and need 5 - going to need to reshow at least 3 of the previous stops)
+        let startingPos: GeoCoord = {
+            latitude: this.startingLocation['coords']['latitude'],
+            longitude: this.startingLocation['coords']['longitude']
+        };
 
-		//find new random stops and append to the bottom of the list
-	}
+        // add distances to stops that don't already have them
+        for(let loc of this.locations) {
+            if(!loc.distance) {
+                let locPos: GeoCoord = {
+                    latitude: loc.lat,
+                    longitude: loc.lng
+                };
+                loc.distance = this.hvService.getDistanceInMeters(startingPos, locPos);
+            }
+            //...and also unselect everything; selections will be reset at the end post-sorting
+            loc.selected = false;
+        }
 
-	//*****************
-	//need to make this a global function to avoid copy/pasting into each .ts file
-	format_time(time) {
-		//round to nearest 15 minute mark
-		time = Math.round(time / 15) * 15;
+        // sort whole array by distane
+        this.locations.sort((a,b) => {
+            if(a.distance < b.distance) {
+                return -1;
+            } else if(a.distance > b.distance) {
+                return 1;
+            } else {
+                return 0;
+            }
+        });
 
-		var label = '';
+        // now update checked items, starting from position 0 in the array -
+        // this will update the list to have closest items that user didn't explicitly deselect
+        for(let idx=0; idx < this.locations.length; idx++) {
+            if(idx == this.tourLength) break;
 
-		var hours = time / 60; //Math.floor(time / 60);
-		var minutes = (time % 60); //ignore any hours
+            this.locations[idx].checked = true;
+            this.locations[idx].selected = true;
+        }
+    }
 
-		if (hours >= 1) {
-			//hours
-			label = "" + hours + ' hour';
-			label += (hours == 1) ? '' : 's';
-		} else {
-			//minutes
-			label = "" + minutes + ' minute';
-			label += (minutes == 1) ? '' : 's';
-		}
+    private decorateLocations(locations: any) {
+        for(let loc of locations) {
+            loc.checked = false; // actual selections will be updated by sorting function
+            loc.selected = false;
+        }
+    }
 
-		return label;
-	}
 }

@@ -1,59 +1,61 @@
 <ion-header>
-	<ion-navbar color="background" [hideBackButton]="true">
+    <ion-navbar color="background" [hideBackButton]="true">
         <ion-buttons end>
-		    <button ion-button (click)="navCtrl.pop()">
-			    <ion-icon name="traipse-close" color="text" aria-hidden="true"></ion-icon><span aria-label="close"></span>
-		    </button>
+            <button ion-button (click)="navCtrl.pop()">
+                <ion-icon name="traipse-close" color="text" aria-hidden="true"></ion-icon><span aria-label="close"></span>
+            </button>
         </ion-buttons>
 
-		<ion-title>My Profile</ion-title>
-	</ion-navbar>
+        <ion-title>My Profile</ion-title>
+    </ion-navbar>
 </ion-header>
 
 <ion-content padding class="light">
-	<div class="leaderboard_ribbon inline center faded" *ngIf="leaderboard_position" role="text">
-		<h1 no-margin><ion-icon icon-large name="traipse-leaderboard" color="background" aria-hidden="true"></ion-icon></h1>
+    <div class="leaderboard_ribbon inline center faded" *ngIf="leaderboardPosition" role="text">
+        <h1 no-margin><ion-icon icon-large name="traipse-leaderboard" color="background" aria-hidden="true"></ion-icon></h1>
 
-		<div class="position">{{format_ordinal(leaderboard_position)}}</div>
-		<div class="label"><span aria-label="on the"></span>Leaderboard</div>
-	</div>
+        <div class="position">{{utils.formatOrdinal(leaderboardPosition)}}</div>
+        <div class="label"><span aria-label="on the"></span>Leaderboard</div>
+    </div>
 
-	<ion-grid full>
-		<ion-row>
-			<ion-col col-4>
-				<div class="wreath" role="text">
-					<div class="content">
-						<h2 no-margin>{{number_of_stops}}</h2>
-						<h6 no-margin>Stop{{number_of_stops == 1 ? '' : 's'}}</h6>
-					</div>
-				</div>
-			</ion-col>
-			<ion-col col-4>
-				<div class="badge_symbol" role="text">
-					<div class="content">
-						<h1 no-margin>{{humanize_number(score)}}</h1>
-						<h6 no-margin>Point{{score == 1 ? '' : 's'}}</h6>
-					</div>
-				</div>
-			</ion-col>
-			<ion-col col-4>
-				<div class="wreath" role="text">
-					<div class="content">
-						<h2 no-margin>{{time_to_complete}}</h2>
-						<h6 no-margin>Minute{{time_to_complete == 1 ? '' : 's'}}</h6>
-					</div>
-				</div>
-			</ion-col>
-		</ion-row>
-	</ion-grid>
+    <ion-grid full>
+        <ion-row>
+            <ion-col col-4>
+                <div class="wreath" role="text">
+                    <div class="content">
+                        <h2 no-margin>{{numberOfChallenges}}</h2>
+                        <h6 no-margin>Challenge{{numberOfChallenges == 1 ? '' : 's'}} solved</h6>
+                    </div>
+                </div>
+            </ion-col>
+            <ion-col col-4>
+                <div class="badge_symbol" role="text">
+                    <div class="content">
+                        <h1 no-margin>{{utils.humanizeNumber(points)}}</h1>
+                        <h6 no-margin>Point{{score == 1 ? '' : 's'}}</h6>
+                    </div>
+                </div>
+            </ion-col>
+            <ion-col col-4>
+                <div class="wreath" role="text">
+                    <div class="content">
+                        <h2 no-margin>{{numberOfTours}}</h2>
+                        <h6 no-margin>Tour{{numberOfTours == 1 ? '' : 's'}} started</h6>
+                    </div>
+                </div>
+            </ion-col>
+        </ion-row>
+    </ion-grid>
 
-	<h5 class="divider" *ngIf="showAchievements" role="text">Achievements</h5>
-	<div text-left *ngIf="showAchievements" role="text">[[ to add later ]]</div>
+    <!-- TODO: add reward points per area; maybe a modal? -->
 
-	<ion-list class="account_button_list">
-		<ion-list-header>Account details</ion-list-header>
+    <h5 class="divider" *ngIf="showAchievements" role="text">Achievements</h5>
+    <div text-left *ngIf="showAchievements" role="text">[[ to add later ]]</div>
 
-		<button ion-item (click)="updateEmail()">Update email</button>
-		<button ion-item (click)="changePassword()">Change password</button>
-	</ion-list>
+    <ion-list class="account_button_list">
+        <ion-list-header>Account details</ion-list-header>
+
+        <button ion-item (click)="updateEmail()">Update email</button>
+        <button ion-item (click)="changePassword()">Change password</button>
+    </ion-list>
 </ion-content>

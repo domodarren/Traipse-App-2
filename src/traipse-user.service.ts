@@ -52,6 +52,10 @@ export class TraipseUser {
         return this.email;
     }
 
+    getName() { 
+        return this.name;
+    }
+
     getToken() { 
         return this.token;
     }
@@ -103,10 +107,12 @@ export class TraipseUser {
                     data => {
                         let resp = data.json();
                         this.token = resp['user_token'];
+                        this.name = resp['name'];
                         this.email = email;
                         this.loggedIn = true;
                         lf.setItem('token',this.token);
                         lf.setItem('email',email);
+                        lf.setItem('name',name);
                         console.log('login successful');
                         resolve(email);
                     },
@@ -140,10 +146,12 @@ export class TraipseUser {
                     data => {
                         let resp = data.json();
                         this.token = resp['user_token'];
+                        this.name = resp['name'];
                         this.email = email;
                         this.loggedIn = true;
                         lf.setItem('token',this.token);
                         lf.setItem('email',this.email);
+                        lf.setItem('name',this.name);
                         console.log('FB login successful');
                         resolve(this.email);
                     },
@@ -177,10 +185,12 @@ export class TraipseUser {
                     data => {
                         let resp = data.json();
                         this.token = resp['user_token'];
+                        this.token = resp['name'];
                         this.email = userData.email;
                         this.loggedIn = true;
                         lf.setItem('token',this.token);
                         lf.setItem('email',this.email);
+                        lf.setItem('name',this.name);
                         console.log('G+ login successful');
                         resolve(this.email);
                     },
@@ -296,9 +306,11 @@ export class TraipseUser {
     private localLogout() {
         this.token = null;
         this.email = null;
+        this.name = null;
         this.loggedIn = false;
         lf.setItem('token',this.token);
         lf.setItem('email',this.email);
+        lf.setItem('name',this.name);
     }
 
 }

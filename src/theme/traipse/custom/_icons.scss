@@ -71,6 +71,20 @@ ion-icon {
 		}
 	}
 
+	&[class*="traipse-arrow-action-back"] {
+		$url: url-encode($svg_traipse_arrow_action);
+
+		margin: {
+			right: 2px;
+		}
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+
+		transform: rotate(180deg);
+	}
+
 	&[class*="traipse-arrow-down"] {
 		$url: url-encode($svg_traipse_arrow_down);
 

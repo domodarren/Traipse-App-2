@@ -6,6 +6,8 @@ import { TraipseData } from './traipse-data.service';
 
 import { EnvVariables } from './app/environments/environments.token';
 
+declare var navigator: any;
+
 @Injectable()
 export class TraipseUtils {
     constructor(
@@ -407,5 +409,77 @@ export class TraipseUtils {
             return shareType;
         }
     }
+
+    // array randomizer
+    // works in-place - modifies the passed-in array!
+    shuffleArray(array: Array<any>) {
+        for (let i = array.length - 1; i > 0; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // given a location object, parse the availability info and decide if it's open now (or at a requested time)
+    // args: (required) location, (optional) JS Date object of the time to check
+    isStopOpen(loc: any, requestedTime: Date = null) {
+        // first make sure availability data exists...if it does, assumed to always be available
+        if(!loc.availability) {
+            return true;
+        }
+
+        if(requestedTime == null) {
+            requestedTime = new Date();
+        }
+
+        let day = requestedTime.getDay();
+        let hour = requestedTime.getHours();
+        let min = requestedTime.getMinutes();
+
+        for(let avail of loc.availability) {
+            if(avail[0] == day) {
+                let startHr = parseInt(avail[1].split(':')[0]);
+                let startMin = parseInt(avail[1].split(':')[1]);
+                let endHr = parseInt(avail[2].split(':')[0]);
+                let endMin = parseInt(avail[2].split(':')[1]);
+
+                if((startHr <= hour && endHr >= hour) && (startMin <= min && endMin > min)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // make up a friendly-looking date/time stamp, hopefully in the user's locale
+    friendlyTimestamp(): string {
+        let locale;
+        if(navigator && navigator.language) {
+            locale = navigator.language;
+        } else {
+            locale = 'en-US';
+            console.log('friendlyTimestamp warning, couldn\'t figure out locale so using default');
+        }
+        let d = new Date();
+        return d.toLocaleString(locale, {hour: 'numeric', minute: '2-digit'});
+    }
+
+    // friendly-looking date stamp
+    friendlyDatestamp(includeYear: boolean = false): string {
+        let locale;
+        if(navigator && navigator.language) {
+            locale = navigator.language;
+        } else {
+            locale = 'en-US';
+            console.log('friendlyTimestamp warning, couldn\'t figure out locale so using default');
+        }
+        let d = new Date();
+        let params = {month: 'short', day: 'numeric'};
+        if(includeYear) {
+            params['year'] = 'numeric';
+        }
+        return d.toLocaleString(locale, params);
+    }
+
     
 }

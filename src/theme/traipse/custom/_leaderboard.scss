@@ -32,6 +32,31 @@ $leaderboard_ribbon_url: url-encode($svg_traipse_ribbon);
 		color: get_color(secondary);
 	}
 
+	&.inline {
+		position: relative;
+		left: auto;
+		top: auto;
+
+		margin: {
+			top: -($content-padding);
+		}
+	}
+
+	&.center {
+		margin: {
+			right: auto;
+			left: auto;
+		}
+
+		text: {
+			align: center;
+		}
+	}
+
+	&.faded {
+		color: get_color(background);
+	}
+
 	.position {
 		margin: {
 			top: -(($content-padding / 2) - 2);

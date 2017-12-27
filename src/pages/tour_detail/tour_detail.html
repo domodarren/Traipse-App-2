@@ -94,5 +94,7 @@
             <span>Log in to start the journey</span>
         </button>
         <button ion-button full color="faded" class="normal_case" (click)="navCtrl.pop()">Nah, maybe some other time</button>
+        <br />
+        <button *ngIf="isCustomTour" ion-button full color="faded" class="normal_case" (click)="askDeleteCustomTour()">Delete this custom tour</button>
     </div>
 </ion-content>

@@ -60,6 +60,7 @@ import { TermsPage } from '../pages/terms/terms';
 import { TourCreate } from '../pages/tour_create/tour_create';
 import { ModalTourCreate } from '../pages/modal_tour_create/modal_tour_create';
 import { ProfilePage } from '../pages/profile/profile';
+import { ModalAccountUpdate } from '../pages/modal_account_update/modal_account_update';
 
 declare var require: Function;
 const lf: any = require('localforage');
@@ -71,25 +72,26 @@ const lf: any = require('localforage');
         IntroPage,
         MyJourney,
         NearMe,
-		ChooseAreaPage,
-		ModalAreaMissing,
-		TourDetailPage,
-		TourList,
-		TourMap,
-		CountdownPage,
-		TourPage,
-		StopDetailPage,
-		AreaDetailPage,
-		ChallengePage,
-		ModalAnswer,
+        ChooseAreaPage,
+        ModalAreaMissing,
+        TourDetailPage,
+        TourList,
+        TourMap,
+        CountdownPage,
+        TourPage,
+        StopDetailPage,
+        AreaDetailPage,
+        ChallengePage,
+        ModalAnswer,
         ModalCertificate,
         AccountPage,
         Login,
         Signup,
         TermsPage,
         LocalNotificationPage,
-		TourCreate,
+        TourCreate,
         ModalTourCreate,
+        ModalAccountUpdate,
         ProfilePage
     ],
     imports: [
@@ -106,37 +108,38 @@ const lf: any = require('localforage');
     bootstrap: [IonicApp],
     entryComponents: [
         MyApp,
-		IntroPage,
+        IntroPage,
 
-		MyJourney,
-		NearMe,
+        MyJourney,
+        NearMe,
 
-		HomePage,
+        HomePage,
 
-		ChooseAreaPage,
-		ModalAreaMissing,
+        ChooseAreaPage,
+        ModalAreaMissing,
 
-		TourDetailPage,
+        TourDetailPage,
 
-		TourList,
-		TourMap,
+        TourList,
+        TourMap,
 
-		CountdownPage,
+        CountdownPage,
 
-		TourPage,
+        TourPage,
 
-		StopDetailPage,
-		AreaDetailPage,
-		ChallengePage,
-		ModalAnswer,
-		ModalCertificate,
+        StopDetailPage,
+        AreaDetailPage,
+        ChallengePage,
+        ModalAnswer,
+        ModalCertificate,
         AccountPage,
         Login,
         Signup,
         TermsPage,
         LocalNotificationPage,
-		TourCreate,
+        TourCreate,
         ModalTourCreate,
+        ModalAccountUpdate,
         ProfilePage
     ],
     providers: [
