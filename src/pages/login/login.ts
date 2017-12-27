@@ -51,7 +51,8 @@ export class Login {
                 this.traipseData
                     .loadData()
                     .then(() => {
-                        this.traipseData.pushCurrentArea();
+                        //this.traipseData.pushCurrentArea();
+                        this.traipseData.hasLoggedIn();
                         console.log('player data load');
                     })
                     .catch((e) => console.log('data load failed',e));
@@ -85,7 +86,8 @@ export class Login {
                                 this.traipseData
                                     .loadData()
                                     .then(() => {
-                                        this.traipseData.pushCurrentArea();
+                                        //this.traipseData.pushCurrentArea();
+                                        this.traipseData.hasLoggedIn();
                                         console.log('player data load');
                                     })
                                     .catch((e) => console.log('data load failed',e));
@@ -126,7 +128,8 @@ export class Login {
                         this.traipseData
                             .loadData()
                             .then(() => {
-                                this.traipseData.pushCurrentArea();
+                                //this.traipseData.pushCurrentArea();
+                                this.traipseData.hasLoggedIn();
                                 console.log('player data load');
                             })
                             .catch((e) => console.log('data load failed',e));
@@ -151,7 +154,8 @@ export class Login {
                 this.loggedIn = false;
                 this.traipseUser.logout().then(() => {
                     console.log('logged out')
-                    this.traipseData.pushCurrentArea();
+                    //this.traipseData.pushCurrentArea();
+                    this.traipseData.hasLoggedOut();
                 });
             })
             .catch((err) => {

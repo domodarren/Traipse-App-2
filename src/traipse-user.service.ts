@@ -14,9 +14,9 @@ import { EnvVariables } from './app/environments/environments.token';
 
 @Injectable()
 export class TraipseUser {
-    token: string;
-    email: string;
-    name: string;
+    token: string = null;
+    email: string = null;
+    name: string = null;
     apiBase: string;
     loggedIn: boolean;
     ready: boolean = false;
