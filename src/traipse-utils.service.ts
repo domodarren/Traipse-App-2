@@ -52,6 +52,12 @@ export class TraipseUtils {
         return "url('" + url + "')";
     }
 
+    formatCssBackgroundUrlDbg(url,idx) {
+        console.log('formatCss index',idx);
+        console.log('formatCss url',url);
+        return this.formatCssBackgroundUrl(url);
+    }
+
     loadImgViaCache(url) {
         if(url.match(/^assets.*missing\.png$/)) {
             url = this.file.applicationDirectory+'www/'+url;
@@ -414,5 +420,10 @@ export class TraipseUtils {
     getAppWidth(): number {
         return window.innerWidth;
     }
+    // get the actual current height in pixels
+    getAppHeight(): number {
+        return window.innerHeight;
+    }
+    
     
 }

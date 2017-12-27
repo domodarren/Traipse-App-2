@@ -13,16 +13,16 @@
     <div *ngIf="videoId" class="video_container">
         <youtube-player 
             [playerId]='"playerContainer"'
-            [width]="utils.getAppWidth()" 
-            [height]="utils.getAppWidth()*(2/3)" 
+            [width]="appWidth"
+            [height]="appWidth*(2/3)" 
             [videoId]="videoId">
         </youtube-player>
     </div>
 
     <!-- image slideshow -->
-    <ion-slides [pager]="images.length > 1" class="image_slideshow" *ngIf="!vimeoId && images.length > 0">
-        <ion-slide *ngFor="let item of images">
-            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(images[index])}"></div>
+    <ion-slides [pager]="false" class="image_slideshow" *ngIf="!videoId && image">
+        <ion-slide>
+            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(image)}"></div>
         </ion-slide>
     </ion-slides>
 
@@ -44,10 +44,34 @@
         </div>
 
         <div class="hints">
-            <div class="hint" *ngFor="let item of challenge.hints" [hidden]="item.status != 'active'">
+            <div class="hint" *ngFor="let item of challenge.hints; let idx=index" [hidden]="item.status != 'active'">
                 <ion-badge block color="primary" *ngIf="challenge.points_per_hint">-{{utils.humanizeNumber(challenge.points_per_hint)}}pt{{challenge.points_per_hint == 1 ? '' : 's'}}</ion-badge>
                 <span class="hint_text" [innerHTML]="item.body"></span>
+
+                <div *ngIf="item.youtube" class="video_container hint_content_container remove-margin-left">
+                    <youtube-player 
+                        [playerId]="'playerContainer'+index"
+                        [width]="appWidth" 
+                        [height]="appWidth*(2/3)" 
+                        [videoId]="item.youtube">
+                    </youtube-player>
+                </div>
+
+                <div *ngIf="item.audio && !item.youtube" class="remove-margin-left hint_content_container">
+                    <audio-track #audio [track]="item.audio" (onFinish)="onTrackFinished($event)">
+                        <audio-track-play light [audioTrack]="audio"><ion-spinner></ion-spinner></audio-track-play>
+                        <audio-track-progress-bar padding-left padding-right light progress duration [audioTrack]="audio"></audio-track-progress-bar>
+                    </audio-track>
+                </div>
+            
+                <ion-slides [pager]="false" class="image_slideshow hint_content_container" *ngIf="!item.youtube && !item.audio && item.image" [ngStyle]="{'height': (appHeight*hintImgHeightRatio).toString()+'px'}">
+                    <ion-slide>
+                        <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(hintImages[idx])}"></div>
+                    </ion-slide>
+                </ion-slides>
             </div>
+
+            <div style="height: 30px;"></div><!-- spacer -->
         </div>
     </div>
 </ion-content>

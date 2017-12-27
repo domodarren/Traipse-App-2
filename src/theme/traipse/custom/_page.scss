@@ -100,6 +100,14 @@ page-challenge {
 	audio-track-play > button {
 		width: auto !important;
 	}
+
+	.remove-margin-left {
+		margin-left: -($content-padding);
+	}
+
+	.remove-margin-right {
+		margin-right: -($content-padding);
+	}
 }
 
 page-choose_area {

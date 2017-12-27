@@ -28,9 +28,14 @@ export class ChallengePage {
     isBonus: boolean = false;
     stopsSolved: number;
 
-    images: Array<string> = [];
+    image: string = null;
+    hintImages: Array<string> = [];
 
     audioTrack: any = null;
+
+    appWidth: number;
+    appHeight: number;
+    hintImgHeightRatio: number = 0.30; //controls height of images in hints, as a fraction of total window height
 
     constructor(
         public alertCtrl: AlertController,
@@ -40,6 +45,9 @@ export class ChallengePage {
         private utils: TraipseUtils,
         private traipseData: TraipseData
     ) {
+        this.appWidth = this.utils.getAppWidth();
+        this.appHeight = this.utils.getAppHeight();
+
         this.scoreTimer = null;
         this.showIncorrect = false;
         if(this.navParams.get('isBonus')) {
@@ -71,18 +79,24 @@ export class ChallengePage {
             };
         }
 
-        if(this.challenge.images) {
-            for(let i=0; i<this.challenge.images.length; i++) {
-                let img = this.challenge.images[i];
-                this.utils.loadImgViaCache(img).then((path) => this.images[i] = path);
-            }
+        if(this.challenge.image) {
+            this.utils.loadImgViaCache(this.challenge.image).then((path) => this.image = path);
         }
-
-        console.log('images',this.images);
 
         if(this.navParams.get('completedImage')) {
             this.completedImage = this.navParams.get('completedImage');
             console.log('got completedImage',this.completedImage);
+        }
+
+        for(let i=0; i<this.challenge.hints.length; i++) {
+            let hint = this.challenge.hints[i];
+            if(hint.image) {
+                this.utils.loadImgViaCache(hint.image).then((path) => {
+                    this.hintImages[i] = path; 
+
+                    console.log(this.hintImages);
+                });
+            }
         }
 
         this.response = {
@@ -129,6 +143,13 @@ export class ChallengePage {
         }
 
         this.challenge.hints_left--;
+    }
+
+    private getHintAudioTrack(hint) {
+        return {
+            src: hint.audio,
+            preload: 'metadata'
+        };
     }
 
     //*****************
@@ -272,6 +293,9 @@ export class ChallengePage {
         c.points_shown = points;
         for(let i=0;i<c.hints.length;i++) {
             c.hints[i].status = 'inactive';
+            if(c.hints[i].audio) {
+                c.hints[i].audio = this.getHintAudioTrack(c.hints[i]);
+            }
         }
 
         c.hints_left = c.hints.length;
