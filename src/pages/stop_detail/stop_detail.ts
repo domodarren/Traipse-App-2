@@ -50,6 +50,9 @@ export class StopDetailPage {
     stopImage: string = null;
     stopGalleryImages: Array<string> = [];
 
+    audioTrack: any = null;
+    videoId: string = null;
+
     constructor(
         public navCtrl: NavController,
         public loadingCtrl: LoadingController, 
@@ -70,6 +73,8 @@ export class StopDetailPage {
         if(typeof navParams.get('stopId') == 'number') {
             this.stopId = navParams.get('stopId');
             this.traipseData.getStop(this.stopId).then(stop => {
+                console.log(stop);
+
                 // get tours
                 stop = this.enumerateTours(stop);
                 this.stop = stop;
@@ -80,6 +85,17 @@ export class StopDetailPage {
                     console.log(this.utils.formatAvailability(stop['availability']));
                 } else {
                     console.log('detected no availability');
+                }
+
+                if(stop.audio) {
+                    this.audioTrack = {
+                        src: stop.audio,
+                        preload: 'metadata'
+                    };
+                }
+
+                if(stop.youtube && stop.youtube.length > 0) {
+                    this.videoId = stop.youtube;
                 }
 
                 this.utils.loadImgViaCache(this.stop.image).then((path) => this.stopImage = path);

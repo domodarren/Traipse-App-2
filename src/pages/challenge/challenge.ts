@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { AlertController, NavController, NavParams, Platform } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
@@ -15,6 +15,7 @@ export class ChallengePage {
     challenge: any;
     response: any;
     completedImage: string;
+    videoId: string = null;
 
     showIncorrect: any;
     scoreTimer: any; //used for score changes
@@ -27,7 +28,14 @@ export class ChallengePage {
     isBonus: boolean = false;
     stopsSolved: number;
 
-    images: Array<string> = [];
+    image: string = null;
+    hintImages: Array<string> = [];
+
+    audioTrack: any = null;
+
+    appWidth: number;
+    appHeight: number;
+    hintImgHeightRatio: number = 0.30; //controls height of images in hints, as a fraction of total window height
 
     constructor(
         public alertCtrl: AlertController,
@@ -37,6 +45,9 @@ export class ChallengePage {
         private utils: TraipseUtils,
         private traipseData: TraipseData
     ) {
+        this.appWidth = this.utils.getAppWidth();
+        this.appHeight = this.utils.getAppHeight();
+
         this.scoreTimer = null;
         this.showIncorrect = false;
         if(this.navParams.get('isBonus')) {
@@ -51,21 +62,41 @@ export class ChallengePage {
 
         if(this.navParams.get('challengeData')) {
             this.challenge = this.decorateChallenge(this.navParams.get('challengeData'));
+            console.log('challenge',this.challenge);
         } else {
             console.log('no challenge data passed, will cause problems');
         }
         //console.log(this.challenge);
 
-        if(this.challenge.images) {
-            for(let i=0; i<this.challenge.images.length; i++) {
-                let img = this.challenge.images[i];
-                this.utils.loadImgViaCache(img).then((path) => this.images[i] = path);
-            }
+        if(this.challenge.youtube && this.challenge.youtube.length > 0) {
+            this.videoId = this.challenge.youtube;
+        }
+
+        if(this.challenge.audio) {
+            this.audioTrack = {
+                src: this.challenge.audio,
+                preload: 'metadata'
+            };
+        }
+
+        if(this.challenge.image) {
+            this.utils.loadImgViaCache(this.challenge.image).then((path) => this.image = path);
         }
 
         if(this.navParams.get('completedImage')) {
             this.completedImage = this.navParams.get('completedImage');
             console.log('got completedImage',this.completedImage);
+        }
+
+        for(let i=0; i<this.challenge.hints.length; i++) {
+            let hint = this.challenge.hints[i];
+            if(hint.image) {
+                this.utils.loadImgViaCache(hint.image).then((path) => {
+                    this.hintImages[i] = path; 
+
+                    console.log(this.hintImages);
+                });
+            }
         }
 
         this.response = {
@@ -119,6 +150,13 @@ export class ChallengePage {
         }
 
         this.challenge.hints_left--;
+    }
+
+    private getHintAudioTrack(hint) {
+        return {
+            src: hint.audio,
+            preload: 'metadata'
+        };
     }
 
     //*****************
@@ -254,11 +292,17 @@ export class ChallengePage {
         
         // now add extra fields
         c.points_per_hint = (this.isBonus) ? 0 : 2;
+        if(!c.difficulty) {
+            c.difficulty = 1;
+        }
         let points = (this.isBonus) ? 25 : c.difficulty*2;
         c.points = points;
         c.points_shown = points;
         for(let i=0;i<c.hints.length;i++) {
             c.hints[i].status = 'inactive';
+            if(c.hints[i].audio) {
+                c.hints[i].audio = this.getHintAudioTrack(c.hints[i]);
+            }
         }
 
         c.hints_left = c.hints.length;
@@ -280,5 +324,9 @@ export class ChallengePage {
              */
 
         return c;
+    }
+
+    onTrackFinished(e) {
+        console.log('track finished',e);
     }
 }

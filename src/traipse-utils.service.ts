@@ -6,7 +6,8 @@ import { TraipseData } from './traipse-data.service';
 
 import { EnvVariables } from './app/environments/environments.token';
 
-declare var navigator: any;
+declare const navigator: any;
+declare const window: any;
 
 @Injectable()
 export class TraipseUtils {
@@ -50,6 +51,12 @@ export class TraipseUtils {
 
     formatCssBackgroundUrl(url) {
         return "url('" + url + "')";
+    }
+
+    formatCssBackgroundUrlDbg(url,idx) {
+        console.log('formatCss index',idx);
+        console.log('formatCss url',url);
+        return this.formatCssBackgroundUrl(url);
     }
 
     loadImgViaCache(url) {
@@ -481,5 +488,13 @@ export class TraipseUtils {
         return d.toLocaleString(locale, params);
     }
 
+    // get the actual current width in pixels
+    getAppWidth(): number {
+        return window.innerWidth;
+    }
+    // get the actual current height in pixels
+    getAppHeight(): number {
+        return window.innerHeight;
+    }
     
 }
