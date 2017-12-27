@@ -30,7 +30,13 @@
 			margin: {
 				right: 2px;
 			}
-			padding: 2px 3px;
+
+			padding: {
+				top: 2px;
+				bottom: 2px;
+				left: 3px;
+				right: 3px;
+			}
 
 			font: {
 				family: $font_family_header;
@@ -38,4 +44,11 @@
 			}
 		}
 	}
+
+	.hint_content_container {
+		margin: {
+			top: 5px;
+		}
+	}
+
 }

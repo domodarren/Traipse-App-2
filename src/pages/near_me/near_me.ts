@@ -62,9 +62,8 @@ export class NearMe {
                 this.lat = area['lat'];
                 this.lng = area['lng'];
 
-                this.traipseData.getLocationsForArea(this.areaId).then(locations => {
-                    this.locations = this.filterNoTours(locations);
-                });
+                this.traipseData.getLocationsForArea(this.areaId)
+                    .then(locations => this.locations = locations);
             }
         });
     }
@@ -115,6 +114,7 @@ export class NearMe {
         this.map.triggerResize(false).then(() => console.log('...done'));
     }
 
+    // no longer used - stops w/o tours should still show on map
     private filterNoTours(locs) {
         for(let i=0; i<locs.length; i++) {
             if(locs[i]['tours'].length == 0) {

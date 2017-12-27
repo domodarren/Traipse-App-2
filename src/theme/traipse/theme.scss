@@ -53,17 +53,17 @@ $font_family_header: 'averia serif libre', Arial, sans-serif;
 /**************** indexes ******************/
 
 $indexes: (
-	default: 1000,
+    default: 1000,
 
-	loading: 5100,
-	modal: 5000,
-	notification: 4900
+    loading: 5100,
+    modal: 5000,
+    notification: 4900
 );
 
 [vertical-center] {
-	vertical-align: middle;
+    vertical-align: middle;
     height: 100%;
-	line-height: 100%;
+    line-height: 100%;
 }
 
 
@@ -120,6 +120,18 @@ $menu-ios-background: $menu-background;
 $menu-md-background: $menu-background;
 $menu-wp-background: $menu-background;
 
+/**************** audio player ************/
+$ionic-audio-track-color:   color($colors, primary) !default; //progress bar background
+$ionic-audio-track-focus-color:   color($colors, primary) !default;
+$ionic-audio-track-height:  2px !default;
+$ionic-audio-thumb-color:   color($colors, primary) !default; //progress bar indicator
+$ionic-audio-thumb-focus-color:   color($colors, primary) !default;
+$ionic-audio-thumb-height:  15px !default;
+$ionic-audio-thumb-width:   15px !default;
+$ionic-audio-thumb-border:  1px solid color($colors, dark) !default;
+$ionic-audio-thumb-shadow:  (0px 0px 0px #333333, 0px 0px 0px #404040) !default;
+$ionic-audio-thumb-radius:  5px !default;
+
 /**************** custom ******************/
 
 @import 'custom/fonts'; //before any other css (probably even before any other imports, but will leave here for now)
@@ -158,3 +170,5 @@ $menu-wp-background: $menu-background;
 @import 'custom/tour_list';
 @import 'custom/filter_by_category';
 @import 'custom/custom_tour';
+@import 'custom/account_button_list';
+@import 'custom/video';

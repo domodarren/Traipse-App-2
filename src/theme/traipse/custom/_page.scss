@@ -96,6 +96,18 @@ page-challenge {
 			border: 2px solid get_color(primary);
 		}
 	}
+
+	audio-track-play > button {
+		width: auto !important;
+	}
+
+	.remove-margin-left {
+		margin-left: -($content-padding);
+	}
+
+	.remove-margin-right {
+		margin-right: -($content-padding);
+	}
 }
 
 page-choose_area {
