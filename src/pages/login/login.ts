@@ -48,13 +48,15 @@ export class Login {
 
                 this.loggedIn = true;
 
-                this.traipseData
-                    .loadData()
-                    .then(() => {
-                        this.traipseData.pushCurrentArea();
-                        console.log('player data load');
-                    })
-                    .catch((e) => console.log('data load failed',e));
+                this.traipseData.loginData().then(() => {
+                    this.traipseData
+                        .loadData()
+                        .then(() => {
+                            this.traipseData.pushCurrentArea();
+                            console.log('player data load');
+                        })
+                        .catch((e) => console.log('data load failed',e));
+                });
 
                 setTimeout(() => this.navCtrl.parent.parent.pop(), 1000);
             })
@@ -82,13 +84,15 @@ export class Login {
         
                                 this.loggedIn = true;
                 
-                                this.traipseData
-                                    .loadData()
-                                    .then(() => {
-                                        this.traipseData.pushCurrentArea();
-                                        console.log('player data load');
-                                    })
-                                    .catch((e) => console.log('data load failed',e));
+                                this.traipseData.loginData().then(() => {
+                                    this.traipseData
+                                        .loadData()
+                                        .then(() => {
+                                            this.traipseData.pushCurrentArea();
+                                            console.log('player data load');
+                                        })
+                                        .catch((e) => console.log('data load failed',e));
+                                });
         
                                 setTimeout(() => this.navCtrl.parent.parent.pop(), 1000);
                             })
@@ -123,13 +127,15 @@ export class Login {
         
                         this.loggedIn = true;
         
-                        this.traipseData
-                            .loadData()
-                            .then(() => {
-                                this.traipseData.pushCurrentArea();
-                                console.log('player data load');
-                            })
-                            .catch((e) => console.log('data load failed',e));
+                        this.traipseData.loginData().then(() => {
+                            this.traipseData
+                                .loadData()
+                                .then(() => {
+                                    this.traipseData.pushCurrentArea();
+                                    console.log('player data load');
+                                })
+                                .catch((e) => console.log('data load failed',e));
+                        });
 
                         setTimeout(() => this.navCtrl.parent.parent.pop(), 1000);
                     })
