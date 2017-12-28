@@ -40,7 +40,9 @@ export class TraipseData {
 
     apiBase: string;
 
-    //TODO: these icons are a dumb hack that needs to go away (eventually...probably soon)
+    isTraipseAdmin: boolean = false;
+
+    //TODO: these icons are a dumb hack that needs to go away (eventually...probably soon??)
     icons: Object = {
         mbu: "assets/images/icons/MBU_traipse_color.jpg"
     };
@@ -165,6 +167,19 @@ export class TraipseData {
             return null;
         } 
         return this.currentAreaObj['id'];
+    }
+
+    // functions called on login/logout to refresh data
+    hasLoggedIn(): void {
+        this.getAreas(true).then(data => {
+            this.pushCurrentArea();
+        });
+    }
+    hasLoggedOut(): void {
+        this.getAreas(true).then(data => {
+            this.pushCurrentArea();
+            this.isTraipseAdmin = false;
+        });
     }
 
     // pokes the observable so listers re-load their area data
@@ -1017,6 +1032,14 @@ export class TraipseData {
         // just set this
         this.points = data['myData']['points'];
         //this.rewardPoints[this.getCurrentAreaId()] = data['myData']['reward_points'];
+        
+        if(data['myData']['traipse_admin']) {
+            this.isTraipseAdmin = true;
+        } else {
+            this.isTraipseAdmin = false;
+        }
+
+        console.log('traipseAdmin status',this.isTraipseAdmin);
 
         // extract data types from input
         let challenges = data['myData']['challenges'];
@@ -1185,82 +1208,117 @@ export class TraipseData {
             });
         } else {
             console.log('doing online areas fetch');
-            return this.http.get(areasUrl)
-                .toPromise()
-                .then(response => {
-                    let json = response.json();
-                    this.areas = json['areas'];
-                    lf.setItem('cached_areas', this.areas);
-                    return json['areas'];
-                })
-                .catch((err) => {
-                    // return a cached area list, if one exists
-                    this.handleNetworkError(err);
-                    return lf.getItem('cached_areas').then((areas) => {
-                        if(areas) {
-                            console.log('!!!offline; getting cached areas');
-                            this.areas = areas;
-                            areas['offline'] = true;
-                            return areas;
-                        } else {
-                            return Promise.reject('no_areas');
-                        }
+            return this.traipseUser.getAuthParams().then((params) => {
+                if(this.isTraipseAdmin) {
+                    //TODO: enable after endpoint is fixed
+                    //areasUrl = areasUrl.replace('/areas','/admin_areas');
+                    //areasUrl = areasUrl + '&' + params.toString();
+                }
+
+                return this.http.get(areasUrl)
+                    .toPromise()
+                    .then(response => {
+                        let json = response.json();
+                        this.areas = json['areas'];
+                        lf.setItem('cached_areas', this.areas);
+                        return json['areas'];
+                    })
+                    .catch((err) => {
+                        // return a cached area list, if one exists
+                        this.handleNetworkError(err);
+                        return lf.getItem('cached_areas').then((areas) => {
+                            if(areas) {
+                                console.log('!!!offline; getting cached areas');
+                                this.areas = areas;
+                                areas['offline'] = true;
+                                return areas;
+                            } else {
+                                return Promise.reject('no_areas');
+                            }
+                        });
                     });
-                });
+            });
         }
     }
 
     // gets data and sticks it in arrays; promise resolves when the 
     // data is done and available
     private getBlobForArea(id: number): Promise<any> {
-        let path = this.findAreaPath(id);
-        if(path === null) {
-            return Promise.reject('no_such_area');
-        }
+        return new Promise((resolve,reject) => {
+            let path = this.findAreaPath(id);
 
-        let blobUrl = this.env.apiEndpoint + path;
+            if(path === null) {
+                return Promise.reject('no_such_area');
+            }
 
-        // check cache and see if we can return from there instead
-        return lf.getItem('cached_areaBlob_ts_'+id)
-            .then((ts) => {
-                if(ts && ts == this.findAreaTs(id)) {
-                    console.log('!!! think I have an area cache hit: area',id,'ts',ts);
-                    return Promise.resolve('cache_hit');
-                } else { 
-                    return Promise.reject('cache_miss');
+            let blobUrl = this.env.apiEndpoint + path;
+            let needsAuth = false;
+
+            this.traipseUser.isLoggedIn().then((loginStatus) => {
+                if(loginStatus) {
+                    // edit path to switch 'blob' to 'admin_blob'
+                    blobUrl = blobUrl.replace('/blob','/admin_blob');
                 }
-            })
-            .then(
-                (r) => {
-                    return lf.getItem('cached_areaBlobs_'+id)
-                        .then((data) => {
-                            if(!data) {
-                                return Promise.reject('cache_data_missing');
-                            } else {
-                                this.areaBlobs[id] = data;
-                                return this.areaBlobs[id];
-                            }
-                        });
-                },
-                (e) => {
-                    if(e == 'cache_miss') {
-                        console.log('problem with cache fetch',e);
-                        return this.http.get(blobUrl)
-                            .toPromise()
-                            .then((response) => {
-                                let json = response.json();
-                                this.areaBlobs[id] = this.processTourIcons(json['traipseData']);
-                                lf.setItem('cached_areaBlobs_'+id, this.areaBlobs[id]);
-                                lf.setItem('cached_areaBlob_ts_'+id, this.findAreaTs(id));
-                                return this.areaBlobs[id];
-                            })
-                            .catch(this.handleNetworkError);
-                    } else {
-                        return Promise.reject(e);
+        
+                // fetching these is trivial, so always do it even if we don't actually need them to
+                // simplify code path; could be refactored for efficiency...
+                this.traipseUser.getAuthParams().then((params) => {
+                    if(loginStatus) {
+                        blobUrl = blobUrl + '&' + params.toString();
                     }
-                }
-            )
-            .catch(this.handleNetworkError);
+
+                    // check cache and see if we can return from there instead
+                    lf.getItem('cached_areaBlob_ts_'+id)
+                        .then((ts) => {
+                            if(ts && ts == this.findAreaTs(id)) {
+                                console.log('!!! think I have an area cache hit: area',id,'ts',ts);
+                                return Promise.resolve('cache_hit');
+                            } else { 
+                                return Promise.reject('cache_miss');
+                            }
+                        })
+                        .then(
+                            (r) => {
+                                lf.getItem('cached_areaBlobs_'+id)
+                                    .then((data) => {
+                                        if(!data) {
+                                            reject('cache_data_missing');
+                                        } else {
+                                            this.areaBlobs[id] = data;
+                                            resolve(this.areaBlobs[id]);
+                                        }
+                                    });
+                            },
+                            (e) => {
+                                if(e == 'cache_miss') {
+                                    console.log('problem with cache fetch',e);
+                                    this.http.get(blobUrl)
+                                        .toPromise()
+                                        .then((response) => {
+                                            let json = response.json();
+                                            this.areaBlobs[id] = this.processTourIcons(json['traipseData']);
+                                            lf.setItem('cached_areaBlobs_'+id, this.areaBlobs[id]);
+                                            lf.setItem('cached_areaBlob_ts_'+id, this.findAreaTs(id));
+                                            resolve(this.areaBlobs[id]);
+                                        })
+                                        .catch((e) => {
+                                            reject(e);
+                                            this.handleNetworkError(e);
+                                        });
+                                } else {
+                                    reject(e);
+                                }
+                            }
+                        )
+                        .catch((e) => {
+                            reject(e);
+                            this.handleNetworkError(e)
+                        });
+                });
+
+            });
+
+        });
     }
 
     // this is a bit of a hack...
@@ -1294,11 +1352,17 @@ export class TraipseData {
         return null;
     }
 
-    private findAreaPath(id: number): string {
+    private findAreaPath(id: number /*, admin: boolean = false*/): string {
         if(!this.areas) return null;
 
         for(let area of this.areas['all']) {
             if(area.id == id) {
+                let path = area.path;
+                /*
+                if(admin) {
+                    path = 
+                }
+                 */
                 return area.path;
             }
         }
