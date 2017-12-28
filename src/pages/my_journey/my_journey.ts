@@ -129,6 +129,10 @@ export class MyJourney {
                         }).catch((err) => {
                             console.log('error in custom tour status calculation: '+err);
                         });
+                    } else {
+                        if(this.areaLoading) {
+                            this.areaLoading.dismiss();
+                        }
                     }
                 });
             });
@@ -155,6 +159,7 @@ export class MyJourney {
                         console.log('error in custom tour status calculation: '+err);
                     });
                 } else {
+                    this.customTours = [];
                     console.log('no tours in updateCustomTours!');
                 }
             });

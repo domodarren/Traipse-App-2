@@ -3,6 +3,7 @@
 $text-input-placeholder-color: lighten(get_color(primary), 20%);
 
 ion-input[type="text"],
+ion-input[type="email"],
 ion-input[type="password"] {
 	input {
 		color: get_color(text);

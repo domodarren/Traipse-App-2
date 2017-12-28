@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, LoadingController } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseUser } from '../../traipse-user.service';
 
@@ -13,7 +13,9 @@ export class ModalAccountUpdate {
     pageName: string = "ModalAccountUpdate";
 
     email: string = null;
+    initialEmail: string = null;
     name: string = null;
+    initialName: string = null;
     password: string = null;
     passwordConfirm: string = null;
     errorState: string = null;
@@ -24,13 +26,15 @@ export class ModalAccountUpdate {
 		public navCtrl: NavController,
 		public params: NavParams,
 		public viewCtrl: ViewController,
+		public loadingCtrl: LoadingController,
         private utils: TraipseUtils,
+        private traipseUser: TraipseUser
 	) {
-		this.email = this.params.get('email');
-		this.name = this.params.get('name');
+		this.initialEmail = this.email = this.params.get('email');
+		this.initialName = this.name = this.params.get('name');
         this.formType = this.params.get('formType');
 
-        console.log(this.email,this.name,this.formType);
+        //console.log(this.email,this.name,this.formType);
 	}
 
 	//*****************
@@ -40,7 +44,67 @@ export class ModalAccountUpdate {
 
 	//*****************
 	save() {
-        // TODO: api stuff...
-		this.viewCtrl.dismiss();
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Saving'
+        });
+
+        if(this.formType == 'password') {
+            // make sure password meets requirements
+            if(this.password.length < 6) {
+                this.errorState = 'Password must be at least six characters';
+                return;
+            }
+
+            if(this.password != this.passwordConfirm) {
+                this.errorState = 'Passwords must match';
+                return;
+            }
+
+            this.errorState = null;
+
+            loading.present();
+            this.traipseUser.changePassword(this.password)
+                .then(() => {
+                    loading.dismiss();
+                    this.viewCtrl.dismiss();
+                })
+                .catch((err) => {
+                    loading.dismiss();
+                    this.errorState = 'Problem saving password: '+err;
+                });
+        } else {
+            let promiseArr = [];
+
+            this.errorState = null;
+            loading.present();
+
+            if(this.email != this.initialEmail) {
+                // make sure this looks like an email address - really rough check...
+                if(this.email.indexOf('@') <= 0) {
+                    this.errorState = 'Invalid email address';
+                    loading.dismiss();
+                    return;
+                }
+
+                // save promise to an array
+                promiseArr.push(this.traipseUser.changeEmail(this.email));
+            }
+
+            if(this.name != this.initialName) {
+                promiseArr.push(this.traipseUser.changeName(this.name));
+            }
+
+            // wait for all to finish
+            Promise.all(promiseArr)
+                .then(() => {
+                    loading.dismiss();
+                    this.viewCtrl.dismiss();
+                })
+                .catch((err) => {
+                    this.errorState = 'Problem saving: '+err;
+                    loading.dismiss();
+                });
+        }
 	}
 }

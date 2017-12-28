@@ -21,6 +21,9 @@ import { EnvVariables } from './app/environments/environments.token';
 
 @Injectable()
 export class TraipseData {
+    areaLoadingList: Array<number> = [];
+    areasAreLoading: boolean = false;
+
     areas: any = null;
     areaBlobs: any = {};
     areasLocalized: boolean = false;
@@ -292,33 +295,69 @@ export class TraipseData {
     }
 
     getArea(id: number): Promise<any> {
-        return this.getAreas().then(data => {
-            if(!this.areaBlobs || !this.areaBlobs[id] || this.areasUpdated) {
-                this.areasUpdated = false;
-                return this.getBlobForArea(id)
-                    .then(data => {
-                        return this.cloneData(data);
-                    })
-                    .catch(this.handleError);
-            } else {
-                return Promise.resolve(this.cloneData(this.areaBlobs[id]));
-            }
+        return new Promise((resolve,reject) => {
+            this.getAreas().then(data => {
+                if(!this.areaBlobs || !this.areaBlobs[id] || this.areasUpdated) {
+                    this.areasUpdated = false;
+
+                    let testAndResolve = () => {
+                        if(this.areaLoadingList.indexOf(id) != -1) {
+                            // poll and wait...a request is already in flight
+                            console.log('waiting for area',id,'to load');
+                            setTimeout(testAndResolve, 250);
+                        } else {
+                            this.areaLoadingList.push(id);
+
+                            this.getBlobForArea(id)
+                                .then(data => {
+                                    resolve(this.cloneData(data));
+                                    this.areaLoadingList.splice(this.areaLoadingList.indexOf(id),1);
+                                })
+                                .catch((err) => {
+                                    reject(err);
+                                    this.handleError(err)
+                                });
+                        }
+                    };
+
+                    testAndResolve();
+                } else {
+                    resolve(this.cloneData(this.areaBlobs[id]));
+                }
+            });
         });
     }
 
     getAreas(force: boolean = false): Promise<any> {
-        if(!this.areas || force) {
-            if(force) {
-                this.areasUpdated = true;
+        return new Promise((resolve,reject) => {
+            if(!this.areas || force) {
+                if(force) {
+                    this.areasUpdated = true;
+                }
+
+                let testAndResolve = () => {
+                    if(this.areasAreLoading) {
+                        console.log('waiting for all areas to load');
+                        setTimeout(testAndResolve, 250);
+                    } else {
+                        this.areasAreLoading = true;
+                        this.traipseGeo.getPosition().then(resp => {
+                            this.lat = resp['coords']['latitude'];
+                            this.lng = resp['coords']['longitude'];
+        
+                            this.getAreaList().then((data) => {
+                                resolve(data);
+                                this.areasAreLoading = false;
+                            });
+                        });
+                    }
+                };
+
+                testAndResolve();
+            } else {
+                resolve(this.cloneData(this.areas));
             }
-            return this.traipseGeo.getPosition().then(resp => {
-                this.lat = resp['coords']['latitude'];
-                this.lng = resp['coords']['longitude'];
-                return this.getAreaList();
-            });
-        } else {
-            return Promise.resolve(this.cloneData(this.areas));
-        }
+        });
     }
 
     useHint(hintId: number) {
@@ -553,6 +592,16 @@ export class TraipseData {
             }); // no catch, so that the caller will get lower-down errors
     }
 
+    loginData(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.myAreas = [];
+            this.areas = null
+            this.areaBlobs = {};
+            this.customTraipses = [];
+            this.clearBlobTimestamps().then(() => resolve());
+        });
+    }
+
     logoutData(force: boolean = false): Promise<any> {
         return new Promise((resolve,reject) => {
             this.points = 0;
@@ -561,7 +610,10 @@ export class TraipseData {
             this.openedChallenges = [];
             this.visitedStops = [];
             this.startedTours = [];
-            this.myAreas= [];
+            this.myAreas = [];
+            this.areas = null
+            this.areaBlobs = {};
+            this.customTraipses = [];
 
             this.syncCaches()
                 .then(
@@ -572,7 +624,7 @@ export class TraipseData {
                         lf.removeItem('cached_visitedStops');
                         lf.removeItem('cached_startedTours');
         
-                        resolve();
+                        this.clearBlobTimestamps().then(() => resolve());
                     },
                     (err) => {
                         console.log('error syncing caches before logout!',err);
@@ -585,7 +637,7 @@ export class TraipseData {
                             lf.removeItem('cached_visitedStops');
                             lf.removeItem('cached_startedTours');
         
-                            resolve();
+                            this.clearBlobTimestamps().then(() => resolve());
                         } else {
                             reject('sync_failed');
                         }
@@ -742,6 +794,21 @@ export class TraipseData {
     }
 
     //******* private methods
+    // clear all blob timestamps - used on login/logout so data is reloaded properly
+    private clearBlobTimestamps() {
+        return new Promise((resolve,reject) => {
+            lf.keys().then((keys) => {
+                keys.map((k) => {
+                    if(k.match(/^cached_areaBlob_ts_\d+$/)) {
+                        lf.removeItem(k);
+                    }
+                });
+
+                resolve();
+            });
+        });
+    }
+
     // reset and the geoNotify service and refresh the list of notifications it's monitoring
     private updateGeoNotify() {
         this.traipseGeoNotify.clearAll();

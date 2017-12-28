@@ -297,10 +297,59 @@ export class TraipseUser {
                     },
                     err => {
                         console.log('password reset request failed??',err);
-                        reject();
+                        reject(err);
                     }
                 );
-        })
+        });
+    }
+
+    // change user data
+    changePassword(newPassword: string): Promise<any> {
+        return this.changeData(newPassword, null, null);
+    }
+    changeEmail(newEmail: string): Promise<any> {
+        return this.changeData(null, newEmail, null);
+    }
+    changeName(newName: string): Promise<any> {
+        return this.changeData(null, null, newName);
+    }
+
+    // since all the network stuff is repeated, this is the internal function for change
+    // password/name/email address - only *one* of these should be set at a time!
+    private changeData(newPassword: string, newEmail: string, newName: string): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.getAuthParams().then((params) => {
+                let changeUrl = this.apiBase;
+
+                if(newPassword != null) {
+                    changeUrl = changeUrl + '/change_password';
+                    params.set('password', newPassword);
+                } else if(newEmail != null) {
+                    changeUrl = changeUrl + '/change_email';
+                    params.set('email', newEmail);
+                } else if(newName != null) {
+                    changeUrl = changeUrl + '/change_name';
+                    params.set('name', newName);
+                } else {
+                    reject('incorrect_params');
+                }
+    
+                let headers = new Headers();
+                headers.append('Content-Type', 'application/x-www-form-urlencoded');
+    
+                this.http
+                    .post(changeUrl, params.toString(), { headers: headers })
+                    .subscribe(
+                        resp => {
+                            resolve();
+                        },
+                        err => {
+                            console.log('password change failed',err);
+                            reject(err);
+                        }
+                    );
+            });
+        });
     }
 
     private localLogout() {
