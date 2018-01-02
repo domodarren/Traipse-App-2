@@ -27,7 +27,7 @@ export class NearMe {
     defaultZoom: number = 12;
 
     locations: Object;
-    areaId: number;
+    areaId: number = -1;
     prevAreaId: number = -1;
 
     stopDetailPage: any;
@@ -52,7 +52,7 @@ export class NearMe {
     ionViewDidLoad() {
         // this observable subscription maintains the current area (we're updated whenever it changes)
         this.traipseData.getCurrentArea().subscribe(area => {
-            console.log('got area from observable', area);
+            console.log('near_me got area from observable', area);
             if(area !== null) {
                 this.areaId = area['id'];
                 if(this.areaId != this.prevAreaId) {
@@ -62,6 +62,15 @@ export class NearMe {
                 this.lat = area['lat'];
                 this.lng = area['lng'];
 
+                this.traipseData.getLocationsForArea(this.areaId)
+                    .then(locations => this.locations = locations);
+            } else {
+                this.areaId = -1;
+            }
+        });
+
+        this.traipseData.getTabActivity().subscribe((message) => {
+            if(message == 'reloadTourData' && this.areaId > -1) {
                 this.traipseData.getLocationsForArea(this.areaId)
                     .then(locations => this.locations = locations);
             }

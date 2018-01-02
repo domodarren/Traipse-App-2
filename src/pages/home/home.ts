@@ -300,7 +300,6 @@ export class HomePage {
 	}
 
     // force reload area data from the API, and update currently-loaded blob if 
-    // force reload area data from the API, and update currently-loaded blob if 
     // it's out of date
     refreshData() {
         let loading = this.loadingCtrl.create({

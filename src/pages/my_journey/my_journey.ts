@@ -6,6 +6,8 @@ import { TraipseUser } from '../../traipse-user.service';
 import { TourDetailPage } from '../tour_detail/tour_detail';
 import { AccountPage } from '../account/account';
 
+declare var window: any;
+
 @Component({
     selector: 'page-my_journey',
     templateUrl: 'my_journey.html'
@@ -20,7 +22,7 @@ export class MyJourney {
     showAchievements: boolean = false;
 
     initialLoading: any = null;
-    areaLoading: any = null;
+    //areaLoading: any = null;
     tourDetailPage: any;
     accountPage: any;
 
@@ -29,6 +31,8 @@ export class MyJourney {
     hasCustomTours: boolean = false;
     customTours: any;
 
+    currentAreaId: number = -1;
+
     constructor(
         public navCtrl: NavController, 
         public loadingCtrl: LoadingController, 
@@ -36,6 +40,8 @@ export class MyJourney {
         public traipseUser: TraipseUser,
         public utils: TraipseUtils
     ) {
+        window.pushArea = this.traipseData.pushCurrentArea;
+
         this.tourClass = 'secondary';
 
         if(this.traipseData.getSlideshowSeen()) {
@@ -49,36 +55,43 @@ export class MyJourney {
         this.traipseData.getTabActivity().subscribe((message) => {
             if(message == 'updateMyJourney') {
                 this.runTabVisibleUpdates();
+            } else if(message == 'reloadTourData' && this.currentAreaId > -1) {
+                this.updateTourData(this.currentAreaId);
             }
         }, (err) => {
             console.log('some tab message bus error...',err);
         });
     }
 
-    private updateTourData(area: Object): void {
-        this.traipseData.getToursForArea(area['id']).then((tours) => {
+    private updateTourData(areaId: number): void {
+        console.log('UPDATING TOURS');
+        let tourLoading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Loading data'
+        });
+        tourLoading.present();
+
+        this.traipseData.getToursForArea(areaId).then((tours) => {
             this.utils.calcAllTourStatus(tours, this.traipseData).then((updatedTours) => {
                 this.tourData = updatedTours;
                 console.log('calculated tour status',updatedTours);
 
                 //TODO: I'm pretty sure this is wildly inefficient ATM...
+                let pArr = [];
                 for(let tour of this.tourData) {
-                    this.utils.calcTourScoreFromId(tour['id'], this.traipseData).then((score) => {
+                    pArr.push(this.utils.calcTourScoreFromId(tour['id'], this.traipseData).then((score) => {
                         tour['score'] = score;
-
-                        /*
-                        if(this.areaLoading) {
-                            this.areaLoading.dismiss();
-                        }
-                         */
-                    });
+                    }));
                 }
+
+                Promise.all(pArr).then(() => tourLoading.dismiss()).catch((e) => tourLoading.dismiss());
             });
         });
     }
 
     ionViewDidLoad() {
         this.traipseData.getCurrentArea().subscribe(area => {
+            console.log('my_journey getCurrentArea:',area);
             if(area) {
                 if(area['id'] == -1) {
                     if(this.initialLoading) {
@@ -89,24 +102,22 @@ export class MyJourney {
                 }
 
                 if(this.traipseData.getSlideshowSeen()) {
-                    this.areaLoading = this.loadingCtrl.create({
-                        spinner: 'dots',
-                        content: 'Loading data'
-                    });
-                    this.areaLoading.present();
-
                     if(this.initialLoading) {
                         this.initialLoading.dismiss();
                         this.initialLoading = null;
                     }
                 }
 
-                this.updateTourData(area);
+                this.currentAreaId = area['id'];
+                this.updateTourData(this.currentAreaId);
             }
+
 
             this.traipseUser.isLoggedIn().then((status) => {
                 this.loggedIn = status;
-                this.traipseData.getAllCustomTraipse().then((customTours) => {
+                this.updateCustomTours();
+                /*
+                this.traipseData.getAllCustomTraipse(this.currentAreaId).then((customTours) => {
                     if(customTours && customTours.length > 0) {
                         this.utils.calcAllTourStatus(customTours, this.traipseData).then((updatedTours) => {
                             this.customTours = updatedTours;
@@ -115,26 +126,22 @@ export class MyJourney {
                             this.hasCustomTours = true;
             
                             //TODO: implement a score calculator for custom tours
-                            /*
-                            for(let tour of this.customTours) {
-                                this.utils.calcTourScoreFromId(tour['id'], this.traipseData).then((score) => {
-                                    tour['score'] = score;
-            
-                                });
-                            }
-                             */
-                            if(this.areaLoading) {
-                                this.areaLoading.dismiss();
-                            }
+                //for(let tour of this.customTours) {
+                //this.utils.calcTourScoreFromId(tour['id'], this.traipseData).then((score) => {
+                //tour['score'] = score;
+                //
+                //});
+                //}
+                            
+                            customTraipseLoading.dismiss();
                         }).catch((err) => {
                             console.log('error in custom tour status calculation: '+err);
                         });
                     } else {
-                        if(this.areaLoading) {
-                            this.areaLoading.dismiss();
-                        }
+                        customTraipseLoading.dismiss();
                     }
                 });
+                 */
             });
         });
     }
@@ -148,24 +155,36 @@ export class MyJourney {
 
     private updateCustomTours() {
         console.log('in updateCustomTours');
-        if(this.hasCustomTours) { //only do this if we've already establised that they're available
-            this.traipseData.getAllCustomTraipse().then((customTours) => {
-                if(customTours && customTours.length > 0) {
-                    this.utils.calcAllTourStatus(customTours, this.traipseData).then((updatedTours) => {
-                        this.customTours = updatedTours;
 
-                        console.log('calculated custom tour status',updatedTours);
-                    }).catch((err) => {
-                        console.log('error in custom tour status calculation: '+err);
-                    });
-                } else {
-                    this.customTours = [];
-                    console.log('no tours in updateCustomTours!');
-                }
-            });
-        } else {
-            console.log('view reports no custom tours!');
-        }
+        let customTraipseLoading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Loading data'
+        });
+
+        customTraipseLoading.present();
+        this.traipseData.getAllCustomTraipse(this.currentAreaId).then((customTours) => {
+            if(customTours && customTours.length > 0) {
+                this.hasCustomTours = true;
+
+                this.utils.calcAllTourStatus(customTours, this.traipseData).then((updatedTours) => {
+                    this.customTours = updatedTours;
+
+                    console.log('calculated custom tour status',updatedTours);
+
+                    customTraipseLoading.dismiss();
+                }).catch((err) => {
+                    console.log('error in custom tour status calculation: '+err);
+
+                    this.hasCustomTours = false;
+                    customTraipseLoading.dismiss();
+                });
+            } else {
+                customTraipseLoading.dismiss();
+                this.customTours = [];
+                this.hasCustomTours = false;
+                console.log('no tours in updateCustomTours!');
+            }
+        });
     }
 
     // will be called from the parent tabs view IF this tab is the selected tab when the paren't

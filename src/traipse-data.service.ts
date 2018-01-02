@@ -21,6 +21,8 @@ import { EnvVariables } from './app/environments/environments.token';
 
 @Injectable()
 export class TraipseData {
+    loadRetryTimeout: number = 500; //ms to wait when polling on a network request
+
     areaLoadingList: Array<number> = [];
     areasAreLoading: boolean = false;
 
@@ -133,6 +135,8 @@ export class TraipseData {
     setCurrentArea(areaId: number): any {
         if(!this.areas || !this.areas['all']) return null;
 
+        console.log('setCurrentArea to',areaId);
+
         if(areaId == -1) {
             // do a fake value
             this.currentAreaObj = {
@@ -143,6 +147,7 @@ export class TraipseData {
             for(let i=0; i<this.areas['all'].length; i++) {
                 if(this.areas['all'][i].id == areaId) {
                     this.currentAreaObj = this.areas['all'][i];
+                    console.log('successfully set area',this.currentAreaObj);
                     break;
                 }
             }
@@ -170,20 +175,34 @@ export class TraipseData {
     }
 
     // functions called on login/logout to refresh data
-    hasLoggedIn(): void {
-        this.getAreas(true).then(data => {
-            this.pushCurrentArea();
+    hasLoggedIn(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.getAreas().then(data => {
+                //this.pushCurrentArea();
+                resolve();
+            });
         });
     }
-    hasLoggedOut(): void {
-        this.getAreas(true).then(data => {
-            this.pushCurrentArea();
-            this.isTraipseAdmin = false;
+    //hasLoggedOut() needs to be called from UI logout function *after* user
+    //credentials are destroyed.
+    hasLoggedOut(): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.getAreas().then(data => {
+                this.pushCurrentArea();
+                this.isTraipseAdmin = false;
+                resolve();
+            });
         });
     }
 
     // pokes the observable so listers re-load their area data
     pushCurrentArea(): void {
+        if(!this.currentAreaObj) {
+            console.log('pushCurrentArea no area obj');
+            console.log(this.currentAreaObj);
+            return;
+        }
+        console.log('pushing current area',this.currentAreaObj['id']);
         this.setCurrentArea(this.currentAreaObj['id']);
     }
 
@@ -295,9 +314,20 @@ export class TraipseData {
         });
     }
 
-    getAllCustomTraipse(): Promise<any> {
+    // returns all custom Traipses, (optionally) filtered by areaId
+    getAllCustomTraipse(areaId: number = null): Promise<any> {
         return new Promise((resolve,reject) => {
-            resolve(this.cloneData(this.customTraipses));
+            if(areaId != null) {
+                let out = [];
+                for(let t of this.customTraipses) {
+                    if(t.area_id == areaId) {
+                        out.push(this.cloneData(t));
+                    }
+                }
+                resolve(out);
+            } else {
+                resolve(this.cloneData(this.customTraipses));
+            }
         });
     }
 
@@ -318,8 +348,7 @@ export class TraipseData {
                     let testAndResolve = () => {
                         if(this.areaLoadingList.indexOf(id) != -1) {
                             // poll and wait...a request is already in flight
-                            console.log('waiting for area',id,'to load');
-                            setTimeout(testAndResolve, 250);
+                            setTimeout(testAndResolve, this.loadRetryTimeout);
                         } else {
                             this.areaLoadingList.push(id);
 
@@ -347,13 +376,16 @@ export class TraipseData {
         return new Promise((resolve,reject) => {
             if(!this.areas || force) {
                 if(force) {
-                    this.areasUpdated = true;
+                    // clear local data
+                    this.areas = null
+                    this.areaBlobs = {};
                 }
+                this.areasUpdated = true;
 
                 let testAndResolve = () => {
+                    //console.log('getAreas testAndResolve...',this.areasAreLoading);
                     if(this.areasAreLoading) {
-                        console.log('waiting for all areas to load');
-                        setTimeout(testAndResolve, 250);
+                        setTimeout(testAndResolve, this.loadRetryTimeout);
                     } else {
                         this.areasAreLoading = true;
                         this.traipseGeo.getPosition().then(resp => {
@@ -361,8 +393,18 @@ export class TraipseData {
                             this.lng = resp['coords']['longitude'];
         
                             this.getAreaList().then((data) => {
-                                resolve(data);
-                                this.areasAreLoading = false;
+                                this.areasUpdated = false;
+
+                                let finish = () => {
+                                    resolve(data);
+                                    this.areasAreLoading = false;
+                                };
+
+                                if(force) {
+                                    this.clearCaches().then(finish);
+                                } else {
+                                    finish();
+                                }
                             });
                         });
                     }
@@ -570,6 +612,18 @@ export class TraipseData {
                     return;
                 }
 
+                // clear this stuff first
+                this.myAreas = [];
+                this.areas = null
+                this.areaBlobs = {};
+                this.customTraipses = [];
+                this.points = 0;
+                this.usedHints = [];
+                this.solvedChallenges = [];
+                this.openedChallenges = [];
+                this.visitedStops = [];
+                this.startedTours = [];
+
                 let dataUrl = this.apiBase + '/player_data';
                 this.traipseUser.getAuthParams().then((params) => {
                     dataUrl = dataUrl + '?' + params.toString();
@@ -580,8 +634,11 @@ export class TraipseData {
                             data => {
                                 let resp = data.json();
                                 this.parseUserData(resp);
-                                this.syncCaches(); //make sure we're up to date too
                                 resolve(true);
+                                
+                                //make sure we're up to date too
+                                this.syncCaches().then(() => {
+                                });
                             },
                             err => {
                                 console.log('network problem: failed to load user data',err);
@@ -602,18 +659,16 @@ export class TraipseData {
         pList.push(this.syncStartedTours());
 
         return Promise.all(pList)
-            .then((vals) => {
-                console.log('sync promises completed',vals);
+            .then(() => {
+                console.log('sync promises completed');
             }); // no catch, so that the caller will get lower-down errors
     }
 
     loginData(): Promise<any> {
         return new Promise((resolve,reject) => {
-            this.myAreas = [];
-            this.areas = null
-            this.areaBlobs = {};
-            this.customTraipses = [];
-            this.clearBlobTimestamps().then(() => resolve());
+            this.clearCaches().then(() => {
+                this.hasLoggedIn().then(() => resolve());
+            });
         });
     }
 
@@ -629,6 +684,7 @@ export class TraipseData {
             this.areas = null
             this.areaBlobs = {};
             this.customTraipses = [];
+            console.log('---> logoutData just cleared customTraipses');
 
             this.syncCaches()
                 .then(
@@ -639,7 +695,12 @@ export class TraipseData {
                         lf.removeItem('cached_visitedStops');
                         lf.removeItem('cached_startedTours');
         
-                        this.clearBlobTimestamps().then(() => resolve());
+                        this.clearCaches().then(() => {
+                            //DON'T call hasLoggedOut here! results in re-loading blob data before
+                            //user logout has happened...
+                            //this.hasLoggedOut().then(() => resolve());
+                            resolve();
+                        });
                     },
                     (err) => {
                         console.log('error syncing caches before logout!',err);
@@ -652,7 +713,10 @@ export class TraipseData {
                             lf.removeItem('cached_visitedStops');
                             lf.removeItem('cached_startedTours');
         
-                            this.clearBlobTimestamps().then(() => resolve());
+                            this.clearCaches().then(() => {
+                                this.getAreas().then(() => this.pushCurrentArea()); //refresh the areas list and notify
+                                resolve();
+                            });
                         } else {
                             reject('sync_failed');
                         }
@@ -809,12 +873,12 @@ export class TraipseData {
     }
 
     //******* private methods
-    // clear all blob timestamps - used on login/logout so data is reloaded properly
-    private clearBlobTimestamps() {
+    // clear all blob caches - used on login/logout so data is reloaded properly
+    private clearCaches() {
         return new Promise((resolve,reject) => {
             lf.keys().then((keys) => {
                 keys.map((k) => {
-                    if(k.match(/^cached_areaBlob_ts_\d+$/)) {
+                    if(k.match(/^cached_.+$/)) {
                         lf.removeItem(k);
                     }
                 });
@@ -1090,7 +1154,10 @@ export class TraipseData {
                 continue;
             }
             this.customTraipses.push(ct);
+
+            console.log(ct);
         }
+        console.log(this.customTraipses);
         //TODO: save updated arrays to localstorage?? 
     }
 
@@ -1194,13 +1261,15 @@ export class TraipseData {
         let areasUrl = this.apiBase + '/areas';
         areasUrl = areasUrl + '?lat='+this.lat+'&lng='+this.lng;
 
-        if(this.offline) {
+        if(this.offline || !this.areasUpdated) {
             // return a cached one
             return lf.getItem('cached_areas').then((areas) => {
                 if(areas) {
-                    console.log('!!!offline; getting cached areas');
+                    //console.log('!!!getting cached areas');
                     this.areas = areas;
-                    areas['offline'] = true;
+                    if(this.offline) {
+                        areas['offline'] = true;
+                    }
                     return areas;
                 } else {
                     return Promise.reject('no_areas');
@@ -1271,7 +1340,7 @@ export class TraipseData {
                     lf.getItem('cached_areaBlob_ts_'+id)
                         .then((ts) => {
                             if(ts && ts == this.findAreaTs(id)) {
-                                console.log('!!! think I have an area cache hit: area',id,'ts',ts);
+                                //console.log('!!! think I have an area cache hit: area',id,'ts',ts);
                                 return Promise.resolve('cache_hit');
                             } else { 
                                 return Promise.reject('cache_miss');
@@ -1395,3 +1464,5 @@ export class TraipseData {
     }
 
 }
+
+

@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { NavController } from 'ionic-angular';
+import { NavController, LoadingController } from 'ionic-angular';
 import { TraipseUser } from '../../traipse-user.service';
 import { TraipseData } from '../../traipse-data.service';
 
@@ -30,7 +30,8 @@ export class Signup {
         private traipseUser: TraipseUser,
         private traipseData: TraipseData,
         private fb: Facebook,
-        private gPlus: GooglePlus
+        private gPlus: GooglePlus,
+        private loadingCtrl: LoadingController
     ) {
         this.termsPage = TermsPage;
 	}
@@ -50,6 +51,12 @@ export class Signup {
         }
         this.errorState = '';
 
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Registering'
+        });
+        loading.present();
+
         this.traipseUser
             .register(this.formData.name, this.formData.email, this.formData.password)
             .then(email => {
@@ -59,14 +66,18 @@ export class Signup {
                 this.loggedIn = true;
 
                 this.traipseData
-                    .loadData()
+                    .loginData()
                     .then(() => {
-                        this.traipseData.pushCurrentArea();
-                        console.log('player data load');
-                    })
-                    .catch((e) => console.log('data load failed',e));
+                        this.traipseData.loadData()
+                            .then(() => {
+                                console.log('player data load');
+                                loading.dismiss();
 
-                setTimeout(() => this.navCtrl.parent.parent.pop(), 5000);
+                                setTimeout(() => this.navCtrl.parent.parent.pop(), 2000);
+                            })
+                            .catch((e) => console.log('data load failed',e));
+                    });
+
             })
             .catch(err => {
                 if(err.status == 'fail') {
@@ -83,6 +94,12 @@ export class Signup {
     //TODO: these functions are basically copied from pages/login/login.ts; 
     //would be better to find a way to consolidate them
 	registerFacebook() {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Registering'
+        });
+        loading.present();
+
         this.fb
             .login(['email'])
             .then((loginRes: FacebookLoginResponse) => {
@@ -95,36 +112,53 @@ export class Signup {
                             .facebookLogin(loginRes, apiRes.email)
                             .then(email => {
                                 console.log(email,'fb logged in successfully')
-                                this.errorState = '';
+                                this.errorState = 'You\'ve registered using Facebook!';
         
                                 this.loggedIn = true;
                 
                                 this.traipseData
-                                    .loadData()
+                                    .loginData()
                                     .then(() => {
-                                        this.traipseData.pushCurrentArea();
-                                        console.log('player data load');
-                                    })
-                                    .catch((e) => console.log('data load failed',e));
-        
-                                setTimeout(() => this.navCtrl.parent.parent.pop(), 1000);
+                                        this.traipseData.loadData()
+                                            .then(() => {
+                                                console.log('player data load');
+                                                loading.dismiss();
+
+                                                setTimeout(() => this.navCtrl.parent.parent.pop(), 2000);
+                                            })
+                                            .catch((e) => {
+                                                console.log('data load failed',e);
+                                                loading.dismiss();
+
+                                                setTimeout(() => this.navCtrl.parent.parent.pop(), 2000);
+                                            });
+                                    });
                             })
                             .catch(err => {
                                 console.log('facebook login failure',err);
                                 this.errorState = 'Facebook login failed';
+                                loading.dismiss();
                             });
                         })
                     .catch(err => {
                         console.log('error getting fb extended profile info',err);
+                        loading.dismiss();
                     })
             })
             .catch(e => {
                 console.log('Facebook login network error',e)
+                loading.dismiss();
                 this.errorState = 'Facebook login failed';
             });
 	}
 
 	registerGoogle() {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Registering'
+        });
+        loading.present();
+
         this.gPlus
             .login({
                 webClientId: this.env.googleWebClientId,
@@ -141,23 +175,32 @@ export class Signup {
                         this.loggedIn = true;
         
                         this.traipseData
-                            .loadData()
+                            .loginData()
                             .then(() => {
-                                this.traipseData.pushCurrentArea();
-                                console.log('player data load');
-                            })
-                            .catch((e) => console.log('data load failed',e));
+                                this.traipseData.loadData()
+                                    .then(() => {
+                                        console.log('player data load');
+                                        loading.dismiss();
+                                        setTimeout(() => this.navCtrl.parent.parent.pop(), 2000);
+                                    })
+                                    .catch((e) => {
+                                        console.log('data load failed',e);
+                                        loading.dismiss();
+                                        setTimeout(() => this.navCtrl.parent.parent.pop(), 2000);
+                                    });
+                            });
 
-                        setTimeout(() => this.navCtrl.parent.parent.pop(), 1000);
                     })
                     .catch(err => {
                         console.log('google login failure',err);
+                        loading.dismiss();
                         this.errorState = 'Google login failed';
                     });
 
             })
             .catch(e => {
                 console.log('google login network error',e)
+                loading.dismiss();
                 this.errorState = 'Google login failed';
             });
 	}

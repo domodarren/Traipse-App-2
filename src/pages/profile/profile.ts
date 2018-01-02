@@ -83,8 +83,7 @@ export class ProfilePage {
                 this.traipseUser.logout().then(() => {
                     console.log('logged out')
                     this.navCtrl.pop();
-                    loading.dismiss();
-                    this.traipseData.pushCurrentArea();
+                    this.traipseData.hasLoggedOut().then(() => loading.dismiss());
                 });
             })
             .catch((err) => {

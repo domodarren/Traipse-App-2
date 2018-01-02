@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { NavController, AlertController } from 'ionic-angular';
+import { NavController, AlertController, LoadingController } from 'ionic-angular';
 import { TraipseUser } from '../../traipse-user.service';
 import { TraipseData } from '../../traipse-data.service';
 
@@ -16,6 +16,7 @@ import { TermsPage } from '../terms/terms';
 })
 
 export class Login {
+    dismissTimeout: number = 4000; //ms till window auto-closes after successful login
     pageName: string = "Login";
 
     formData: any = { email: '', password: '' };
@@ -26,12 +27,13 @@ export class Login {
 
     constructor(
         @Inject(EnvVariables) public env,
-        public navCtrl: NavController,
-        public alertCtrl: AlertController,
+        private navCtrl: NavController,
+        private alertCtrl: AlertController,
         private traipseUser: TraipseUser,
         private traipseData: TraipseData,
         private fb: Facebook,
-        private gPlus: GooglePlus
+        private gPlus: GooglePlus,
+        private loadingCtrl: LoadingController
     ) {
         this.termsPage = TermsPage;
 	}
@@ -41,6 +43,12 @@ export class Login {
     }
 
 	login() {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Logging in'
+        });
+        loading.present();
+
         this.traipseUser.login(this.formData.email, this.formData.password)
             .then(email => {
                 console.log(email,'logged in successfully')
@@ -52,22 +60,34 @@ export class Login {
                     this.traipseData
                         .loadData()
                         .then(() => {
-                            //this.traipseData.pushCurrentArea();
-                            this.traipseData.hasLoggedIn();
                             console.log('player data load');
+                            loading.dismiss();
+
+                            this.closeTimeout();
                         })
-                        .catch((e) => console.log('data load failed',e));
+                        .catch((e) => {
+                            console.log('data load failed',e);
+                            loading.dismiss();
+
+                            this.closeTimeout();
+                        });
                 });
 
-                setTimeout(() => this.navCtrl.parent.parent.pop(), 1000);
             })
             .catch(err => {
                 console.log('login error',err);
+                loading.dismiss();
                 this.errorState = 'Login incorrect';
             });
 	}
 
 	loginFacebook() {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Logging in'
+        });
+        loading.present();
+
         this.fb
             .login(['email'])
             .then((loginRes: FacebookLoginResponse) => {
@@ -89,31 +109,44 @@ export class Login {
                                     this.traipseData
                                         .loadData()
                                         .then(() => {
-                                            //this.traipseData.pushCurrentArea();
-                                            this.traipseData.hasLoggedIn();
                                             console.log('player data load');
+                                            loading.dismiss();
+                                            this.closeTimeout();
                                         })
-                                        .catch((e) => console.log('data load failed',e));
+                                        .catch((e) => {
+                                            console.log('data load failed',e);
+                                            loading.dismiss();
+                                            this.closeTimeout();
+                                        });
                                 });
         
-                                setTimeout(() => this.navCtrl.parent.parent.pop(), 1000);
                             })
                             .catch(err => {
                                 console.log('facebook login failure',err);
                                 this.errorState = 'Facebook login failed';
+                                loading.dismiss();
                             });
                         })
                     .catch(err => {
                         console.log('error getting fb extended profile info',err);
+                        this.errorState = 'Facebook login failed';
+                        loading.dismiss();
                     })
             })
             .catch(e => {
                 console.log('Facebook login network error',e)
                 this.errorState = 'Facebook login failed';
+                loading.dismiss();
             });
 	}
 
 	loginGoogle() {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Logging in'
+        });
+        loading.present();
+
         this.gPlus
             .login({
                 webClientId: this.env.googleWebClientId,
@@ -133,38 +166,49 @@ export class Login {
                             this.traipseData
                                 .loadData()
                                 .then(() => {
-                                    //this.traipseData.pushCurrentArea();
-                                    this.traipseData.hasLoggedIn();
                                     console.log('player data load');
+                                    loading.dismiss();
+                                    this.closeTimeout();
                                 })
-                                .catch((e) => console.log('data load failed',e));
+                                .catch((e) => {
+                                    console.log('data load failed',e);
+                                    loading.dismiss();
+                                    this.closeTimeout();
+                                });
                         });
 
-                        setTimeout(() => this.navCtrl.parent.parent.pop(), 1000);
                     })
                     .catch(err => {
                         console.log('google login failure',err);
                         this.errorState = 'Google login failed';
+                        loading.dismiss();
                     });
 
             })
             .catch(e => {
                 console.log('google login network error',e)
                 this.errorState = 'Google login failed';
+                loading.dismiss();
             });
 	}
 
     logout(force: boolean = false) {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Logging out'
+        });
+        loading.present();
+
         this.traipseData.logoutData(force)
             .then(() => {
                 this.loggedIn = false;
                 this.traipseUser.logout().then(() => {
+                    loading.dismiss();
                     console.log('logged out')
-                    //this.traipseData.pushCurrentArea();
-                    this.traipseData.hasLoggedOut();
                 });
             })
             .catch((err) => {
+                loading.dismiss();
                 if(err == 'sync_failed') {
                     this.confirmLogoutAlert();
                 } else {
@@ -292,6 +336,17 @@ export class Login {
         };
 
         this.alertCtrl.create(alertOptions).present();
+    }
+
+
+    private closeTimeout() {
+        // tell my_journeys to re-load all the tours
+        this.traipseData.sendTabMessage('reloadTourData');
+        setTimeout(() => {
+            this.navCtrl.parent.parent.pop().then(() => {
+                console.log('...back to main tabs');
+            });
+        }, this.dismissTimeout);
     }
 }
 
