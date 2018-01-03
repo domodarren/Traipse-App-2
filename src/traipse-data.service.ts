@@ -187,9 +187,9 @@ export class TraipseData {
     //credentials are destroyed.
     hasLoggedOut(): Promise<any> {
         return new Promise((resolve,reject) => {
+            this.isTraipseAdmin = false;
             this.getAreas().then(data => {
                 this.pushCurrentArea();
-                this.isTraipseAdmin = false;
                 resolve();
             });
         });
@@ -1112,6 +1112,9 @@ export class TraipseData {
         let tours = data['myData']['tours'];
         let areas = data['myData']['user_areas'];
         let customTraipses = data['myData']['custom_traipses'];
+
+        // send name over to the user library
+        this.traipseUser.setName(data['myData']['name']);
         
         // make objects for inserting into our local arrays
         for(let id of challenges) {
@@ -1279,9 +1282,8 @@ export class TraipseData {
             console.log('doing online areas fetch');
             return this.traipseUser.getAuthParams().then((params) => {
                 if(this.isTraipseAdmin) {
-                    //TODO: enable after endpoint is fixed
-                    //areasUrl = areasUrl.replace('/areas','/admin_areas');
-                    //areasUrl = areasUrl + '&' + params.toString();
+                    areasUrl = areasUrl.replace('/areas','/admin_areas');
+                    areasUrl = areasUrl + '&' + params.toString();
                 }
 
                 return this.http.get(areasUrl)

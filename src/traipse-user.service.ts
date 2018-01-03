@@ -314,6 +314,11 @@ export class TraipseUser {
         return this.changeData(null, null, newName);
     }
 
+    // set data that isn't returned by the login call
+    setName(name: string): void {
+        this.name = name;
+    }
+
     // since all the network stuff is repeated, this is the internal function for change
     // password/name/email address - only *one* of these should be set at a time!
     private changeData(newPassword: string, newEmail: string, newName: string): Promise<any> {
