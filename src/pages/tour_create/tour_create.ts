@@ -195,29 +195,38 @@ export class TourCreate {
                         if(loc.challenges.length == 1) {
                             // only one choice...
                             challenge = loc.challenges[0];
+
+                            // check categories
+                            challenge = this.filterChallengeCats(challenge);
                         } else {
                             for(let chal of loc.challenges) {
                                 if(isOpen && chal.interior && chal.primary) {
-                                    challenge = chal;
-                                    break;
+                                    challenge = this.filterChallengeCats(chal);
+                                    //IFF we didn't get null back, it passed category filters and 
+                                    //we stop; otherwise keep going
+                                    if(challenge != null) {
+                                        break;
+                                    }
                                 }
                                 if(!isOpen && chal.interior) {
                                     continue;
                                 }
                                 if(chal.primary) {
                                     // if we got here, the interior filters didn't skip it so it 
-                                    // must be the right one
-                                    challenge = chal;
-                                    break;
+                                    // must be the right one (if categories also match...)
+                                    challenge = this.filterChallengeCats(chal);
+                                    if(challenge != null) {
+                                        break;
+                                    }
                                 } else {
                                     // store this for now, but we'll also loop through again
                                     // and it might get replaced by a primary challenge
-                                    challenge = chal;
+                                    challenge = this.filterChallengeCats(chal);
                                 }
                             }
                         }
                         if(challenge == null) {
-                            console.log('PROBLEM finding a working challenge for stop',loc.id,'when trying to make a tour! skipping it...');
+                            //console.log('PROBLEM finding a working challenge for stop',loc.id,'when trying to make a tour! skipping it...');
                             continue;
                         }
 
@@ -249,6 +258,24 @@ export class TourCreate {
                     reject(err);
                 });
         });
+    }
+
+    private filterChallengeCats(challenge: any): any {
+        if(this.filter.categories.length > 0) {
+            let catMatch = false;
+            for(let c of this.filter.categories) {
+                if(challenge.categories.indexOf(c) > -1) {
+                    catMatch = true;
+                    break;
+                }
+            }
+
+            if(!catMatch) {
+                challenge = null; //no match, so clear it out
+            }
+        } 
+
+        return challenge;
     }
 
     //*****************
