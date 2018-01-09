@@ -1,11 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
-import { Http, ResponseType, URLSearchParams, Headers } from '@angular/http';
+import { Http, ResponseType, Headers } from '@angular/http';
 import { Platform } from 'ionic-angular';
 import 'rxjs/add/operator/toPromise';
 
 import { Device } from '@ionic-native/device';
 
 import { TraipseUtils } from './traipse-utils.service';
+import { TraipseSearchParams } from './traipse-helpers';
 
 declare var require: Function;
 const lf: any = require('localforage');
@@ -75,15 +76,15 @@ export class TraipseUser {
         });
     }
 
-    // returns a URLSearchParams object with standard params needed by authenticated functions
-    getAuthParams(): Promise<URLSearchParams> {
+    // returns a TraipseSearchParams object with standard params needed by authenticated functions
+    getAuthParams(): Promise<TraipseSearchParams> {
         return new Promise((resolve,reject) => {
             let testAndReturn = () => {
                 if(!this.ready) {
                     // not yet initialized
                     setTimeout(testAndReturn, 100);
                 } else {
-                    let params = new URLSearchParams();
+                    let params = new TraipseSearchParams();
                     params.set('user_token', this.token);
                     params.set('email', this.email);
                     resolve(params);
@@ -97,7 +98,7 @@ export class TraipseUser {
         return new Promise((resolve,reject) => {
             let loginUrl = this.apiBase + '/log_in';
 
-            let params = new URLSearchParams();
+            let params = new TraipseSearchParams();
             params.set('email', email);
             params.set('password', password);
 
@@ -135,7 +136,7 @@ export class TraipseUser {
             let fbUrl = this.apiBase + '/facebook_access_token';
             let platform = (this.device && this.device.platform) ? this.device.platform : 'web'
 
-            let params = new URLSearchParams();
+            let params = new TraipseSearchParams();
             params.set('access_token', userData.authResponse.accessToken);
             params.set('email', email);
             params.set('platform', platform);
@@ -174,7 +175,7 @@ export class TraipseUser {
             let googleUrl = this.apiBase + '/google_id_token';
             let platform = (this.device && this.device.platform) ? this.device.platform : 'web'
 
-            let params = new URLSearchParams();
+            let params = new TraipseSearchParams();
             params.set('id_token', userData.idToken);
             params.set('email', userData.email);
             params.set('platform', platform);
@@ -212,7 +213,7 @@ export class TraipseUser {
         return new Promise((resolve,reject) => {
             let regUrl = this.apiBase + '/register';
 
-            let params = new URLSearchParams();
+            let params = new TraipseSearchParams();
             params.set('name', name);
             params.set('email', email);
             params.set('password', password);
@@ -256,7 +257,7 @@ export class TraipseUser {
         return new Promise((resolve,reject) => {
             let logoutUrl = this.apiBase + '/log_out';
 
-            let params = new URLSearchParams();
+            let params = new TraipseSearchParams();
             params.set('email', this.email);
             params.set('user_token', this.token);
 
@@ -283,7 +284,7 @@ export class TraipseUser {
         return new Promise((resolve,reject) => {
             let resetUrl = this.apiBase + '/reset_password';
 
-            let params = new URLSearchParams();
+            let params = new TraipseSearchParams();
             params.set('email', this.email);
 
             let headers = new Headers();
@@ -331,7 +332,7 @@ export class TraipseUser {
                     params.set('password', newPassword);
                 } else if(newEmail != null) {
                     changeUrl = changeUrl + '/change_email';
-                    params.set('email', newEmail);
+                    params.set('new_email', newEmail);
                 } else if(newName != null) {
                     changeUrl = changeUrl + '/change_name';
                     params.set('name', newName);
@@ -346,7 +347,26 @@ export class TraipseUser {
                     .post(changeUrl, params.toString(), { headers: headers })
                     .subscribe(
                         resp => {
-                            resolve();
+                            let data = resp.json();
+                            if(newEmail != null) {
+                                if(data.success) {
+                                    this.updateUserEmail(newEmail).then(() => resolve());
+                                } else {
+                                    reject('Email not available, please try again');
+                                }
+                            } else if(newName != null) {
+                                if(data.success) {
+                                    this.updateUserName(newName).then(() => resolve());
+                                } else {
+                                    reject('Name change failed, please try again');
+                                }
+                            } else {
+                                if(data.success) {
+                                    resolve();
+                                } else {
+                                    reject('Password change failed, please try again');
+                                }
+                            }
                         },
                         err => {
                             console.log('password change failed',err);
@@ -365,6 +385,20 @@ export class TraipseUser {
         lf.setItem('token',this.token);
         lf.setItem('email',this.email);
         lf.setItem('name',this.name);
+    }
+
+    private updateUserEmail(newEmail: string): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.email = newEmail;
+            lf.setItem('email', newEmail).then(() => resolve());
+        });
+    }
+
+    private updateUserName(newName: string): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.name = newName;
+            lf.setItem('name', newName).then(() => resolve());
+        });
     }
 
 }

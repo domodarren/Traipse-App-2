@@ -58,6 +58,8 @@ export class TraipseData {
     myAreas: Array<any> = [];
     
     customTraipses: Array<any> = [];
+    adminAreas: Array<any> = [];
+    leaderboardPositions: any = {};
 
     currentBonusChallenge: any = null; //temporary storage area
 
@@ -226,7 +228,8 @@ export class TraipseData {
                         areas: this.cloneData(this.myAreas),
                         tours: this.cloneData(this.startedTours),
                         challenges: this.cloneData(this.solvedChallenges),
-                        stops: this.cloneData(this.visitedStops)
+                        stops: this.cloneData(this.visitedStops),
+                        leaderboards: this.cloneData(this.leaderboardPositions)
                     };
                     resolve(data);
                 } else {
@@ -481,7 +484,7 @@ export class TraipseData {
                     }
 
                     this.http
-                        .post(saveUrl,postData, { headers: this.utils.postHeaders() })
+                        .post(saveUrl, postData, { headers: this.utils.postHeaders() })
                         .subscribe(
                             (data) => {
                                 let out = data.json()['custom_traipse'];
@@ -872,6 +875,10 @@ export class TraipseData {
 
     }
 
+    getAdminAreas(): Array<any> {
+        return this.cloneData(this.adminAreas);
+    }
+
     //******* private methods
     // clear all blob caches - used on login/logout so data is reloaded properly
     private clearCaches() {
@@ -1103,7 +1110,11 @@ export class TraipseData {
             this.isTraipseAdmin = false;
         }
 
-        console.log('traipseAdmin status',this.isTraipseAdmin);
+        // stuff that we use with no further parsing
+        this.adminAreas = this.cloneData(data['myData']['administrated_areas']);
+        this.leaderboardPositions = this.cloneData(data['myData']['leaderboard_positions']);
+
+        console.log('adminAreas',this.adminAreas,'leaderboardPositions',this.leaderboardPositions); 
 
         // extract data types from input
         let challenges = data['myData']['challenges'];
@@ -1281,7 +1292,7 @@ export class TraipseData {
         } else {
             console.log('doing online areas fetch');
             return this.traipseUser.getAuthParams().then((params) => {
-                if(this.isTraipseAdmin) {
+                if(params.get('user_token') != null) { // if null, not logged in
                     areasUrl = areasUrl.replace('/areas','/admin_areas');
                     areasUrl = areasUrl + '&' + params.toString();
                 }
@@ -1326,7 +1337,7 @@ export class TraipseData {
             let needsAuth = false;
 
             this.traipseUser.isLoggedIn().then((loginStatus) => {
-                if(loginStatus) {
+                if(loginStatus && this.shouldGetAdminBlob(id)) {
                     // edit path to switch 'blob' to 'admin_blob'
                     blobUrl = blobUrl.replace('/blob','/admin_blob');
                 }
@@ -1392,6 +1403,25 @@ export class TraipseData {
         });
     }
 
+    // helper to check various critera and see if this user should get the
+    // admin blob for the passed-in area id
+    private shouldGetAdminBlob(areaId: number): boolean {
+        if(this.isTraipseAdmin) {
+            return true;
+        }
+
+        if(this.adminAreas && this.adminAreas.indexOf(areaId) > -1) {
+            return true;
+        }
+
+        let ugcInfo = this.findAreaUGCCounts(areaId);
+        if(ugcInfo.tours > 0 || ugcInfo.locations > 0) {
+            return true;
+        }
+
+        return false;
+    }
+
     // this is a bit of a hack...
     private processTourIcons(data) {
         let template = '<img src="%URL%" width="23" class="tr-icon"></img>';
@@ -1423,21 +1453,40 @@ export class TraipseData {
         return null;
     }
 
-    private findAreaPath(id: number /*, admin: boolean = false*/): string {
+    private findAreaPath(id: number): string {
         if(!this.areas) return null;
 
         for(let area of this.areas['all']) {
             if(area.id == id) {
                 let path = area.path;
-                /*
-                if(admin) {
-                    path = 
-                }
-                 */
                 return area.path;
             }
         }
         return null;
+    }
+
+    // used to get the user-generated content counts for the current user. will only
+    // return non-zero if the area has been fetched by admin_areas
+    private findAreaUGCCounts(id: number): any {
+        let out = {
+            tours: 0,
+            locations: 0
+        };
+
+        for(let area of this.areas['all']) {
+            if(area.id == id) {
+                if(area.num_user_tours && area.num_user_tours > 0) {
+                    out.tours = area.num_user_tours;
+                }
+                if(area.num_user_locations && area.num_user_locations > 0) {
+                    out.locations = area.num_user_locations;
+                }
+
+                break;
+            }
+        }
+
+        return out;
     }
 
     // generic error handler for promises

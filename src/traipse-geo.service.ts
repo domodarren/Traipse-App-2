@@ -58,9 +58,9 @@ export class TraipseGeo {
 
     private startMonitoring() {
         this.geolocation.watchPosition({enableHighAccuracy: true}).subscribe(resp => {
-            this.lastLat = (resp.coords.latitude) ? resp.coords.latitude : 0;
-            this.lastLng = (resp.coords.longitude) ? resp.coords.longitude : 0;
-            this.lastAccuracy = (resp.coords.accuracy) ? resp.coords.accuracy : 0;
+            this.lastLat = (resp && resp.coords && resp.coords.latitude) ? resp.coords.latitude : 0;
+            this.lastLng = (resp && resp.coords && resp.coords.longitude) ? resp.coords.longitude : 0;
+            this.lastAccuracy = (resp && resp.coords && resp.coords.accuracy) ? resp.coords.accuracy : 0;
   
             this.positionWatcher.next(resp);
         });

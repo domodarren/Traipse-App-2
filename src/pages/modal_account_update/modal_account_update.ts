@@ -74,10 +74,11 @@ export class ModalAccountUpdate {
                     this.errorState = 'Problem saving password: '+err;
                 });
         } else {
-            let promiseArr = [];
-
             this.errorState = null;
             loading.present();
+
+            let doEmail = false;
+            let doName = false;
 
             if(this.email != this.initialEmail) {
                 // make sure this looks like an email address - really rough check...
@@ -87,24 +88,39 @@ export class ModalAccountUpdate {
                     return;
                 }
 
-                // save promise to an array
-                promiseArr.push(this.traipseUser.changeEmail(this.email));
+                doEmail = true;
             }
 
             if(this.name != this.initialName) {
-                promiseArr.push(this.traipseUser.changeName(this.name));
+                doName = true;
             }
 
-            // wait for all to finish
-            Promise.all(promiseArr)
-                .then(() => {
-                    loading.dismiss();
-                    this.viewCtrl.dismiss();
-                })
-                .catch((err) => {
-                    this.errorState = 'Problem saving: '+err;
-                    loading.dismiss();
-                });
+            if(doEmail) {
+                this.traipseUser.changeEmail(this.email)
+                    .then(() => {
+                        if(doName) {
+                            return this.traipseUser.changeName(this.name);
+                        }
+                    })
+                    .then(() => {
+                        loading.dismiss();
+                        this.viewCtrl.dismiss();
+                    })
+                    .catch((err) => {
+                        this.errorState = 'Problem saving: '+err;
+                        loading.dismiss();
+                    });
+            } else if(doName) {
+                this.traipseUser.changeName(this.name)
+                    .then(() => {
+                        loading.dismiss();
+                        this.viewCtrl.dismiss();
+                    })
+                    .catch((err) => {
+                        this.errorState = 'Problem saving: '+err;
+                        loading.dismiss();
+                    });
+            }
         }
 	}
 }

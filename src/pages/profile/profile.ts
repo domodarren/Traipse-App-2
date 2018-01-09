@@ -41,7 +41,9 @@ export class ProfilePage {
         private gPlus: GooglePlus
     ) {
         this.showAchievements = false;
+    }
 
+    ionViewWillEnter() {
         this.traipseData.getMyData().then((userData) => {
             this.userData = userData;
 
@@ -57,18 +59,26 @@ export class ProfilePage {
 
     //*****************
     updateEmail() {
-        this.modalCtrl.create(ModalAccountUpdate, {
+        let emailModal = this.modalCtrl.create(ModalAccountUpdate, {
             email: this.email,
             name: this.name,
             formType: 'email'
-        }).present();
+        });
+        emailModal.onDidDismiss(() => {
+            this.ionViewWillEnter();
+        });
+        emailModal.present();
     }
 
     //*****************
     changePassword() {
-        this.modalCtrl.create(ModalAccountUpdate, {
+        let passModal = this.modalCtrl.create(ModalAccountUpdate, {
             formType: 'password'
-        }).present();
+        });
+        passModal.onDidDismiss(() => {
+            this.ionViewWillEnter();
+        });
+        passModal.present();
     }
 
     logout(force: boolean = false) {
