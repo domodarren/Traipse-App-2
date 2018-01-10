@@ -389,7 +389,7 @@ export class StopDetailPage {
     private computeAnswerDetails(challenge: any): any {
         let answer: string;
         // sort solutions by ID first - lower IDs should be the correct answer we want displayed
-        c.solutions.sort((a,b) => {
+        challenge.solutions.sort((a,b) => {
             if(a.id < b.id) {
                 return -1;
             } else if(a.id > b.id) {
@@ -398,7 +398,6 @@ export class StopDetailPage {
                 return 0;
             }
         });
-        c.answers = [];
         for(let i=0;i<challenge.solutions.length;i++) {
             if(challenge.solutions[i].correct) {
                 answer = challenge.solutions[i].text;
