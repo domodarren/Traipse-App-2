@@ -6,6 +6,8 @@ import { LocalNotifications } from '@ionic-native/local-notifications';
 import { HaversineService, GeoCoord } from 'ng2-haversine';
 import { Subscription } from 'rxjs/Subscription';
 
+declare const window:any;
+
 @Injectable()
 export class TraipseGeoNotify {
     startTime: number;
@@ -24,7 +26,7 @@ export class TraipseGeoNotify {
         platform: Platform,
         private traipseGeo: TraipseGeo,
         private hvService: HaversineService,
-        private localNotifications: LocalNotifications
+        private localNotifications: LocalNotifications,
     ) {
         platform.ready().then(() => {
             this.startTime = new Date().getTime();
@@ -60,6 +62,10 @@ export class TraipseGeoNotify {
             return this.notifications[idx];
         }
         return null;
+    }
+
+    public getANotification() {
+        return this.notifications[0];
     }
 
     private indexById(id: number) {
@@ -133,5 +139,4 @@ export class TraipseGeoNotify {
             }
         }
     }
-
 }

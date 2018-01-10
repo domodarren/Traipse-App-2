@@ -5,345 +5,371 @@
 /**************** css ******************/
 
 modal-answer {
-	.social {
-		text: {
-			align: right;
-		}
-	}
+    .social {
+        text: {
+            align: right;
+        }
+    }
 }
 
 modal-certificate {
-	.social {
-		text: {
-			align: right;
-		}
-	}
+    .social {
+        text: {
+            align: right;
+        }
+    }
 
-	.banner {
-		margin: {
-			top: $content-padding * 4; //clear ribbon
-		}
-	}
+    .banner {
+        margin: {
+            top: $content-padding * 4; //clear ribbon
+        }
+    }
 }
 
 page-account {
-	.split_buttons {
-		margin: {
-			right: 0px;
-			left: 0px;
-		}
-		padding: 0px;
+    .split_buttons {
+        margin: {
+            right: 0px;
+            left: 0px;
+        }
+        padding: 0px;
 
-		ion-row {
-			ion-col:first-child {
-				padding: {
-					left: 0px;
-				}
-			}
+        ion-row {
+            ion-col:first-child {
+                padding: {
+                    left: 0px;
+                }
+            }
 
-			ion-col:last-child {
-				padding: {
-					right: 0px;
-				}
-			}
-		}
-	}
+            ion-col:last-child {
+                padding: {
+                    right: 0px;
+                }
+            }
+        }
+    }
 
-	ion-item {
-		&.item-input {
-			margin: {
-				right: 0px !important;
-				left: 0px !important;
-			}
-		}
+    ion-item {
+        &.item-input {
+            margin: {
+                right: 0px !important;
+                left: 0px !important;
+            }
+        }
 
-		&.item-block {
-			.item-inner {
-				padding: {
-					right: 0px !important;
-				}
+        &.item-block {
+            .item-inner {
+                padding: {
+                    right: 0px !important;
+                }
 
-				ion-label {
-					margin: {
-						right: 0px !important;
-					}
-				}
-			}
-		}
-	}
+                ion-label {
+                    margin: {
+                        right: 0px !important;
+                    }
+                }
+            }
+        }
+    }
 }
 
 page-challenge {
-	.image_slideshow {
-		height: 38%; //more than normal since the header and footer take up space
-	}
+    .image_slideshow {
+        height: 38%; //more than normal since the header and footer take up space
+    }
 
-	.question {
-		font: {
-			size: 110%;
-		}
-	}
+    .question {
+        font: {
+            size: 110%;
+        }
+    }
 
-	.response {
-		ion-input[type="text"] {
-			width: auto;
+    .response {
+        ion-input[type="text"] {
+            width: auto;
 
-			margin: {
-				right: -($content-padding / 2);
-				left: -($content-padding / 2);
-			}
+            margin: {
+                right: -($content-padding / 2);
+                left: -($content-padding / 2);
+            }
 
-			border: 2px solid get_color(primary);
-		}
-	}
+            border: 2px solid get_color(primary);
+        }
+    }
 
-	audio-track-play > button {
-		width: auto !important;
-	}
+    audio-track-play > button {
+        width: auto !important;
+    }
 
-	.remove-margin-left {
-		margin-left: -($content-padding);
-	}
+    .remove-margin-left {
+        margin-left: -($content-padding);
+    }
 
-	.remove-margin-right {
-		margin-right: -($content-padding);
-	}
+    .remove-margin-right {
+        margin-right: -($content-padding);
+    }
 }
 
 page-choose_area {
-	.item-input {
-		background: {
-			color: get_color(form_background) !important;
-		}
-	}
+    .item-input {
+        background: {
+            color: get_color(form_background) !important;
+        }
+    }
 
-	.sub_label {
-		color: mix(get_color(text), get_color(primary), 50%);
-	}
+    .sub_label {
+        color: mix(get_color(text), get_color(primary), 50%);
+    }
 }
 
 page-countdown {
-	position: relative;
+    position: relative;
 
-	text: {
-		align: center;
-	}
+    text: {
+        align: center;
+    }
 
-	.center_message {
-		.message {
-			position: absolute;
-			left: $content-padding;
-			right: $content-padding;
-			top: 50%;
-			z-index: 100;
+    .center_message {
+        .message {
+            position: absolute;
+            left: $content-padding;
+            right: $content-padding;
+            top: 50%;
+            z-index: 100;
 
-			margin: {
-				top: -40px; //estimated offset
-			}
-		}
-	}
+            margin: {
+                top: -40px; //estimated offset
+            }
+        }
+    }
 
-	.sponsor_label {
-		background: {
-			color: get_color(dark);
-		}
+    .sponsor_label {
+        background: {
+            color: get_color(dark);
+        }
 
-		padding: (2px) ($content-padding / 2);
+        padding: (2px) ($content-padding / 2);
 
-		font: {
-			size: 11px;
-		}
-		text: {
-			align: left;
-		}
-	}
+        font: {
+            size: 11px;
+        }
+        text: {
+            align: left;
+        }
+    }
 
 
-	.sponsor {
-		overflow: hidden;
-		
-		margin-top: 25%;
+    .sponsor {
+        overflow: hidden;
+        
+        margin-top: 25%;
 
-		max: {
-			height: 75%;
-		}
+        max: {
+            height: 75%;
+        }
 
-	}
+    }
 
-	.message {
-		margin: {
-			top: $content-padding;
-		}
-	}
+    .message {
+        margin: {
+            top: $content-padding;
+        }
+    }
 
-	.label {
-		text: {
-			transform: uppercase;
-		}
-	}
+    .label {
+        text: {
+            transform: uppercase;
+        }
+    }
 
-	.timer {
-		font: {
-			family: $font_family_header;
-			size: 700%;
-		}
-		text: {
-			transform: uppercase;
-		}
-		line: {
-			height: 100%;
-		}
-	}
+    .timer {
+        font: {
+            family: $font_family_header;
+            size: 700%;
+        }
+        text: {
+            transform: uppercase;
+        }
+        line: {
+            height: 100%;
+        }
+    }
 
-	.image {
-		img {
-			width: 100%;
-			height: auto;
-		}
-	}
+    .image {
+        img {
+            width: 100%;
+            height: auto;
+        }
+    }
 }
 
 page-local_notification {
-	position: relative;
+    position: relative;
 
-	text: {
-		align: center;
-	}
+    text: {
+        align: center;
+    }
 
-	.center_message {
-		.message {
-			position: absolute;
-			left: $content-padding;
-			right: $content-padding;
-			top: 50%;
-			z-index: 100;
+    .center_message {
+        position: relative;
+        //top: 30px;
 
-			margin: {
-				top: -40px; //estimated offset
-			}
-		}
-	}
+        .message {
+            left: $content-padding;
+            right: $content-padding;
+            //top: 30px;
+            z-index: 300;
 
-	.sponsor_label {
-		background: {
-			color: get_color(dark);
-		}
+            margin: {
+                //top: -40px; //estimated offset
+            }
+        }
 
-		padding: (2px) ($content-padding / 2);
+        background: {
+            color: get_color(primary);
+        }
 
-		font: {
-			size: 11px;
-		}
-		text: {
-			align: left;
-		}
-	}
+        color: get_color(dark);
+    }
+
+    .sponsor_label {
+        position: relative;
+
+        color: get_color(dark);
+
+        margin: {
+            top: 30px;
+        }
+
+        font: {
+            size: 20px;
+        }
+        text: {
+            align: center;
+            transform: uppercase;
+        }
+    }
 
 
-	.sponsor {
-		overflow: hidden;
-		
-		margin-top: 25%;
+    .sponsor {
+        overflow: hidden;
+        position: relative;
+        
+        margin-top: 20px;
 
-		max: {
-			height: 75%;
-		}
+        max: {
+            height: 75%;
+        }
 
-	}
+    }
 
-	.message {
-		margin: {
-			top: $content-padding;
-		}
-	}
+    .message {
+        margin: {
+            top: $content-padding;
+        }
 
-	.label {
-		text: {
-			transform: uppercase;
-		}
-	}
+        font: {
+            size: 120%;
+        }
+    }
 
-	.timer {
-		font: {
-			family: $font_family_header;
-			size: 700%;
-		}
-		text: {
-			transform: uppercase;
-		}
-		line: {
-			height: 100%;
-		}
-	}
+    .label {
+        text: {
+            transform: uppercase;
+        }
+    }
 
-	.image {
-		img {
-			width: 100%;
-			height: auto;
-		}
-	}
+    .timer {
+        font: {
+            family: $font_family_header;
+            size: 700%;
+        }
+        text: {
+            transform: uppercase;
+        }
+        line: {
+            height: 100%;
+        }
+    }
+
+    .image {
+        position: relative;
+
+        img {
+            width: 100%;
+            height: auto;
+        }
+    }
+
+    .close-icon {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        color: get_color(dark);
+        z-index: 500;
+    }
 }
 
 page-tour {
-	#score {
-		position: absolute; //positioned over the title but i think that's ok
-		right: ($content-padding / 2);
-		bottom: -($content-padding * 2);
-		z-index: 0;
+    #score {
+        position: absolute; //positioned over the title but i think that's ok
+        right: ($content-padding / 2);
+        bottom: -($content-padding * 2);
+        z-index: 0;
 
-		width: 124px;
-		height: 124px;
+        width: 124px;
+        height: 124px;
 
-		padding: 0px; //remove ratio sizing since we specified a height
+        padding: 0px; //remove ratio sizing since we specified a height
 
-		@include box-sizing(border-box);
-		@include background-clip(padding-box);
+        @include box-sizing(border-box);
+        @include background-clip(padding-box);
 
-		&:after {
-			@include opacity(40); //stronger badge symbol
-		}
-	}
+        &:after {
+            @include opacity(40); //stronger badge symbol
+        }
+    }
 }
 
 page-tour_detail {
-	.tour_sponsor {
-		position: absolute;
-		left: $content-padding / 2;
-		top: 0px;
-		z-index: 1000;
+    .tour_sponsor {
+        position: absolute;
+        left: $content-padding / 2;
+        top: 0px;
+        z-index: 1000;
 
-		max: {
-			width: 50%;
-		}
-		width: auto;
+        max: {
+            width: 50%;
+        }
+        width: auto;
 
-		background: {
-			color: rgba(#000, .8);
-		}
+        background: {
+            color: rgba(#000, .8);
+        }
 
-		padding: ($content-padding / 5);
+        padding: ($content-padding / 5);
 
-		button {
-			height: auto !important;
-		}
+        button {
+            height: auto !important;
+        }
 
-		@include border-bottom-radius(4px);
+        @include border-bottom-radius(4px);
 
-		.sub_label {
-			font: {
-				family: $font_family;
-			}
-		}
+        .sub_label {
+            font: {
+                family: $font_family;
+            }
+        }
 
-		.image {
-			width: 100%;
-			height: auto;
+        .image {
+            width: 100%;
+            height: auto;
 
-			margin: {
-				top: 4px; //super small padding between label and image
-			}
-		}
-	}
+            margin: {
+                top: 4px; //super small padding between label and image
+            }
+        }
+    }
 }
 
 page-area_detail {

@@ -2,6 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import { App, AlertController, NavController, LoadingController, Platform, Tabs, Tab } from 'ionic-angular';
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseUser } from '../../traipse-user.service';
+import { TraipseGeoNotify } from '../../traipse-geo-notify.service';
 
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Diagnostic } from '@ionic-native/diagnostic';
@@ -17,6 +18,7 @@ import { AccountPage } from '../account/account';
 import { IntroPage } from '../intro/intro';
 import { TermsPage } from '../terms/terms';
 import { ProfilePage } from '../profile/profile';
+import { LocalNotificationPage } from '../local_notification/local_notification';
 
 @Component({
     selector: 'page-home',
@@ -51,6 +53,7 @@ export class HomePage {
         public loadingCtrl: LoadingController, 
         public traipseData: TraipseData,
         public traipseUser: TraipseUser,
+        public traipseGeoNotify: TraipseGeoNotify,
         public platform: Platform,
         public splashScreen: SplashScreen,
         public alertCtrl: AlertController,
@@ -368,6 +371,17 @@ export class HomePage {
         };
 
         this.alertCtrl.create(alertOptions).present();
+    }
+
+    //testing fn
+    pokeGeoNotify() {
+        //this.traipseGeoNotify.testGeoNotify();
+        let n = this.traipseGeoNotify.getANotification();
+        if(n) {
+            this.navCtrl.push(LocalNotificationPage, {
+                data: n
+            });
+        }
     }
 
 }

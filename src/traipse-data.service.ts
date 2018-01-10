@@ -899,6 +899,7 @@ export class TraipseData {
     private updateGeoNotify() {
         this.traipseGeoNotify.clearAll();
         this.getNotificationsForArea(this.currentAreaObj.id).then((data) => {
+            console.log('--->TraipseData setting up geonotifications',data);
             for(let n of data) {
                 if(!n.disabled) {
                     this.traipseGeoNotify.add(n);

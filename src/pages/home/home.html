@@ -42,6 +42,7 @@
             <div ion-item></div>
             <div *ngIf="!traipseData.getOfflineStatus()" ion-item menuClose (click)="refreshData()">Reload data<ion-icon float-right name="refresh"></ion-icon></div>
             <div *ngIf="traipseData.getOfflineStatus()" ion-item color="secondary">Offline!</div>
+            <!-- <div ion-item menuClose (click)="pokeGeoNotify()">Geo-notify test</div> -->
         </ion-list>
     </ion-content>
 </ion-menu>
