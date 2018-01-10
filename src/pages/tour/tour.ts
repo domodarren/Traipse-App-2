@@ -188,6 +188,9 @@ export class TourPage {
                 cssClass: 'secondary',
                 handler: () => {
                     this.navCtrl.pop();
+                    setTimeout(() => { //get this off the main thread so the page will close...
+                        this.traipseData.sendTabMessage('reloadTourData');
+                    }, 0);
                 }
             },
             {
@@ -323,6 +326,9 @@ export class TourPage {
             if(!this.stops[i]) continue;
             if(this.stops[i].status != 'completed') {
                 this.selectStop(i);
+                search = false;
+            } else if(i == this.selectedStop) {
+                //wrapped all the way around
                 search = false;
             } else if(i < this.stops.length-1) {
                 i++;

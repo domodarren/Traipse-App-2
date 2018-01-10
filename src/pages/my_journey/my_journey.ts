@@ -57,7 +57,7 @@ export class MyJourney {
                 this.runTabVisibleUpdates();
             } else if(message == 'reloadTourData' && this.currentAreaId > -1) {
                 this.updateTourData(this.currentAreaId);
-            }
+            } 
         }, (err) => {
             console.log('some tab message bus error...',err);
         });

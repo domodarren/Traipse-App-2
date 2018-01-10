@@ -307,6 +307,16 @@ export class ChallengePage {
 
         c.hints_left = c.hints.length;
 
+        // sort solutions by ID - lower IDs should be the correct answer we want displayed
+        c.solutions.sort((a,b) => {
+            if(a.id < b.id) {
+                return -1;
+            } else if(a.id > b.id) {
+                return 1;
+            } else {
+                return 0;
+            }
+        });
         c.answers = [];
         for(let i=0;i<c.solutions.length;i++) {
             c.answers.push(c.solutions[i].text);
