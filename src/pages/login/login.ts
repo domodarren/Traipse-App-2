@@ -1,5 +1,5 @@
-import { Component, Inject } from '@angular/core';
-import { NavController, AlertController, LoadingController } from 'ionic-angular';
+import { Component, Inject, ViewChild } from '@angular/core';
+import { NavController, AlertController, LoadingController, Content } from 'ionic-angular';
 import { TraipseUser } from '../../traipse-user.service';
 import { TraipseData } from '../../traipse-data.service';
 
@@ -16,8 +16,12 @@ import { TermsPage } from '../terms/terms';
 })
 
 export class Login {
-    dismissTimeout: number = 4000; //ms till window auto-closes after successful login
     pageName: string = "Login";
+
+    @ViewChild(Content) content: Content;
+
+    signupTabIndex: number = 1; //may change if layout changes!
+    dismissTimeout: number = 4000; //ms till window auto-closes after successful login
 
     formData: any = { email: '', password: '' };
     errorState: string = '';
@@ -36,10 +40,15 @@ export class Login {
         private loadingCtrl: LoadingController
     ) {
         this.termsPage = TermsPage;
+        console.log(this.content);
 	}
 
     ionViewWillEnter() {
         this.traipseUser.isLoggedIn().then((status) => this.loggedIn = status);
+    }
+
+    switchToSignup() {
+        this.navCtrl.parent.select(this.signupTabIndex);
     }
 
 	login() {
@@ -77,6 +86,7 @@ export class Login {
             .catch(err => {
                 console.log('login error',err);
                 loading.dismiss();
+                this.content.scrollToTop();
                 this.errorState = 'Login incorrect';
             });
 	}
@@ -124,12 +134,14 @@ export class Login {
                             .catch(err => {
                                 console.log('facebook login failure',err);
                                 this.errorState = 'Facebook login failed';
+                                this.content.scrollToTop();
                                 loading.dismiss();
                             });
                         })
                     .catch(err => {
                         console.log('error getting fb extended profile info',err);
                         this.errorState = 'Facebook login failed';
+                        this.content.scrollToTop();
                         loading.dismiss();
                     })
             })
@@ -181,6 +193,7 @@ export class Login {
                     .catch(err => {
                         console.log('google login failure',err);
                         this.errorState = 'Google login failed';
+                        this.content.scrollToTop();
                         loading.dismiss();
                     });
 
@@ -188,6 +201,7 @@ export class Login {
             .catch(e => {
                 console.log('google login network error',e)
                 this.errorState = 'Google login failed';
+                this.content.scrollToTop();
                 loading.dismiss();
             });
 	}
@@ -337,7 +351,6 @@ export class Login {
 
         this.alertCtrl.create(alertOptions).present();
     }
-
 
     private closeTimeout() {
         // tell my_journeys to re-load all the tours

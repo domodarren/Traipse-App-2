@@ -1,4 +1,4 @@
-<ion-content padding class="dark">
+<ion-content id="signupForm" padding class="dark">
 	<p margin-bottom class="light normal_case" *ngIf="!loggedIn">By registering, you agree to our Terms of Use and Privacy Policy.</p>
     <h5 no-margin padding class="light normal_case" *ngIf="errorState">{{errorState}}</h5>
 	<ion-list no-margin class="plain">
@@ -19,6 +19,10 @@
 			    <ion-input type="password" placeholder="Confirm Password" [(ngModel)]="formData.password2"></ion-input>
 		    </ion-item>
     
+            <ion-item margin-top text-center>
+                Already have an account? <a href="#" (click)="switchToLogin()">Log in!</a>
+            </ion-item>
+
 		    <ion-item>
 			    <button ion-button full padding color="primary" (click)="register()">Register</button>
     

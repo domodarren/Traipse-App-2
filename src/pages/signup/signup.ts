@@ -1,5 +1,5 @@
-import { Component, Inject } from '@angular/core';
-import { NavController, LoadingController } from 'ionic-angular';
+import { Component, Inject, ViewChild } from '@angular/core';
+import { NavController, LoadingController, Content } from 'ionic-angular';
 import { TraipseUser } from '../../traipse-user.service';
 import { TraipseData } from '../../traipse-data.service';
 
@@ -17,6 +17,9 @@ import { TermsPage } from '../terms/terms';
 
 export class Signup {
     pageName: string = "Signup";
+
+    @ViewChild(Content) content: Content;
+    loginTabIndex: number = 0; //may change if layout changes!
 
     formData: any = { name: '', email: '', password: '', password2: '' };
     loggedIn: boolean = false;
@@ -40,13 +43,19 @@ export class Signup {
         this.traipseUser.isLoggedIn().then((status) => this.loggedIn = status);
     }
 
+    switchToLogin() {
+        this.navCtrl.parent.select(this.loginTabIndex);
+    }
+
 	register() {
         if(!this.formData.email || !this.formData.password) {
-            this.errorState = 'Please fill email and password.';
+            this.errorState = 'Please fill in email and password.';
+            this.content.scrollToTop();
             return;
         }
         if(this.formData.password != this.formData.password2) {
             this.errorState = 'Passwords don\'t match.';
+            this.content.scrollToTop();
             return;
         }
         this.errorState = '';
@@ -83,9 +92,11 @@ export class Signup {
                 if(err.status == 'fail') {
                     // network call succeeded; server rejected for some other reason
                     this.errorState = 'Registration failed: '+err.msg;
+                    this.content.scrollToTop();
                 } else {
                     console.log('registration network problem',err);
                     this.errorState = 'Network failure registering; please try again later.';
+                    this.content.scrollToTop();
                 }
             })
 
@@ -137,11 +148,13 @@ export class Signup {
                             .catch(err => {
                                 console.log('facebook login failure',err);
                                 this.errorState = 'Facebook login failed';
+                                this.content.scrollToTop();
                                 loading.dismiss();
                             });
                         })
                     .catch(err => {
                         console.log('error getting fb extended profile info',err);
+                        this.content.scrollToTop();
                         loading.dismiss();
                     })
             })
@@ -149,6 +162,7 @@ export class Signup {
                 console.log('Facebook login network error',e)
                 loading.dismiss();
                 this.errorState = 'Facebook login failed';
+                this.content.scrollToTop();
             });
 	}
 
@@ -194,6 +208,7 @@ export class Signup {
                     .catch(err => {
                         console.log('google login failure',err);
                         loading.dismiss();
+                        this.content.scrollToTop();
                         this.errorState = 'Google login failed';
                     });
 
@@ -201,6 +216,7 @@ export class Signup {
             .catch(e => {
                 console.log('google login network error',e)
                 loading.dismiss();
+                this.content.scrollToTop();
                 this.errorState = 'Google login failed';
             });
 	}

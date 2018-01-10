@@ -161,7 +161,7 @@
     <ion-grid no-padding outline fixed_height>
         <ion-row>
             <ion-col col-12>
-                <button ion-button full fill padding no-margin color="secondary" (click)="submit()">
+                <button *ngIf="loggedIn && canDoCustomTraipse" ion-button full fill padding no-margin color="secondary" (click)="submit()">
                     <div class="label">Find Matching Stops</div>
                 </button>
             </ion-col>
