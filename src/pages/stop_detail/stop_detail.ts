@@ -143,17 +143,13 @@ export class StopDetailPage {
         });
 
         // has this challenge been done?
-        if(this.stop.challenges && this.stop.challenges[0] &&
-            this.traipseData.getSolvedChallenges().indexOf(this.stop.challenges[0].id) != -1) {
-            this.challengeDone = true;
-        }
+        this.challengeDone = (this.stop.challenges && this.isAnyCorrectChallengeAnswered());
 
         this.traipseUser.isLoggedIn().then((status) => {
             this.loggedIn = status;
         });
 
         //console.log('navctrl index',this.navCtrl.indexOf(this.navCtrl.getActive()));
-
     }
 
     ionViewWillLeave() {
@@ -174,7 +170,7 @@ export class StopDetailPage {
     }
 
     doChallenge() {
-        let challengeDataCopy = JSON.parse(JSON.stringify(this.stop.challenges[0]));
+        let challengeDataCopy = this.getCorrectUnansweredChallenge();
         this.navCtrl.push(this.challengePage, {
             challengeData: challengeDataCopy,
             completedImage: (this.stop.completed_image && (this.stop.completed_image.indexOf('missing.png') == -1)) ? this.stop.completed_image : null,
@@ -188,8 +184,8 @@ export class StopDetailPage {
     showAnswer() {
         if(this.outsideGeofence) return;
 
-        let challengeDataCopy = JSON.parse(JSON.stringify(this.stop.challenges[0]));
-        let answerDetails = this.computeAnswerDetails(challengeDataCopy);
+        let correctChallenge = this.getCorrectAnsweredChallenge();
+        let answerDetails = this.computeAnswerDetails(correctChallenge);
         let currentView = this.navCtrl.getActive();
 
         this.navCtrl.push(ModalAnswer, answerDetails)
@@ -199,7 +195,7 @@ export class StopDetailPage {
     }
 
     reportProblem() {
-        this.iab.create('mailto:darren@traipse.co?subject=Problem with '+this.stop.name+'(id '+this.stopId+')','_system');
+        this.iab.create('mailto:info@traipse.co?subject=Problem with '+this.stop.name+'(id '+this.stopId+')','_system');
     }
 
     postToTwitter() {
@@ -209,6 +205,79 @@ export class StopDetailPage {
     postToFacebook() {
         this.socialShare('facebook');
     }
+
+    // picks out the right unanswered challenge
+    //
+    // returns a *clone* of the challenge data (rather than a ref to the
+    // member of this.stop.challenges)
+    private getCorrectUnansweredChallenge(): any {
+        let doneList = this.traipseData.getSolvedChallenges();
+        let outChal: any = null;
+
+        for(let c of this.stop.challenges) {
+            let isOpen = this.utils.isStopOpen(stop);
+
+            // is this a tour-specific challenge? takes precedence over all other factors
+            if(this.isOnTour && this.tourId == c.tour_id) {
+                outChal = this.cloneData(c);
+                break;
+            }
+
+            // can we access this challenge? if not, skip it
+            if(!isOpen && c.interior) {
+                continue;
+            }
+
+            // if it's accessible and not done yet, take the primary challenge
+            if(c.primary && doneList.indexOf(c.id) == -1) {
+                outChal = this.cloneData(c);
+                break;
+            }
+
+            // otherwise return any secondary unanswered challenge, but keep looking for primaries 
+            // (don't break)
+            if(doneList.indexOf(c.id) == -1) {
+                outChal = this.cloneData(c);
+            }
+        }
+
+        return outChal;
+    }
+
+    // picks out the right *answered* challenge
+    //
+    // returns a *clone* of the challenge data (rather than a ref to the
+    // member of this.stop.challenges)
+    private getCorrectAnsweredChallenge(): any {
+        let doneList = this.traipseData.getSolvedChallenges();
+        let outChal: any = null;
+
+        for(let c of this.stop.challenges) {
+            // is this a tour-specific challenge? takes precedence over all other factors
+            if(this.isOnTour && this.tourId == c.tour_id && doneList.indexOf(c.id) != -1) {
+                outChal = this.cloneData(c);
+                break;
+            }
+
+            // if we aren't on a tour, we want the first one that's been answered - 
+            // primary/secondary doesn't matter. note, if we *are* on a tour and this stop
+            // has a challenge specific to the tour ID, this can't be allowed to match.
+            if(!(this.isOnTour && this.tourId == c.tour_id) && doneList.indexOf(c.id) != -1) {
+                outChal = this.cloneData(c);
+                break;
+            }
+        }
+
+        return outChal;
+    }
+
+    // has the correct challenge for the current context been answered?
+    // note, this just uses getCorrectAnsweredChallenge, but criteria may change in future so this
+    // function is broken out seperately.
+    private isAnyCorrectChallengeAnswered(): boolean {
+        return (this.getCorrectAnsweredChallenge() != null);
+    }
+
 
     private socialShare(shareType: string) {
         let shareUrl = this.utils.getApiEndpoint()+'/content/location/'+this.stopId;
@@ -341,6 +410,10 @@ export class StopDetailPage {
         }
 
         return out;
+    }
+
+    private cloneData(inData: any): any {
+        return JSON.parse(JSON.stringify(inData));
     }
 
 }

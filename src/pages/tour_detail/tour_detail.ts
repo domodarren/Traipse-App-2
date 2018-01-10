@@ -233,7 +233,7 @@ export class TourDetailPage {
     }
     
     reportProblem() {
-        this.iab.create('mailto:darren@traipse.co?subject=Problem with '+this.tour['name_clean']+'(id '+this.tour['id']+')','_system');
+        this.iab.create('mailto:info@traipse.co?subject=Problem with '+this.tour['name_clean']+'(id '+this.tour['id']+')','_system');
     }
 
     askDeleteCustomTour() {
