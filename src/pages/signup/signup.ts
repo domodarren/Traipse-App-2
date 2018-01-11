@@ -93,10 +93,12 @@ export class Signup {
                     // network call succeeded; server rejected for some other reason
                     this.errorState = 'Registration failed: '+err.msg;
                     this.content.scrollToTop();
+                    loading.dismiss();
                 } else {
                     console.log('registration network problem',err);
                     this.errorState = 'Network failure registering; please try again later.';
                     this.content.scrollToTop();
+                    loading.dismiss();
                 }
             })
 

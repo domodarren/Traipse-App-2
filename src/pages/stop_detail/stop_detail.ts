@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { NavController, LoadingController, NavParams, Platform } from 'ionic-angular';
 import { InAppBrowser } from '@ionic-native/in-app-browser';
 import { SocialSharing } from '@ionic-native/social-sharing';
+import { AppAvailability } from '@ionic-native/app-availability';
 
 import { TraipseData } from '../../traipse-data.service';
 import { TraipseGeo } from '../../traipse-geo.service';
@@ -53,6 +54,8 @@ export class StopDetailPage {
     audioTrack: any = null;
     videoId: string = null;
 
+    navUrl: string = null;
+
     constructor(
         public navCtrl: NavController,
         public loadingCtrl: LoadingController, 
@@ -64,7 +67,8 @@ export class StopDetailPage {
         private traipseUser: TraipseUser,
         private hvService: HaversineService,
         private iab: InAppBrowser,
-        private social: SocialSharing
+        private social: SocialSharing,
+        private appAvail: AppAvailability
     ) {
         this.tourDetailPage = TourDetailPage;
         this.challengePage = ChallengePage;
@@ -105,6 +109,11 @@ export class StopDetailPage {
                         this.utils.loadImgViaCache(img).then((path) => this.stopGalleryImages[i] = path);
                     }
                 }
+
+                this.getNavUrl().then((url) => {
+                    this.navUrl = url;
+                    console.log(url);
+                });
             });
         } else {
             console.log('didn\'t get a stop id, will cause problems');
@@ -167,6 +176,10 @@ export class StopDetailPage {
 
     showLogin() {
         this.navCtrl.push(this.accountPage);
+    }
+
+    openNav() {
+        this.iab.create(this.navUrl, '_system');
     }
 
     doChallenge() {
@@ -278,6 +291,29 @@ export class StopDetailPage {
         return (this.getCorrectAnsweredChallenge() != null);
     }
 
+    // figure out correct nav app URL
+    private getNavUrl(): Promise<string> {
+        let outUrl: string = null;
+
+        if(this.platform.is('android') || !this.platform.is('cordova')) {
+            // this will be opened by Google Maps if it's installed & on a device, otherwise the 
+            // user will get a web-based Maps nav view.
+            outUrl = 'https://www.google.com/maps/dir/My+Location/' + this.stop.lat.toString() + ',' + this.stop.lng.toString() + '/data=!4m2!4m1!3e2';
+            return Promise.resolve(outUrl);
+        } else if(this.platform.is('ios')) {
+            let gMapsScheme = 'comgooglemaps-x-callback://';
+
+            return this.appAvail.check(gMapsScheme).then((avail) => {
+                if(avail) {
+                    outUrl = gMapsScheme + '?daddr=' + this.stop.lat.toString() + ',' + this.stop.lng.toString() + '&directionsmode=walking&x-source=Traipse&x-success=go-traipse://?resume=1';
+                } else {
+                    outUrl = 'maps:daddr=' + this.stop.lat.toString() + ',' + this.stop.lng.toString();
+                }
+
+                return outUrl;
+            });
+        }
+    }
 
     private socialShare(shareType: string) {
         let shareUrl = this.utils.getApiEndpoint()+'/content/location/'+this.stopId;

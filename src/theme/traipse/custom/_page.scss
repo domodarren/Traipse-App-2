@@ -329,6 +329,12 @@ page-tour {
             @include opacity(40); //stronger badge symbol
         }
     }
+
+	.stop_arrow {
+		font-size: 200% !important;
+	}
+
+
 }
 
 page-tour_detail {

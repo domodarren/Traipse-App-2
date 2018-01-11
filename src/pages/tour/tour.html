@@ -104,11 +104,23 @@
         </h5>
 
         <div (click)="viewStopDetails(selectedStop)" class="stopDetails">
-            <div padding-horizontal margin-top>
-                <h6><ion-badge *ngIf="stops[selectedStop].category" block color="grey">{{stops[selectedStop].category}}</ion-badge></h6>
-                <h5 no-margin class="normalCase"><ion-icon name="ios-information-circle"></ion-icon> {{stops[selectedStop].name}}</h5>
-                <p no-margin margin-bottom>{{selectedStop.directions}}</p>
-            </div>
+            <!-- <div padding-horizontal margin-top> -->
+            <ion-grid>
+                <ion-row>
+                    <ion-col col-10 align-self-start>
+                        <h6><ion-badge *ngIf="stops[selectedStop].category" block color="grey">{{stops[selectedStop].category}}</ion-badge></h6>
+                        <h5 no-margin class="normalCase">{{stops[selectedStop].name}}</h5>
+                        <p no-margin margin-bottom>{{selectedStop.directions}}</p>
+                        <!-- </div> -->
+                    </ion-col>
+
+                        <!-- <div margin-top> -->
+                    <ion-col col-2 align-self-center>
+                        <ion-icon *ngIf="stops[selectedStop].status != 'completed'" class="stop_arrow" name="md-arrow-round-forward"></ion-icon>
+                    </ion-col>
+                        <!-- </div> -->
+                </ion-row>
+            </ion-grid>
         </div>
 
         <ion-grid no-padding outline fixed_height>

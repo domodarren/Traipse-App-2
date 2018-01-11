@@ -35,6 +35,7 @@ export class TourPage {
 
     showSelected: boolean = false;
     showStopsPulldown: boolean = false;
+    forceStopsOpen: boolean = false;
     selectedStop: number;
     completedStops: number = 0;
 
@@ -177,6 +178,10 @@ export class TourPage {
 
             setTimeout(() => {
                 this.utils.calcTourScore(updatedTour, this.traipseData).then((score) => this.score = score);
+                if(this.completedStops == this.stops.length) {
+                    this.showStopsPulldown = true;
+                    this.forceStopsOpen = true;
+                }
             }, 500);
         });
     }
@@ -190,7 +195,7 @@ export class TourPage {
                     this.navCtrl.pop();
                     setTimeout(() => { //get this off the main thread so the page will close...
                         this.traipseData.sendTabMessage('reloadTourData');
-                    }, 0);
+                    }, 250);
                 }
             },
             {
@@ -229,6 +234,7 @@ export class TourPage {
     }
 
     toggleStopList() {
+        if(this.forceStopsOpen) return;
         this.showStopsPulldown = !this.showStopsPulldown;
     }
 

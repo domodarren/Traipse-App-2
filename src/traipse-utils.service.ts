@@ -308,6 +308,7 @@ export class TraipseUtils {
         let challengeList = [];
         let pList = [];
         let solvedCount = 0;
+        let solvedList = dataProvider.getSolvedChallenges();
 
         if(tour.challenge && !tour.challenge.disabled) {
             challengeList.push(tour.challenge.id);
@@ -322,15 +323,51 @@ export class TraipseUtils {
                     stopCount--; //remove any nulls
                 } else if(data.challenges && data.challenges.length > 0) {
                     let hints = [];
-                    for(let hintId of data.challenges[0].hints.map((elem) => elem.id)) {
-                        hints.push(hintId);
+                    
+                    let challengeResult: any = null;
+                    // look for the right challenge - answered or not
+                    for(let c of data.challenges) {
+                        let resultIsPrimary = false;
+                        if(c.tour_id == tour.id) {
+                            // this is our challenge
+                            challengeResult = c;
+                            break;
+                        }
+
+                        if(c.tour_id || c.tour_id == 0) { 
+                            //other tour-specific challenges are ignored
+                            continue;
+                        }
+
+                        // keep the next one regardless of other status - but don't replace a primary
+                        // result with a non-primary result, unless the non-primary has been answered
+                        if(!resultIsPrimary) {
+                            challengeResult = c;
+                        }
+                        if(c.primary) {
+                            resultIsPrimary = true;
+                        }
+                        if(solvedList.indexOf(c.id) != -1) {
+                            challengeResult = c; //answered, so keep it and stop 
+                                                 //regardless of primary/non-primary status
+                            break;
+                        }
                     }
-                    challengeList.push({
-                        id: data.challenges[0].id, 
-                        stopId: stopId,
-                        difficulty: data.challenges[0].difficulty,
-                        hints: hints
-                    });
+
+                    if(challengeResult == null) {
+                        stopCount--; //this stop has no challenges, so is meaningless
+                                     //in the tour scoring - decrement the count and skip the rest
+                    } else {
+                        for(let hintId of challengeResult.hints.map((elem) => elem.id)) {
+                            hints.push(hintId);
+                        }
+                        challengeList.push({
+                            id: challengeResult.id,
+                            stopId: stopId,
+                            difficulty: challengeResult.difficulty,
+                            hints: hints
+                        });
+                    }
                 }
             }));
         }
@@ -339,7 +376,6 @@ export class TraipseUtils {
             .then((vals) => {
                 // we have all the challenges now
                 tour.solvedIds = [];
-                let solvedList = dataProvider.getSolvedChallenges();
                 for(let cId of challengeList.map((elem) => elem.id)) {
                     if(solvedList.indexOf(cId) != -1) {
                         solvedCount++;

@@ -25,6 +25,7 @@ import { IonicImageLoader, ImageLoader } from 'ionic-image-loader';
 import { LocalNotifications } from '@ionic-native/local-notifications';
 import { IonicAudioModule, defaultAudioProviderFactory } from 'ionic-audio';
 import { YoutubePlayerMiniModule }  from 'ng2-youtube-player-mini';
+import { AppAvailability } from '@ionic-native/app-availability';
 
 import { EnvironmentsModule } from './environments/environments.module';
 
@@ -170,6 +171,7 @@ const lf: any = require('localforage');
         ImageLoader,
         File,
         LocalNotifications,
+        AppAvailability,
         //AudioProvider,
         {provide: ErrorHandler, useClass: IonicErrorHandler}
     ]

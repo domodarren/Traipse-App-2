@@ -113,9 +113,10 @@
             </ion-list>
         </div>
 
-        <div *ngIf="stop.directions" margin-top>
-            <h5 class="divider">Directions</h5>
-            <div [innerHTML]="stop.directions"></div>
+        <div margin-top>
+            <h5 class="divider">Address</h5>
+            <div class="info">{{stop.address}}</div>
+            <button *ngIf="navUrl" ion-button full margin-top color="secondary" (click)="openNav()">Navigate</button>
         </div>
 
         <div *ngIf="stop.availability" margin-top>
