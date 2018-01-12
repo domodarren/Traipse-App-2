@@ -85,6 +85,10 @@ export class TourDetailPage {
                 }
             });
 
+            if(this.traipseData.getCompletedTours().indexOf(this.tour['id']) != -1) {
+                this.tour['status'] = 'completed';
+            }
+
             this.populateLocations();
 
             this.traipseData.getAreaMeta(tour['area']).then(area => {
@@ -166,6 +170,10 @@ export class TourDetailPage {
             data['id'] = this.tourId;
         }
 
+        if(this.tour['status'] == 'completed') {
+            data['suppressCompleted'] = true; //since we already know we're done, don't re-display congrats modal
+        }
+
         this.navCtrl.popToRoot();
         this.navCtrl.push(this.tourPage, data).then(() => loading.dismiss());
     }
@@ -188,7 +196,7 @@ export class TourDetailPage {
 
         let shareMessage = 'Check out my custom Traipse tour! '+this.tour.name;
         if(shareType == 'twitter') {
-            shareMessage = shareMessage + ' @TraipseApp';
+            shareMessage = shareMessage + ' @GoTraipse';
         } 
 
         shareMessage = shareMessage + "\n" + shareUrl;

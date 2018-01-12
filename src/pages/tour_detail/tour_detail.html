@@ -88,12 +88,16 @@
             <ion-icon name="traipse-map" icon-large></ion-icon>
             <span *ngIf="tour.status == 'ready'">Start the journey</span>
             <span *ngIf="tour.status == 'in_progress'">Continue the journey</span>
+            <span *ngIf="tour.status == 'completed'">Finished! Review the tour</span>
         </button>
         <button *ngIf="!loggedIn" ion-button full padding (click)="goLogin()" color="faded">
             <ion-icon name="traipse-map" icon-large></ion-icon>
             <span>Log in to start the journey</span>
         </button>
-        <button ion-button full color="faded" class="normal_case" (click)="navCtrl.pop()">Nah, maybe some other time</button>
+        <button ion-button full color="faded" class="normal_case" (click)="navCtrl.pop()">
+            <span *ngIf="tour.status != 'completed'">Nah, maybe some other time</span>
+            <span *ngIf="tour.status == 'completed'">Close</span>
+        </button>
         <br />
         <button *ngIf="isCustomTour" ion-button full color="faded" class="normal_case" (click)="askDeleteCustomTour()">Delete this custom tour</button>
     </div>

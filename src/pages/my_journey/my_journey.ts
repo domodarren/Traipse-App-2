@@ -64,17 +64,19 @@ export class MyJourney {
     }
 
     private updateTourData(areaId: number): void {
-        console.log('UPDATING TOURS');
         let tourLoading = this.loadingCtrl.create({
             spinner: 'dots',
             content: 'Loading data'
         });
         tourLoading.present();
 
+        this.traipseData.clearCompletedTours();
+
         this.traipseData.getToursForArea(areaId).then((tours) => {
             this.utils.calcAllTourStatus(tours, this.traipseData).then((updatedTours) => {
                 this.tourData = updatedTours;
                 console.log('calculated tour status',updatedTours);
+                console.log('completed list',this.traipseData.getCompletedTours());
 
                 //TODO: I'm pretty sure this is wildly inefficient ATM...
                 let pArr = [];

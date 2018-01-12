@@ -1,16 +1,16 @@
 <ion-content padding text-center class="secondary">
-	<div class="leaderboard_ribbon secondary" *ngIf="parameters.leaderboard_position">
+    <div *ngIf="showLeaderboard" class="leaderboard_ribbon secondary">
 		<h1 no-margin><ion-icon icon-large name="traipse-leaderboard" color="secondary"></ion-icon></h1>
 
-		<div class="position">{{format_ordinal(parameters.leaderboard_position)}}</div>
+		<div class="position">{{utils.formatOrdinal(leaderboardPosition)}}</div>
 		<div class="label">Leaderboard</div>
 	</div>
 
 	<div class="social">
 		<h6 no-margin>Share on</h6>
 
-		<button ion-button icon-only (click)="post_to_twitter()" color="secondary"><ion-icon name="traipse-twitter" icon-large></ion-icon></button>
-		<button ion-button icon-only (click)="post_to_facebook()" color="secondary"><ion-icon name="traipse-facebook" icon-large></ion-icon></button>
+		<button ion-button icon-only (click)="shareTwitter()" color="secondary"><ion-icon name="traipse-twitter" icon-large></ion-icon></button>
+		<button ion-button icon-only (click)="shareFacebook()" color="secondary"><ion-icon name="traipse-facebook" icon-large></ion-icon></button>
 	</div>
 
 <!--
@@ -26,29 +26,30 @@ this.parameters = {
 
 	<div class="banner secondary">
 		<div class="content">
-			<div class="label">Certificate of completion for</div>
-			<div class="banner_title">{{parameters.title}}</div>
+			<div class="label">You've finished</div>
+			<div class="banner_title">{{tourName}}</div>
 		</div>
 	</div>
 
 	<ion-grid full>
 		<ion-row>
-			<ion-col col-4>
+			<ion-col col-6>
 				<div class="wreath">
 					<div class="content">
-						<h2 no-margin>{{parameters.number_of_stops}}</h2>
-						<h6 no-margin>Stop{{parameters.number_of_stops == 1 ? '' : 's'}}</h6>
+						<h2 no-margin>{{numberOfStops}}</h2>
+						<h6 no-margin>Stop{{numberOfStops == 1 ? '' : 's'}}</h6>
 					</div>
 				</div>
 			</ion-col>
-			<ion-col col-4>
+			<ion-col col-6>
 				<div class="badge_symbol">
 					<div class="content">
-						<h1 no-margin>{{humanize_number(parameters.score)}}</h1>
-						<h6 no-margin>Point{{parameters.score == 1 ? '' : 's'}}</h6>
+						<h1 no-margin>{{utils.humanizeNumber(score)}}</h1>
+						<h6 no-margin>Point{{score == 1 ? '' : 's'}}</h6>
 					</div>
 				</div>
 			</ion-col>
+            <!--
 			<ion-col col-4>
 				<div class="wreath">
 					<div class="content">
@@ -57,17 +58,18 @@ this.parameters = {
 					</div>
 				</div>
 			</ion-col>
+            -->
 		</ion-row>
 	</ion-grid>
 
 	<h3>Congratulations!</h3>
-	<p>You’ve finished your {{format_ordinal(parameters.leaderboard_position)}} tour. <span class="nowrap">Keep Exploring!</span></p>
+    <p *ngIf="tourCount != null">You’ve finished your {{utils.formatOrdinal(tourCount)}} tour in {{areaName}}{{areaName.slice(-1)=='.' ? '' : '.'}} <span class="nowrap">Keep Exploring!</span></p>
 
 	<button ion-button color="secondary_dark" outline full padding margin-vertical (click)="dismiss()">Continue</button>
 
-	<h6 no-margin text-center>Rate this tour</h6>
-	<button ion-button clear class="rating outline center" (click)="rate_challenge()">
-		<div class="rating_amount" *ngIf="parameters.rating" [ngStyle]="{'width': parameters.rating + '%'}"></div>
+	<h6 *ngIf="showRating" no-margin text-center>Rate this tour</h6>
+	<button *ngIf="showRating" ion-button clear class="rating outline center" (click)="rateChallenge()">
+		<div class="rating_amount" *ngIf="rating" [ngStyle]="{'width': rating + '%'}"></div>
 		<div class="rating_background"></div>
 	</button>
 </ion-content>

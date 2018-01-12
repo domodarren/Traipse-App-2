@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { AlertController, NavParams, NavController, Platform, LoadingController } from 'ionic-angular';
+import { AlertController, NavParams, NavController, Platform, LoadingController, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs/Subscription';
 import { SocialSharing } from '@ionic-native/social-sharing';
 
@@ -12,6 +12,7 @@ import { StopDetailPage } from '../stop_detail/stop_detail';
 import { ChallengePage } from '../challenge/challenge';
 import { CountdownPage } from '../countdown/countdown';
 import { ModalAnswer } from '../modal_answer/modal_answer';
+import { ModalCertificate } from '../modal_certificate/modal_certificate';
 
 import { AgmMap } from '@agm/core';
 
@@ -44,6 +45,8 @@ export class TourPage {
     bonusCompleted: boolean = false;
     allChallenges: any;
 
+    alreadyFinished: boolean = false; //was this finished *before* we opened the tour?
+
     score: number = 0;
 
     myLat: number;
@@ -73,6 +76,7 @@ export class TourPage {
     constructor(
         private navCtrl: NavController,
         private alertCtrl: AlertController,
+        private modalCtrl: ModalController,
         private navParams: NavParams,
         private traipseData: TraipseData,
         private traipseUser: TraipseUser,
@@ -94,6 +98,10 @@ export class TourPage {
         } else {
             console.log('no tour ID passed to tour detail...');
             return;
+        }
+
+        if(this.navParams.get('suppressCompleted')) {
+            //this.alreadyFinished = true;
         }
 
         this.fetchTour().then((tour) => {
@@ -177,8 +185,15 @@ export class TourPage {
             }
 
             setTimeout(() => {
-                this.utils.calcTourScore(updatedTour, this.traipseData).then((score) => this.score = score);
-                if(this.completedStops == this.stops.length) {
+                this.utils.calcTourScore(updatedTour, this.traipseData).then((score) => {
+                    this.score = score;
+
+                    if(this.completedStops == this.stops.length && this.bonusCompleted && !this.alreadyFinished) {
+                        this.showCompleted();
+                    }
+                });
+
+                if(this.completedStops == this.stops.length && !this.bonusCompleted) {
                     this.showStopsPulldown = true;
                     this.forceStopsOpen = true;
                 }
@@ -186,7 +201,41 @@ export class TourPage {
         });
     }
 
+    showCompleted() {
+        let completedTours = this.traipseData.getCompletedTours();
+        let numCompleted = completedTours.length;
+        if(completedTours.indexOf(this.tourId) == -1) {
+            numCompleted++; //in case I haven't been added to the list yet
+        }
+        console.log('completed tours',numCompleted,completedTours);
+        let completedModal = this.modalCtrl.create(ModalCertificate, {
+            score: this.score,
+            numberOfStops: this.completedStops,
+            tourName: this.tour.name_clean,
+            tourCount: numCompleted
+        });
+        completedModal.onDidDismiss((data) => {
+            if(data.share && data.share == 'twitter') {
+                this.postToTwitterFinished();
+            } else if(data.share && data.share == 'fb') {
+                this.postToFacebookFinished();
+            }
+        });
+        completedModal.present();
+    }
+
     confirmClose() {
+        if(this.completedStops == this.stops.length && this.bonusCompleted) {
+            // tour is finished, so actually just close immediately
+            this.navCtrl.pop();
+            if(!this.alreadyFinished) { 
+                setTimeout(() => { //get this off the main thread so the page will close...
+                    this.traipseData.sendTabMessage('reloadTourData');
+                }, 350);
+            }
+            return;
+        }
+
         let buttons = [
             {
                 text: 'Yes',
@@ -195,7 +244,7 @@ export class TourPage {
                     this.navCtrl.pop();
                     setTimeout(() => { //get this off the main thread so the page will close...
                         this.traipseData.sendTabMessage('reloadTourData');
-                    }, 250);
+                    }, 350);
                 }
             },
             {
@@ -325,23 +374,23 @@ export class TourPage {
     // the beginning, to find the next uncompleted stop. will not update
     // selection if no uncompleted stops are found
     nextStop() {
-        let search = true;
         let i = this.selectedStop+1;
         let checked = 0;
-        while(search && checked <= this.stops.length) {
-            if(!this.stops[i]) continue;
+
+        while(checked <= this.stops.length) {
+            checked++;
+            if(!this.stops[i]) {
+                i++;
+                continue;
+            }
             if(this.stops[i].status != 'completed') {
                 this.selectStop(i);
-                search = false;
-            } else if(i == this.selectedStop) {
-                //wrapped all the way around
-                search = false;
+                break;
             } else if(i < this.stops.length-1) {
                 i++;
             } else {
                 i = 0;
             }
-            checked++;
         }
     }
 
@@ -387,14 +436,27 @@ export class TourPage {
         this.socialShare('facebook');
     }
 
-    private socialShare(shareType: string) {
+    postToTwitterFinished() {
+        this.socialShare('twitter', 'I just finished the '+this.tour.name+' Traipse tour!');
+    }
+    postToFacebookFinished() {
+        this.socialShare('facebook', 'I just finished the '+this.tour.name+' Traipse tour!');
+    }
+
+    private socialShare(shareType: string, shareMessage: string = null) {
         let shareUrl = this.utils.getApiEndpoint()+'/content/tour/'+this.tourId;
-        let shareMessage = 'I\'m working on this Traipse tour: '+this.tour.name;
+
+        if(shareMessage == null) {
+            shareMessage = 'I\'m working on this Traipse tour: '+this.tour.name;
+        }
+            
         if(shareType == 'twitter') {
-            shareMessage = shareMessage + ' @TraipseApp';
+            shareMessage = shareMessage + ' @GoTraipse';
         } 
 
         shareMessage = shareMessage + "\n" + shareUrl;
+
+        console.log(shareMessage);
 
         let loading = this.loadingCtrl.create({
             spinner: 'dots',

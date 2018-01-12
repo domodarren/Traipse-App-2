@@ -322,7 +322,7 @@ export class StopDetailPage {
             if(this.stop.twitter) {
                 shareMessage = shareMessage + ' ' + this.stop.twitter;
             }
-            shareMessage = shareMessage + '! @TraipseApp';
+            shareMessage = shareMessage + '! @GoTraipse';
         } else {
             shareMessage = shareMessage + 'on Traipse!';
         }

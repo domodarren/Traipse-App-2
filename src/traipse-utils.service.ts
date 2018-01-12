@@ -262,7 +262,7 @@ export class TraipseUtils {
     // constructor causes circular dep. problems
     calcAllTourStatus(tours: any, dataProvider: TraipseData): Promise<any> {
         if(!tours) return Promise.reject('no_tours');
-
+        
         let pList = [];
         for(let i=0; i<tours.length; i++) {
             pList.push(this.calcSingleTourStatus(tours[i], dataProvider).then((tour) => {
@@ -396,11 +396,12 @@ export class TraipseUtils {
                 } else if(solvedCount == stopCount) {
                     tour.status = 'completed';
                     tour.completed = 100;
+                    dataProvider.addCompletedTour(tour.id);
+                    console.log('added completed tour',tour.id);
                 }
 
                 return tour;
             });
-
     }
 
     calcTourScoreFromId(tourId: number, dataProvider: TraipseData): Promise<any> {

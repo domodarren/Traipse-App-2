@@ -56,6 +56,11 @@ export class TraipseData {
     visitedStops: Array<any> = [];
     startedTours: Array<any> = [];
     myAreas: Array<any> = [];
+
+    //list of tour IDs that have been completed; will be updated/
+    //maintained by tour status calculators (elsewhere), is kept here to have a 
+    //common place to maintain it
+    completedTours: Array<number> = []; 
     
     customTraipses: Array<any> = [];
     adminAreas: Array<any> = [];
@@ -126,6 +131,20 @@ export class TraipseData {
 
     setSlideshowSeen(state: boolean) {
         localStorage.setItem('slideshow_seen', state);
+    }
+
+    // completedTours manipulation
+    getCompletedTours(): Array<number> {
+        return this.cloneData(this.completedTours);
+    }
+    addCompletedTour(id: number): void {
+        // avoid dups
+        if(this.completedTours.indexOf(id) == -1) {
+            this.completedTours.push(id);
+        }
+    }
+    clearCompletedTours(): void {
+        this.completedTours = [];
     }
 
     // use this to set the area based on UI interaction
