@@ -2,26 +2,11 @@
     <h5 no-margin padding class="light normal_case" *ngIf="errorState">{{errorState}}</h5>
 	<ion-list no-margin class="plain">
         <span *ngIf="!loggedIn">
-		    <ion-item>
-			    <ion-input type="email" placeholder="Email" [(ngModel)]="formData.email"></ion-input>
-		    </ion-item>
-    
-		    <ion-item margin-top>
-			    <ion-input type="password" placeholder="Password" [(ngModel)]="formData.password"></ion-input>
-		    </ion-item>
-    
-            <ion-item margin-top text-center>
-                Don't have an account? <a href="#" (click)="switchToSignup()">Sign up!</a>
-            </ion-item>
-
-		    <ion-item>
-			    <button ion-button full padding color="primary" (click)="login()">Login</button>
-			    <button ion-button full clear (click)="recoverPassword()">Forgot your password?</button>
-    
-			    <ion-grid class="split_buttons">
+            <ion-item>
+			    <ion-grid class="split_buttons" no-padding-top>
 				    <ion-row>
 					    <ion-col col-12>
-						    <h5 margin-top text-center class="normal_case">Or login using</h5>
+						    <h5 margin-top text-center class="normal_case">You can login using</h5>
 					    </ion-col>
 				    </ion-row>
 				    <ion-row>
@@ -37,6 +22,27 @@
 					    </ion-col>
 				    </ion-row>
 			    </ion-grid>
+            </ion-item>
+
+            <ion-item>
+		        <h5 margin-top text-center class="normal_case">Or login below</h5>
+            </ion-item>
+
+		    <ion-item>
+			    <ion-input type="email" placeholder="Email" [(ngModel)]="formData.email"></ion-input>
+		    </ion-item>
+    
+		    <ion-item margin-top>
+			    <ion-input type="password" placeholder="Password" [(ngModel)]="formData.password"></ion-input>
+		    </ion-item>
+    
+            <ion-item margin-top text-center>
+                Don't have an account? <a href="#" (click)="switchToSignup()">Sign up!</a>
+            </ion-item>
+
+		    <ion-item>
+			    <button ion-button full padding color="primary" (click)="login()">Login</button>
+			    <button ion-button full clear (click)="recoverPassword()">Forgot your password?</button>
 		    </ion-item>
         </span>
         <span *ngIf="loggedIn">

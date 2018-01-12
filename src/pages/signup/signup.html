@@ -3,6 +3,32 @@
     <h5 no-margin padding class="light normal_case" *ngIf="errorState">{{errorState}}</h5>
 	<ion-list no-margin class="plain">
         <span *ngIf="!loggedIn">
+            <ion-item>
+                <ion-grid class="split_buttons">
+				    <ion-row>
+					    <ion-col col-12>
+						    <h5 margin-top text-center class="normal_case">You can register using</h5>
+					    </ion-col>
+				    </ion-row>
+				    <ion-row>
+					    <ion-col col-6>
+						    <h5>
+							    <button ion-button full color="facebook" (click)="registerFacebook()"><ion-icon name="traipse-facebook" icon-large></ion-icon> Facebook</button>
+						    </h5>
+					    </ion-col>
+					    <ion-col col-6>
+						    <h5>
+							    <button ion-button full color="selected" (click)="registerGoogle()"><ion-icon name="traipse-google" icon-large></ion-icon> Google</button>
+						    </h5>
+					    </ion-col>
+				    </ion-row>
+			    </ion-grid>
+            </ion-item>
+
+            <ion-item>
+		        <h5 margin-top text-center class="normal_case">Or sign up below</h5>
+            </ion-item>
+
 		    <ion-item>
 			    <ion-input type="text" placeholder="Name" [(ngModel)]="formData.name"></ion-input>
 		    </ion-item>
@@ -26,25 +52,6 @@
 		    <ion-item>
 			    <button ion-button full padding color="primary" (click)="register()">Register</button>
     
-			    <ion-grid class="split_buttons">
-				    <ion-row>
-					    <ion-col col-12>
-						    <h5 margin-top text-center class="normal_case">Or register using</h5>
-					    </ion-col>
-				    </ion-row>
-				    <ion-row>
-					    <ion-col col-6>
-						    <h5>
-							    <button ion-button full color="facebook" (click)="registerFacebook()"><ion-icon name="traipse-facebook" icon-large></ion-icon> Facebook</button>
-						    </h5>
-					    </ion-col>
-					    <ion-col col-6>
-						    <h5>
-							    <button ion-button full color="selected" (click)="registerGoogle()"><ion-icon name="traipse-google" icon-large></ion-icon> Google</button>
-						    </h5>
-					    </ion-col>
-				    </ion-row>
-			    </ion-grid>
 		    </ion-item>
         </span>
         <span *ngIf="loggedIn">
