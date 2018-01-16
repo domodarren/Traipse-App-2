@@ -202,8 +202,10 @@ export class ChallengePage {
         let solutionId: number;
         switch(this.challenge.challenge_type) {
             case 'text':
+                let ans = this.utils.fixApostrophes(this.response.answer.toLowerCase());
                 for(let sol of this.challenge.solutions) {
-                    if(sol.text.toLowerCase() == this.response.answer.toLowerCase()) {
+                    let candidate = this.utils.fixApostrophes(sol.text.toLowerCase());
+                    if(candidate == ans) {
                         solutionId = sol.id;
                         isCorrectAnswer = true;
                         break;

@@ -533,5 +533,10 @@ export class TraipseUtils {
     getAppHeight(): number {
         return window.innerHeight;
     }
+
+    // convert Unicode apostrophe/single-quote chars to plain apostrophe for answer comparisons
+    fixApostrophes(str: string): string {
+        return str.replace('\u2018',"'").replace('\u2019',"'").replace('\u02BC',"'");
+    }
     
 }

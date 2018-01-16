@@ -1,0 +1,42 @@
+{
+  "project_info": {
+    "project_number": "572131844517",
+    "firebase_url": "https://traipse-staging.firebaseio.com",
+    "project_id": "traipse-staging",
+    "storage_bucket": "traipse-staging.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:572131844517:android:4e34985b8ab0d6ea",
+        "android_client_info": {
+          "package_name": "co.traipse.appstaging"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "572131844517-i83mi9ska15agqno1quop6jutjpl64oa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAf8Hg98gyIMmsk9WxvyZXgT_iokIrkQ4o"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        },
+        "appinvite_service": {
+          "status": 1,
+          "other_platform_oauth_client": []
+        },
+        "ads_service": {
+          "status": 2
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

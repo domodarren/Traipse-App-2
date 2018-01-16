@@ -307,6 +307,9 @@ page-local_notification {
         right: 3px;
         color: get_color(dark);
         z-index: 500;
+		font: {
+			size: 135%;
+		}
     }
 }
 
