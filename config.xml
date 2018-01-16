@@ -144,6 +144,7 @@
     <plugin name="cordova-plugin-firebase" spec="^0.1.24" />
     <plugin name="cordova-plugin-appavailability" spec="^0.4.2" />
     <hook src="hooks/setup-firebase.js" type="after_prepare" />
+    <hook src="hooks/ios-encryption.js" type="after_prepare" />
     <engine name="android" spec="~6.3.0" />
     <engine name="ios" spec="4.5.4" />
 </widget>

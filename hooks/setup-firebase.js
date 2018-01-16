@@ -15,7 +15,7 @@ module.exports = function(ctx) {
     var pkgName = eTree.getroot().attrib.id;
     var appName = eTree.findtext('name');
 
-    console.log('>>>hook found package:',pkgName,', name:',appName);
+    console.log('>>>firebase hook found package:',pkgName,', name:',appName);
 
     var env = null;
     if(pkgName == 'co.traipse.app') env = 'prod';
@@ -24,7 +24,7 @@ module.exports = function(ctx) {
         console.log('>>>env unknown, exiting');
         return false;
     } else {
-        console.log('>>>hook determined env',env);
+        console.log('>>>firebase hook determined env',env);
     }
 
     for(let platform of ctx.opts.platforms) {
