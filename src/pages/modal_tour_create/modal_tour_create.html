@@ -20,6 +20,13 @@
     <div *ngIf="!showSwapButton">
         <div class="tips light">All matching stops are part of your tour.</div>
     </div>
+
+    <div *ngIf="showName" margin-top>
+        <div class="tips light">
+            Name your tour (optional)
+        </div>
+        <ion-input class="input_custom_tour" type="text" name="tourName" [(ngModel)]="tourName"></ion-input>
+    </div>
 </ion-content>
 
 <ion-footer>

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="210070" id="co.traipse.appstaging" ios-CFBundleVersion="7" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="210080" id="co.traipse.appstaging" ios-CFBundleVersion="8" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Traipse Staging</name>
     <description>
         Explore the area through fun guided tours.
@@ -143,8 +143,9 @@
     <plugin name="cordova-plugin-compat" spec="^1.2.0" />
     <plugin name="cordova-plugin-firebase" spec="^0.1.24" />
     <plugin name="cordova-plugin-appavailability" spec="^0.4.2" />
-    <hook src="hooks/setup-firebase.js" type="after_prepare" />
+    <hook src="hooks/setup-firebase.js" type="before_prepare" />
     <hook src="hooks/ios-encryption.js" type="after_prepare" />
+    <hook src="hooks/android-notification-icons.js" type="after_prepare" />
     <engine name="android" spec="~6.3.0" />
     <engine name="ios" spec="4.5.4" />
 </widget>

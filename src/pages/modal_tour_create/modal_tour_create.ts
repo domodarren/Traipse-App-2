@@ -28,6 +28,9 @@ export class ModalTourCreate {
     startingLocation: any = true;
     codedAddress: string = '';
 
+    showName: boolean = true;
+    tourName: string = '';
+
 	constructor(
 		private navCtrl: NavController,
 		private params: NavParams,
@@ -91,7 +94,13 @@ export class ModalTourCreate {
         });
         loading.present();
 
-        let name = 'Custom tour of ' + this.utils.friendlyDatestamp();
+        let name;
+        if(this.tourName.length > 0) {
+            name = this.tourName;
+        } else {
+            name = 'Custom tour of ' + this.utils.friendlyDatestamp();
+        }
+        
         let desc = 'Generated on ' + this.utils.friendlyDatestamp(true) + ' at ' + this.utils.friendlyTimestamp();
         this.traipseData.createCustomTraipse(selectedStops, this.categories, name, desc)
             .then((newTour) => {
