@@ -40,7 +40,7 @@ export class TraipseUser {
                 } else {
                     this.loggedIn = false;
                 }
-                console.log('got token',tok);
+                //console.log('got token',tok);
             }));
             p.push(lf.getItem('email').then(email => this.email = email));
             p.push(lf.getItem('name').then(name => this.name = name));
@@ -114,7 +114,7 @@ export class TraipseUser {
                         lf.setItem('token',this.token);
                         lf.setItem('email',email);
                         lf.setItem('name',name);
-                        console.log('login successful');
+                        //console.log('login successful');
                         resolve(email);
                     },
                     err => {
@@ -153,7 +153,7 @@ export class TraipseUser {
                         lf.setItem('token',this.token);
                         lf.setItem('email',this.email);
                         lf.setItem('name',this.name);
-                        console.log('FB login successful');
+                        //console.log('FB login successful');
                         resolve(this.email);
                     },
                     err => {
@@ -192,7 +192,7 @@ export class TraipseUser {
                         lf.setItem('token',this.token);
                         lf.setItem('email',this.email);
                         lf.setItem('name',this.name);
-                        console.log('G+ login successful');
+                        //console.log('G+ login successful');
                         resolve(this.email);
                     },
                     err => {

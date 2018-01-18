@@ -169,7 +169,19 @@ export class HomePage {
             
                     this.firebase.onNotificationOpen()
                         .subscribe(
-                            (data) => console.log('--->>user opened notification',data),
+                            (data) => {
+                                console.log('--->>user opened notification',data);
+                                this.traipseData.fetchNotification(parseInt(data['id']))
+                                    .then((notification) => {
+                                        console.log('--->>API fetched notification',notification);
+                                        this.navCtrl.push(LocalNotificationPage, {
+                                            data: notification
+                                        });
+                                    })
+                                    .catch((err) => {
+                                        console.log('--->>problem getting notification from API!',err);
+                                    });
+                            },
                             (error) => console.log('-->>notification error',error)
                         );
                 } else {

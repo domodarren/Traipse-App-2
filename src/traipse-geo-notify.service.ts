@@ -130,9 +130,10 @@ export class TraipseGeoNotify {
                     this.localNotifications.schedule({
                         id: n.id,
                         text: n.title,
-                        data: n
+                        data: n,
+                        icon: 'ic_notification'
+                        //color: '#46b58a'
                     });
-                    //TODO: may want/need to specify additional fields...
                 } else {
                     //console.log('--->outside notifications time window',n.start_date,n.end_date);
                 }

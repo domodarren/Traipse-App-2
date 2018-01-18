@@ -91,11 +91,9 @@ export class MyApp {
     
                 // local notifications setup
                 this.localNotifications.on('trigger', (data) => {
-                    //this.localNotifications.clearAll();
                     this.processNotification(data, this.seenNotifications);
                 });
                 this.localNotifications.on('click', (data) => {
-                    this.localNotifications.clearAll();
                     this.processNotification(data, this.seenNotifications);
                 });
     
@@ -148,9 +146,10 @@ export class MyApp {
 
             this.navCtrl.push(LocalNotificationPage, {
                 data: JSON.parse(nData.data)
-            });
+            }).then(() => this.localNotifications.clearAll()); //remove from status bar
         } else {
             //console.log('-->>local notification',nData,'was already seen, skipping');
+            this.localNotifications.clearAll(); //remove from status bar
         }
     }
 }

@@ -520,6 +520,34 @@ export class TraipseData {
         });
     }
 
+    fetchNotification(id: number): Promise<any> {
+        return new Promise((resolve,reject) => {
+            this.traipseUser.isLoggedIn().then((status) => {
+                if(!status) {
+                    reject('login_required');
+                    return;
+                }
+                let fetchUrl = this.apiBase + '/notification';
+                this.traipseUser.getAuthParams().then((params) => {
+                    params.set('id', id.toString());
+                    fetchUrl = fetchUrl + '?' + params.toString();
+
+                    this.http
+                        .get(fetchUrl)
+                        .subscribe(
+                            data => {
+                                resolve(data.json());
+                            },
+                            err => {
+                                console.log('problem fetching notification',id,':',err);
+                                reject(err);
+                            }
+                        );
+                });
+            });
+        });
+    }
+
     deleteCustomTraipse(id: number): Promise<any> {
         return new Promise((resolve,reject) => {
             if(!id) {
