@@ -1,6 +1,6 @@
 module.exports = function(ctx) {
-    var encryptionInfo = "<key>ITSAppUsesNonExemptEncryption</key><false/>";
-    var encryptionCheckString = "ITSAppUsesNonExemptEncryption";
+    var toAdd = ["<key>UIStatusBarHidden</key><true/><key>UIViewControllerBasedStatusBarAppearance</key><false/>", "<key>ITSAppUsesNonExemptEncryption</key><false/>"];
+    var checkString = "ITSAppUsesNonExemptEncryption"; //some string from toAdd that will tell us if these edits have been made
     var tgtReplacement = "<string>English</string>";
 
     var fs = require('fs-extra');
@@ -14,7 +14,7 @@ module.exports = function(ctx) {
     var pkgName = eTree.getroot().attrib.id;
     var appName = eTree.findtext('name');
 
-    console.log('>>>encryption hook found package:',pkgName,', name:',appName);
+    console.log('>>>plist hook found package:',pkgName,', name:',appName);
 
     var env = null;
     if(pkgName == 'co.traipse.app') env = 'prod';
@@ -23,15 +23,21 @@ module.exports = function(ctx) {
         console.log('>>>env unknown, exiting');
         return false;
     } else {
-        console.log('>>>encryption hook determined env',env);
+        console.log('>>>plist hook determined env',env);
     }
 
     for(let platform of ctx.opts.platforms) {
         if(platform == 'ios') {
+            var addString = '';
+            for(let s of toAdd) {
+                addString = addString + s;
+            }
+
             var plistFile = ctx.opts.projectRoot + '/platforms/' + platform + '/' + appName + '/' + appName + '-Info.plist';
-            var cmd = 'sed -e\'s#'+tgtReplacement+'#'+tgtReplacement+encryptionInfo+'#\' < "'+plistFile+'" > "'+plistFile+'.new"';
-            // check if the key is already present before processing
-            exec('grep -q '+encryptionCheckString+' "'+plistFile+'"', function(err, stdout, stderr) {
+            var cmd = 'sed -e\'s#'+tgtReplacement+'#'+tgtReplacement+addString+'#\' < "'+plistFile+'" > "'+plistFile+'.new"';
+
+            // see if the checkString is already present before processing
+            exec('grep -q '+checkString+' "'+plistFile+'"', function(err, stdout, stderr) {
                 if(err) { //string wasn't found, continue
                     if(err.code == 2) {
                         console.log('>>>some grep problem! '+err.code);
@@ -48,7 +54,7 @@ module.exports = function(ctx) {
                         });
                     }
                 } else {
-                    console.log('>>>'+encryptionCheckString+' match, skipping');
+                    console.log('>>>'+checkString+' match, skipping');
                 }
             });
         } 

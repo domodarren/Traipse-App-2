@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="210080" id="co.traipse.appstaging" ios-CFBundleVersion="8" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="210090" id="co.traipse.appstaging" ios-CFBundleVersion="9" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Traipse Staging</name>
     <description>
         Explore the area through fun guided tours.
@@ -10,6 +10,7 @@
     <content src="index.html" />
     <content original-src="index.html" />
     <access origin="*" />
+    <allow-navigation href="gap://ready" />
     <allow-navigation href="http://ionic.local/*" />
     <allow-navigation href="file:///*" />
     <allow-intent href="http://*/*" />
@@ -35,6 +36,7 @@
     <preference name="SplashMaintainAspectRatio" value="true" />
     <preference name="Orientation" value="portrait" />
     <preference name="AndroidLaunchMode" value="singleTask" />
+    <preference name="StatusBarOverlaysWebView" value="true" />
     <platform name="android">
         <allow-intent href="market:*" />
         <preference name="loadUrlTimeoutValue" value="700000" />
@@ -60,6 +62,7 @@
     <platform name="ios">
         <allow-intent href="itms:*" />
         <allow-intent href="itms-apps:*" />
+        <allow-navigation href="https://*" />
         <icon height="57" platform="ios" src="resources/icons/ios/icon.png" width="57" />
         <icon height="114" platform="ios" src="resources/icons/ios/icon@2x.png" width="114" />
         <icon height="40" platform="ios" src="resources/icons/ios/icon-40.png" width="40" />
@@ -144,8 +147,8 @@
     <plugin name="cordova-plugin-firebase" spec="^0.1.24" />
     <plugin name="cordova-plugin-appavailability" spec="^0.4.2" />
     <hook src="hooks/setup-firebase.js" type="before_prepare" />
-    <hook src="hooks/ios-encryption.js" type="after_prepare" />
+    <hook src="hooks/ios-plist-edits.js" type="after_prepare" />
     <hook src="hooks/android-notification-icons.js" type="after_prepare" />
     <engine name="android" spec="~6.3.0" />
-    <engine name="ios" spec="4.5.4" />
+    <engine name="ios" spec="^4.5.4" />
 </widget>

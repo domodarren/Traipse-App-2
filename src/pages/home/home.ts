@@ -145,7 +145,10 @@ export class HomePage {
                 if(permStatus.isEnabled) {
                     // just request a token and see what happens for now
                     this.firebase.getBadgeNumber()
-                        .then((num) => console.log('--->>firebase current badge number',num));
+                        .then((num) => {
+                            console.log('--->>firebase current badge number',num);
+                            this.firebase.setBadgeNumber(0); // clear it on start
+                        });
             
                     this.firebase.getToken()
                         .then((token) => {

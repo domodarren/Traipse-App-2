@@ -6,7 +6,7 @@
 .image_slideshow {
     overflow: hidden;
 
-    height: 30%; //about a 1/3 of the screen
+    height: 38%; 
 
     //background: {
         //color: get_color(dark);
@@ -16,6 +16,9 @@
     .image {
         //overflow: hidden;
         //height: 30%; //about a 1/3 of the screen
+
+		width: 100%;
+		padding-top: 75%; //gives us a 4:3 aspect ratio
     
         position: absolute;
         left: 0px;
@@ -29,10 +32,11 @@
             position: center;
         }
     
-        -webkit-background-size: cover;
-        -moz-background-size: cover;
-        -o-background-size: cover;
-        background-size: cover;
+		// was previously "cover" - "contain" will avoid cropping
+        -webkit-background-size: contain;
+        -moz-background-size: contain;
+        -o-background-size: contain;
+        background-size: contain;
     }
 }
 

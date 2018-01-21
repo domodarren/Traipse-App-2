@@ -76,8 +76,8 @@ export class MyApp {
             this.imageLoaderConfig.useImageTag(true);
             this.imageLoaderConfig.setFallbackUrl(this.file.applicationDirectory+'www/assets/images/missing/missing.png');
 
-            this.splashScreen.hide();
             this.statusBar.hide();
+            this.splashScreen.hide();
 
             if(this.platform.is('cordova')) {
                 // GA startup
