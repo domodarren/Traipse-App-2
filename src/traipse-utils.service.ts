@@ -339,7 +339,7 @@ export class TraipseUtils {
                             continue;
                         }
 
-                        // keep the next one regardless of other status - but don't replace a primary
+                        // keep this one regardless of other status - but don't replace a primary
                         // result with a non-primary result, unless the non-primary has been answered
                         if(!resultIsPrimary) {
                             challengeResult = c;
@@ -466,8 +466,9 @@ export class TraipseUtils {
     // given a location object, parse the availability info and decide if it's open now (or at a requested time)
     // args: (required) location, (optional) JS Date object of the time to check
     isStopOpen(loc: any, requestedTime: Date = null) {
-        // first make sure availability data exists...if it does, assumed to always be available
-        if(!loc.availability) {
+        // first make sure availability data exists...if it doesn't, assumed to always be available
+        if(!loc.availability || loc.availability.length == 0) {
+            console.log('decided that',loc,'is available on initial check');
             return true;
         }
 
@@ -479,6 +480,8 @@ export class TraipseUtils {
         let hour = requestedTime.getHours();
         let min = requestedTime.getMinutes();
 
+        console.log(day,hour,min);
+
         for(let avail of loc.availability) {
             if(avail[0] == day) {
                 let startHr = parseInt(avail[1].split(':')[0]);
@@ -486,12 +489,19 @@ export class TraipseUtils {
                 let endHr = parseInt(avail[2].split(':')[0]);
                 let endMin = parseInt(avail[2].split(':')[1]);
 
-                if((startHr <= hour && endHr >= hour) && (startMin <= min && endMin > min)) {
-                    return true;
-                }
+                if(startHr <= hour) {
+                    if(endHr > hour) {
+                        console.log('decided that',loc,'is available due to matched hours');
+                        return true;
+                    } else if(endHr == hour && (startMin <= min && endMin > min)) {
+                        console.log('decided that',loc,'is available due to matched mins');
+                        return true;
+                    }
+                } 
             }
         }
 
+        console.log('decided that',loc,'is NOT available');
         return false;
     }
 

@@ -226,14 +226,19 @@ export class StopDetailPage {
     private getCorrectUnansweredChallenge(): any {
         let doneList = this.traipseData.getSolvedChallenges();
         let outChal: any = null;
+        let foundIsPrimary: boolean = false;
+        let isOpen = this.utils.isStopOpen(this.stop);
 
         for(let c of this.stop.challenges) {
-            let isOpen = this.utils.isStopOpen(stop);
-
             // is this a tour-specific challenge? takes precedence over all other factors
             if(this.isOnTour && this.tourId == c.tour_id) {
                 outChal = this.cloneData(c);
                 break;
+            }
+
+            // if this is a tour-specific challenge for another tour, skip it
+            if(c.tour_id || c.tour_id == 0) {
+                continue;
             }
 
             // can we access this challenge? if not, skip it
@@ -241,15 +246,16 @@ export class StopDetailPage {
                 continue;
             }
 
-            // if it's accessible and not done yet, take the primary challenge
+            // if it's accessible and not done yet, take the primary challenge - but keep looking
+            // in case there's a tour-specific one
             if(c.primary && doneList.indexOf(c.id) == -1) {
                 outChal = this.cloneData(c);
-                break;
+                foundIsPrimary = true;
             }
 
             // otherwise return any secondary unanswered challenge, but keep looking for primaries 
-            // (don't break)
-            if(doneList.indexOf(c.id) == -1) {
+            // and tour-specific challenges (don't break)
+            if(!foundIsPrimary && doneList.indexOf(c.id) == -1) {
                 outChal = this.cloneData(c);
             }
         }
@@ -264,20 +270,30 @@ export class StopDetailPage {
     private getCorrectAnsweredChallenge(): any {
         let doneList = this.traipseData.getSolvedChallenges();
         let outChal: any = null;
+        let foundIsPrimary: boolean = false;
 
         for(let c of this.stop.challenges) {
             // is this a tour-specific challenge? takes precedence over all other factors
-            if(this.isOnTour && this.tourId == c.tour_id && doneList.indexOf(c.id) != -1) {
-                outChal = this.cloneData(c);
+            if(this.isOnTour && this.tourId == c.tour_id) {
+                if(doneList.indexOf(c.id) != -1) { 
+                    outChal = this.cloneData(c);
+                }
+                // always break regardless, b/c any other challenge isn't allowed to count in this case
                 break;
             }
 
-            // if we aren't on a tour, we want the first one that's been answered - 
-            // primary/secondary doesn't matter. note, if we *are* on a tour and this stop
-            // has a challenge specific to the tour ID, this can't be allowed to match.
-            if(!(this.isOnTour && this.tourId == c.tour_id) && doneList.indexOf(c.id) != -1) {
+            // if this is a tour-specific challenge for another tour, skip it
+            if(c.tour_id || c.tour_id == 0) {
+                continue;
+            }
+
+            // we want the first one that's been answered that's not 
+            // tour specific if the above didn't match
+            if(!(c.tour_id || c.tour_id == 0) && doneList.indexOf(c.id) != -1 && !foundIsPrimary) {
                 outChal = this.cloneData(c);
-                break;
+                if(c.primary) {
+                    foundIsPrimary = true;
+                }
             }
         }
 
