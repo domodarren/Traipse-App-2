@@ -144,17 +144,28 @@ page-countdown {
     }
 
     .sponsor_label {
-        background: {
-            color: get_color(dark);
-        }
-
         padding: (2px) ($content-padding / 2);
 
         font: {
-            size: 11px;
+            size: 110%;
         }
         text: {
-            align: left;
+            align: center;
+        }
+    }
+
+    .sponsor_name {
+        padding: (2px) ($content-padding / 2);
+
+        margin: {
+            top: 10px;
+        }
+
+        font: {
+            size: 175%;
+        }
+        text: {
+            align: center;
         }
     }
 
@@ -162,10 +173,10 @@ page-countdown {
     .sponsor {
         overflow: hidden;
         
-        margin-top: 25%;
+        margin-top: 12%;
 
         max: {
-            height: 75%;
+            height: 70%;
         }
 
     }
