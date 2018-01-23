@@ -144,6 +144,7 @@ export class TourPage {
             this.sponsorShown = true;
             this.navCtrl.push(CountdownPage, {
                 sponsorName: this.tour['sponsor_name'],
+                sponsorText: this.tour['sponsor_text'],
                 sponsorImage: this.tour['sponsor_image'],
                 sponsorUrl: this.tour['sponsor_url']
             });

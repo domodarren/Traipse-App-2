@@ -1,6 +1,6 @@
 <ion-content class="primary no-scroll" (click)="pageDismiss()" [ngClass]="{'center_message':!sponsorName || !sponsorImage}">
-    <div class="sponsor_label">Sponsored by</div>
-    <div *ngIf="sponsorName" class="sponsor_name">{{sponsorName}}</div>
+    <div class="sponsor_label">{{sponsorName}}</div>
+    <div *ngIf="sponsorText && sponsorText.length > 0" class="sponsor_text">{{sponsorText}}</div>
     <div class="sponsor" *ngIf="sponsorImage">
 	    <div class="image"><img src="{{sponsorImage}}" (click)="viewSponsor()"></div>
     </div>

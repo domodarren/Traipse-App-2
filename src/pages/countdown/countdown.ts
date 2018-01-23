@@ -14,6 +14,7 @@ export class CountdownPage {
     timer: number = 4;
     timerInterval: any;
     sponsorName: string;
+    sponsorText: string;
     sponsorImage: string = null;
     sponsorUrl: string;
 
@@ -25,6 +26,7 @@ export class CountdownPage {
     ) 
     {
         this.sponsorName = params.get('sponsorName');
+        this.sponsorText = params.get('sponsorText');
         this.sponsorUrl = params.get('sponsorUrl');
 
         let img = params.get('sponsorImage');

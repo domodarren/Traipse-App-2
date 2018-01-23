@@ -151,10 +151,11 @@ page-countdown {
         }
         text: {
             align: center;
+            transform: uppercase;
         }
     }
 
-    .sponsor_name {
+    .sponsor_text {
         padding: (2px) ($content-padding / 2);
 
         margin: {
