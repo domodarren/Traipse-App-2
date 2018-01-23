@@ -18,8 +18,8 @@
         <ion-slide>
             <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(tourImage)}"></div>
         </ion-slide>
-        <ion-slide *ngFor="let image of tour.gallery_images">
-            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(tourGalleryImages[index])}"></div>
+        <ion-slide *ngFor="let image of tourGalleryImages">
+            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(image)}"></div>
         </ion-slide>
     </ion-slides>
 

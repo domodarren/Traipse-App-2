@@ -100,9 +100,8 @@ export class TourDetailPage {
                 this.utils.loadImgViaCache(this.tour.sponsor_image).then((path) => this.sponsorImage = path);
             }
             if(this.tour.gallery_images && this.tour.gallery_images.length > 0) {
-                for(let i=0; i<this.tour.gallery_images.length; i++) {
-                    let img = this.tour.gallery_images[i];
-                    this.utils.loadImgViaCache(img).then((path) => this.tourGalleryImages[i] = path);
+                for(let img of this.tour.gallery_images) {
+                    this.utils.loadImgViaCache(img).then((path) => this.tourGalleryImages.push(path));
                 }
             }
         });

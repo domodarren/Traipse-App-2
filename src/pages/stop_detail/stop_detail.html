@@ -12,8 +12,8 @@
         <ion-slide>
             <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(stopImage)}"></div>
         </ion-slide>
-        <ion-slide *ngFor="let image of stop.gallery_images">
-            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(stopGalleryImages[index])}"></div>
+        <ion-slide *ngFor="let image of stopGalleryImages">
+            <div class="image" [ngStyle]="{'background-image':utils.formatCssBackgroundUrl(image)}"></div>
         </ion-slide>
     </ion-slides>
 

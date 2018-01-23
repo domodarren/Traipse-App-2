@@ -104,9 +104,13 @@ export class StopDetailPage {
 
                 this.utils.loadImgViaCache(this.stop.image).then((path) => this.stopImage = path);
                 if(this.stop.gallery_images && this.stop.gallery_images.length > 0) {
-                    for(let i=0; i<this.stop.gallery_images.length; i++) {
-                        let img = this.stop.gallery_images[i];
-                        this.utils.loadImgViaCache(img).then((path) => this.stopGalleryImages[i] = path);
+                    let pList = [];
+                    for(let img of stop.gallery_images) {
+                        console.log('loading gallery image',img);
+                        pList.push(this.utils.loadImgViaCache(img).then((path) => {
+                            console.log('-->loaded',path);
+                            this.stopGalleryImages.push(path);
+                        }));
                     }
                 }
 
