@@ -188,13 +188,15 @@ export class TourDetailPage {
 
     private socialShare(shareType: string) {
         let shareUrl;
+        let shareMessage;
         if(this.isCustomTour) {
             shareUrl = this.utils.getApiEndpoint()+'/content/custom_traipse/'+this.tourId;
+            shareMessage = 'Check out my custom Traipse tour! '+this.tour.name;
         } else {
             shareUrl = this.utils.getApiEndpoint()+'/content/tour/'+this.tourId;
+            shareMessage = 'Check out the Traipse tour I\'m working on! '+this.tour.name;
         }
 
-        let shareMessage = 'Check out my custom Traipse tour! '+this.tour.name;
         if(shareType == 'twitter') {
             shareMessage = shareMessage + ' @GoTraipse';
         } 
@@ -207,29 +209,40 @@ export class TourDetailPage {
         });
         loading.present();
 
+        let handleShareResult = () => {
+            this.traipseData.logSocialShare(
+                shareType,
+                null,
+                null, 
+                (this.isCustomTour) ? null : this.tourId,
+                (this.isCustomTour) ? this.tourId : null
+            )
+                .then((status) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' tour_detail ' + (this.isCustomTour)?'custom ':'' + 'share logged successfully');
+                })
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' tour_detail ' + (this.isCustomTour)?'custom ':'' + 'share successful but NO API log!',err);
+                });
+        };
+            
         console.log('>>> going to share '+shareUrl+' on '+shareType);
-        this.social.shareVia(this.utils.getSharingAppName(shareType), shareMessage, null, null)
-            .then(() => {
-                loading.dismiss();
-
-                this.traipseData.logSocialShare(
-                    shareType,
-                    null,
-                    null, 
-                    (this.isCustomTour) ? null : this.tourId,
-                    (this.isCustomTour) ? this.tourId : null
-                )
-                    .then((status) => {
-                        console.log('>>> '+shareType+' tour_detail ' + (this.isCustomTour)?'custom ':'' + 'share logged successfully');
-                    })
-                    .catch((err) => {
-                        console.log('>>> '+shareType+' tour_detail ' + (this.isCustomTour)?'custom ':'' + 'share successful but NO API log!',err);
-                    });
-            })
-            .catch((err) => {
-                loading.dismiss();
-                console.log('>>> '+shareType+ (this.isCustomTour)?' custom':'' + ' tour_detail share error: '+err);
-            });
+        if(shareType == 'facebook') {
+            this.social.shareViaFacebook(shareMessage, null, null)
+                .then(handleShareResult)
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+ (this.isCustomTour)?' custom':'' + ' tour_detail share error: '+err);
+                });
+        } else if(shareType == 'twitter') {
+            this.social.shareViaTwitter(shareMessage, null, null)
+                .then(handleShareResult)
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+ (this.isCustomTour)?' custom':'' + ' tour_detail share error: '+err);
+                });
+        }
     }
 
     // show sponsor details

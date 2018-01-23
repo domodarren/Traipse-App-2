@@ -274,14 +274,22 @@ export class TraipseData {
         }
     }
 
-    getLocationsForArea(areaId: number): Promise<any[]> {
+    getLocationsForArea(areaId: number, returnClone: boolean = true): Promise<any[]> {
         if(!this.areaBlobs || !this.areaBlobs[areaId] || this.areasUpdated) {
             return this.getArea(areaId).then(data => {
-                return this.cloneData(data['locations']);
+                if(!returnClone) { // used internally to prevent memory issues when iterating stops
+                    return data['locations'];
+                } else {
+                    return this.cloneData(data['locations']);
+                }
             })
             .catch(this.handleError);
         } else {
-            return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['locations']));
+            if(!returnClone) {
+                return Promise.resolve(this.areaBlobs[areaId]['locations']);
+            } else {
+                return Promise.resolve(this.cloneData(this.areaBlobs[areaId]['locations']));
+            }
         }
     }
 
@@ -301,7 +309,7 @@ export class TraipseData {
         if(this.currentAreaObj == null) return Promise.resolve(null);
 
         let areaId = this.currentAreaObj['id'];
-        return this.getLocationsForArea(areaId).then(data => {
+        return this.getLocationsForArea(areaId, false).then(data => {
             for(let i=0; i<data.length; i++) {
                 if(data[i]['id'] == locationId) return this.cloneData(data[i]);
             }

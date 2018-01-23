@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { App, NavController, NavParams, ViewController } from 'ionic-angular';
+import { App, NavController, NavParams, ViewController, LoadingController } from 'ionic-angular';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
 import { ChallengePage } from '../challenge/challenge';
@@ -22,9 +22,10 @@ export class ModalAnswer {
     completedImage: string = null;
 
     constructor(
-        public navCtrl: NavController,
-        public navParams: NavParams,
-        public appCtrl: App,
+        private navCtrl: NavController,
+        private navParams: NavParams,
+        private appCtrl: App,
+        private loadingCtrl: LoadingController,
         private traipseData: TraipseData,
         private utils: TraipseUtils,
         private social: SocialSharing
@@ -51,48 +52,16 @@ export class ModalAnswer {
         });
     }
 
-    //*****************
     postToTwitter() {
-        let shareUrl = 'https://content.traipse.co/content/';
-        let shareMessage = 'I just completed a Traipse ';
-        if(this.parameters.stopName) {
-            shareMessage = shareMessage + 'challenge at ' +this.parameters.stopName;
-            shareUrl += 'location/'+this.parameters.stopId;
-        } else {
-            shareMessage = shareMessage + 'bonus challenge';
-            shareUrl += 'tour/'+this.parameters.tourId;
-        }
-        shareMessage = shareMessage + "! @TraipseApp";
-        if(this.parameters.stopTwitter) {
-            shareMessage = shareMessage + ' ' + this.parameters.stopTwitter;
-        }
-
-        this.social.shareViaTwitter(shareMessage, null, shareUrl)
-            .then(() => {
-                let areaId = this.traipseData.getCurrentAreaId();
-                this.traipseData.logSocialShare(
-                    'twitter', 
-                    this.parameters.stopId, 
-                    areaId, 
-                    this.parameters.tourId,
-                    null
-                )
-                    .then((status) => {
-                        console.log('>>> twitter modal_answer share logged successfully');
-                    })
-                    .catch((err) => {
-                        console.log('>>> twitter modal_answer share successful but NO API log!',err);
-                    });
-            })
-            .catch((err) => {
-                console.log('twitter share error: '+err);
-            });
+        this.socialShare('twitter');
+    }
+    postToFacebook() {
+        this.socialShare('facebook');
     }
 
     //*****************
-    postToFacebook() {
-        //console.log('post to facebook');
-        let shareUrl = 'https://content.traipse.co/content/';
+    private socialShare(shareType: string) {
+        let shareUrl = this.utils.getApiEndpoint()+'/content/';
         let shareMessage = 'I just completed a Traipse ';
 
         if(this.parameters.stopName) {
@@ -102,31 +71,62 @@ export class ModalAnswer {
             shareMessage = shareMessage + 'bonus challenge';
             shareUrl += 'tour/'+this.parameters.tourId;
         }
-        shareMessage = shareMessage + "!";
 
-        // image is null, but the opengraph tags on the content page should result in something reasonablee
-        // showing up 
-        this.social.shareViaFacebook(shareMessage, null, shareUrl)
-            .then(() => {
-                let areaId = this.traipseData.getCurrentAreaId();
-                this.traipseData.logSocialShare(
-                    'facebook', 
-                    this.parameters.stopId, 
-                    areaId, 
-                    this.parameters.tourId,
-                    null
-                )
-                    .then((status) => {
-                        console.log('>>> facebook share logged successfully');
-                    })
-                    .catch((err) => {
-                        console.log('>>> facebook share successful but NO API log!',err);
-                    });
-            })
-            .catch((err) => {
-                console.log('facebook share error: '+err);
-            });
+        if(shareType == 'twitter') {
+            shareMessage = shareMessage + "! @TraipseApp";
+            if(this.parameters.stopTwitter) {
+                shareMessage = shareMessage + ' ' + this.parameters.stopTwitter;
+            }
+        } else {
+            shareMessage = shareMessage + "!";
+        }
 
+        shareMessage = shareMessage + "\n" + shareUrl;
+
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Sharing'
+        });
+        loading.present();
+
+        let handleShareResult = () => {
+            let areaId = this.traipseData.getCurrentAreaId();
+            this.traipseData.logSocialShare(
+                shareType,
+                this.parameters.stopId, 
+                areaId, 
+                this.parameters.tourId,
+                null
+            )
+                .then((status) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' share logged successfully');
+                })
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' share successful but NO API log!',err);
+                });
+        };
+
+
+        console.log('>>> going to share '+shareUrl+' on '+shareType);
+        
+        if(shareType == 'facebook') {
+            this.social.shareViaFacebook(shareMessage, null, null)
+                .then(handleShareResult)
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' answer share error: '+err);
+                });
+        } else if(shareType == 'twitter') {
+            this.social.shareViaTwitter(shareMessage, null, null)
+                .then(handleShareResult)
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' answer share error: '+err);
+                });
+        }
+                
     }
 
     //*****************

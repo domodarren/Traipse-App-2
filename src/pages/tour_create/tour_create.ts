@@ -199,13 +199,22 @@ export class TourCreate {
                             // check categories
                             challenge = this.filterChallengeCats(challenge);
                         } else {
+                            let foundIsPrimary: boolean = false;
+
                             for(let chal of loc.challenges) {
-                                if(isOpen && chal.interior && chal.primary) {
+                                if(chal.tour_id || chal.tour_id == 0) {
+                                    //this is a tour specific challenge and must be skipped
+                                    continue;
+                                }
+
+                                //if foundIsPrimary already set, we already found a non-interior primary
+                                //challenge, which we should keep
+                                if(isOpen && chal.interior && !foundIsPrimary) {
                                     challenge = this.filterChallengeCats(chal);
                                     //IFF we didn't get null back, it passed category filters and 
-                                    //we stop; otherwise keep going
-                                    if(challenge != null) {
-                                        break;
+                                    //we check if we need to keep it as a primary as well
+                                    if(challenge != null && challenge.primary) {
+                                        foundIsPrimary = true;
                                     }
                                 }
                                 if(!isOpen && chal.interior) {
@@ -216,12 +225,14 @@ export class TourCreate {
                                     // must be the right one (if categories also match...)
                                     challenge = this.filterChallengeCats(chal);
                                     if(challenge != null) {
-                                        break;
+                                        foundIsPrimary = true;
                                     }
                                 } else {
                                     // store this for now, but we'll also loop through again
                                     // and it might get replaced by a primary challenge
-                                    challenge = this.filterChallengeCats(chal);
+                                    if(!foundIsPrimary) {
+                                        challenge = this.filterChallengeCats(chal);
+                                    }
                                 }
                             }
                         }

@@ -184,6 +184,7 @@ export class StopDetailPage {
 
     doChallenge() {
         let challengeDataCopy = this.getCorrectUnansweredChallenge();
+
         this.navCtrl.push(this.challengePage, {
             challengeData: challengeDataCopy,
             completedImage: (this.stop.completed_image && (this.stop.completed_image.indexOf('missing.png') == -1)) ? this.stop.completed_image : null,
@@ -227,13 +228,21 @@ export class StopDetailPage {
         let doneList = this.traipseData.getSolvedChallenges();
         let outChal: any = null;
         let foundIsPrimary: boolean = false;
+        let foundIsOnTour: boolean = false;
         let isOpen = this.utils.isStopOpen(this.stop);
 
         for(let c of this.stop.challenges) {
-            // is this a tour-specific challenge? takes precedence over all other factors
+            // is this a tour-specific challenge? 
             if(this.isOnTour && this.tourId == c.tour_id) {
                 outChal = this.cloneData(c);
-                break;
+                foundIsOnTour = true;
+                if(isOpen && c.interior) {
+                    break; // actually done - this is the most specific option we can get
+                } 
+            }
+
+            if(foundIsOnTour) { 
+                continue; //skip everything below, but keep searching for a different tour-specific challenge
             }
 
             // if this is a tour-specific challenge for another tour, skip it
@@ -271,15 +280,26 @@ export class StopDetailPage {
         let doneList = this.traipseData.getSolvedChallenges();
         let outChal: any = null;
         let foundIsPrimary: boolean = false;
+        let foundIsOnTour: boolean = false;
 
         for(let c of this.stop.challenges) {
             // is this a tour-specific challenge? takes precedence over all other factors
             if(this.isOnTour && this.tourId == c.tour_id) {
+                foundIsOnTour = true;
                 if(doneList.indexOf(c.id) != -1) { 
                     outChal = this.cloneData(c);
+                    break; //really done, because one of the tour-specific challenges is answered
+                } else {
+                    if(outChal != null && this.tourId != outChal.tour_id) {
+                        outChal = null; //clear this out so we don't accidentally return a non-tour challenge
+                    }
                 }
-                // always break regardless, b/c any other challenge isn't allowed to count in this case
-                break;
+            }
+
+            if(foundIsOnTour) { 
+                continue; //skip everything below, but keep searching for a different tour-specific challenge -
+                          //will prevent us from filling in an answered challenge if none of the answered ones are 
+                          //tour specific
             }
 
             // if this is a tour-specific challenge for another tour, skip it
@@ -351,30 +371,41 @@ export class StopDetailPage {
         });
         loading.present();
 
-        console.log('>>> going to share '+shareUrl+' on '+shareType);
-        this.social.shareVia(this.utils.getSharingAppName(shareType), shareMessage, null, null)
-            .then(() => {
-                loading.dismiss();
-                let areaId = this.traipseData.getCurrentAreaId();
+        let handleShareResult = () => {
+            let areaId = this.traipseData.getCurrentAreaId();
+            this.traipseData.logSocialShare(
+                shareType,
+                this.stopId, 
+                areaId, 
+                null,
+                null
+            )
+                .then((status) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' stop_detail share logged successfully');
+                })
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' stop_detail share successful but NO API log!',err);
+                });
+        };
 
-                this.traipseData.logSocialShare(
-                    shareType,
-                    this.stopId, 
-                    areaId, 
-                    null,
-                    null
-                )
-                    .then((status) => {
-                        console.log('>>> '+shareType+' stop_detail share logged successfully');
-                    })
-                    .catch((err) => {
-                        console.log('>>> '+shareType+' stop_detail share successful but NO API log!',err);
-                    });
-            })
-            .catch((err) => {
-                loading.dismiss();
-                console.log('>>> '+shareType+' stop_detail share error: '+err);
-            });
+        console.log('>>> going to share '+shareUrl+' on '+shareType);
+        if(shareType == 'facebook') {
+            this.social.shareViaFacebook(shareMessage, null, null)
+                .then(handleShareResult)
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' stop_detail share error: '+err);
+                });
+        } else if(shareType == 'twitter') {
+            this.social.shareViaTwitter(shareMessage, null, null)
+                .then(handleShareResult)
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' stop_detail share error: '+err);
+                });
+        }
     }
 
     private enumerateTours(loc): Object {
@@ -403,8 +434,9 @@ export class StopDetailPage {
             // nothing to do yet
             return;
         }
-        if(!(this.stop.challenges && this.stop.challenges.length > 0)) {
-            // no challenges here, so don't bother with the rest
+
+        if(this.getCorrectUnansweredChallenge() == null && this.getCorrectAnsweredChallenge() == null) {
+            // no (relevant) challenges here, so don't bother with the rest
             this.showChallengeButton = false;
             return;
         }

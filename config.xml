@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="210090" id="co.traipse.appstaging" ios-CFBundleVersion="9" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="210140" id="co.traipse.appstaging" ios-CFBundleVersion="14" version="2.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Traipse Staging</name>
     <description>
         Explore the area through fun guided tours.
@@ -149,6 +149,7 @@
     <hook src="hooks/setup-firebase.js" type="before_prepare" />
     <hook src="hooks/ios-plist-edits.js" type="after_prepare" />
     <hook src="hooks/android-notification-icons.js" type="after_prepare" />
+    <plugin name="cordova-plugin-ios-disableshaketoedit" spec="^1.0.0" />
     <engine name="android" spec="~6.3.0" />
     <engine name="ios" spec="^4.5.4" />
 </widget>

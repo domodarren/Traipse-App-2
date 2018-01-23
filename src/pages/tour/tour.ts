@@ -464,29 +464,40 @@ export class TourPage {
         });
         loading.present();
 
-        console.log('>>> going to share '+shareUrl+' on '+shareType);
-        this.social.shareVia(this.utils.getSharingAppName(shareType), shareMessage, null, null)
-            .then(() => {
-                loading.dismiss();
+        let handleShareResult = () => {
+            this.traipseData.logSocialShare(
+                shareType,
+                null,
+                null, 
+                this.tourId,
+                null
+            )
+                .then((status) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' tour_detail share logged successfully');
+                })
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' tour_detail share successful but NO API log!',err);
+                });
+        };
 
-                this.traipseData.logSocialShare(
-                    shareType,
-                    null,
-                    null, 
-                    this.tourId,
-                    null
-                )
-                    .then((status) => {
-                        console.log('>>> '+shareType+' tour_detail share logged successfully');
-                    })
-                    .catch((err) => {
-                        console.log('>>> '+shareType+' tour_detail share successful but NO API log!',err);
-                    });
-            })
-            .catch((err) => {
-                loading.dismiss();
-                console.log('>>> '+shareType+' tour_detail share error: '+err);
-            });
+        console.log('>>> going to share '+shareUrl+' on '+shareType);
+        if(shareType == 'facebook') {
+            this.social.shareViaFacebook(shareMessage, null, null)
+                .then(handleShareResult)
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' tour_detail share error: '+err);
+                });
+        } else if(shareType == 'twitter') {
+            this.social.shareViaTwitter(shareMessage, null, null)
+                .then(handleShareResult)
+                .catch((err) => {
+                    loading.dismiss();
+                    console.log('>>> '+shareType+' tour_detail share error: '+err);
+                });
+        }
     }
 
     // preloads the cache with all images from the passed-in location 
