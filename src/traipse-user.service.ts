@@ -76,6 +76,13 @@ export class TraipseUser {
         });
     }
 
+    // syncronous version of isLoggedIn - note, with this version you are NOT guaranteed 
+    // to have the service initialization done, so it shouldn't be called anywhere near
+    // app startup!
+    isLoggedInSync(): boolean {
+        return (this.loggedIn===true);
+    }
+
     // returns a TraipseSearchParams object with standard params needed by authenticated functions
     getAuthParams(): Promise<TraipseSearchParams> {
         return new Promise((resolve,reject) => {

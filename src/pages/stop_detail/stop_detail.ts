@@ -158,9 +158,7 @@ export class StopDetailPage {
         // has this challenge been done?
         this.challengeDone = (this.stop.challenges && this.isAnyCorrectChallengeAnswered());
 
-        this.traipseUser.isLoggedIn().then((status) => {
-            this.loggedIn = status;
-        });
+        this.loggedIn = this.traipseUser.isLoggedInSync();
 
         //console.log('navctrl index',this.navCtrl.indexOf(this.navCtrl.getActive()));
     }

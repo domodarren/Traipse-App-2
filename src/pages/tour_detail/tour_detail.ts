@@ -123,9 +123,12 @@ export class TourDetailPage {
     }
 
     ionViewWillEnter() {
+        /*
         this.traipseUser.isLoggedIn().then((status) => {
             this.loggedIn = status;
         });
+         */
+        this.loggedIn = this.traipseUser.isLoggedInSync();
     }
 
     // check out the nice (terrible?) use of Array.map()
