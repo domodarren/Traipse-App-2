@@ -238,11 +238,20 @@ export class StopDetailPage {
         for(let c of this.stop.challenges) {
             // is this a tour-specific challenge? 
             if(this.isOnTour && this.tourId == c.tour_id) {
-                outChal = this.cloneData(c);
                 foundIsOnTour = true;
-                if(isOpen && c.interior) {
-                    break; // actually done - this is the most specific option we can get
-                } 
+
+                if(!isOpen && c.interior) {
+                    // actually can't match, skip this one and hope there's a non-interior 
+                    // tour-specific challenge available
+                    continue;
+                }
+                
+                if(doneList.indexOf(c.id) == -1) {
+                    outChal = this.cloneData(c);
+                    if(isOpen && c.interior) {
+                        break; // actually done - this is the most specific option we can get
+                    } 
+                }
             }
 
             if(foundIsOnTour) { 

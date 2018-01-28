@@ -140,12 +140,12 @@ export class TourPage {
 
     ionViewWillEnter() {
         // show the sponsor countdown page, if relevant
-        if(!this.sponsorShown && this.tour['sponsor_name'] && this.tour['sponsor_image']) {
+        if(!this.sponsorShown && this.tour['sponsor_name'] && this.tour['sponsor_splash_image']) {
             this.sponsorShown = true;
             this.navCtrl.push(CountdownPage, {
                 sponsorName: this.tour['sponsor_name'],
                 sponsorText: this.tour['sponsor_text'],
-                sponsorImage: this.tour['sponsor_image'],
+                sponsorImage: this.tour['sponsor_splash_image'],
                 sponsorUrl: this.tour['sponsor_url']
             });
         }

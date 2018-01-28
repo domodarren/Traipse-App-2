@@ -31,6 +31,8 @@ export class ModalTourCreate {
     showName: boolean = true;
     tourName: string = '';
 
+    minStops: number = 0;
+
 	constructor(
 		private navCtrl: NavController,
 		private params: NavParams,
@@ -50,6 +52,9 @@ export class ModalTourCreate {
         }
 
         this.categories = this.params.get('categories');
+        this.minStops = this.params.get('minStops');
+
+        console.log('stop counts:',this.totalFound,this.minStops);
 
         // this is the user-requested tour length - if shorter than totalFound, 
         // we'll pick a subset of results from locations
@@ -83,6 +88,10 @@ export class ModalTourCreate {
 
 	//*****************
 	save() {
+        if(this.totalFound < this.minStops) {
+            return;
+        }
+
         // get all the checked stops
         let selectedStops = this.locations.filter((elem,idx,array) => {
             return elem.checked;

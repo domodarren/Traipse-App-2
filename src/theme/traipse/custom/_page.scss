@@ -172,14 +172,6 @@ page-countdown {
 
 
     .sponsor {
-        overflow: hidden;
-        
-        margin-top: 12%;
-
-        max: {
-            height: 70%;
-        }
-
     }
 
     .message {
@@ -207,11 +199,28 @@ page-countdown {
         }
     }
 
-    .image {
-        img {
-            width: 100%;
-            height: auto;
+    .sponsor_image {
+		width: 100%;
+		padding-top: 85%;
+
+        margin-top: 30px;
+
+        background: {
+            color: transparent;
+            repeat: no-repeat;
+            position: center;
         }
+    
+        position: relative;
+        left: 0px;
+        right: 0px;
+        top: 0px;
+        bottom: 0px;
+
+        -webkit-background-size: contain;
+        -moz-background-size: contain;
+        -o-background-size: contain;
+        background-size: contain;
     }
 }
 

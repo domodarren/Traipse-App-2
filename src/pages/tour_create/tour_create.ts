@@ -33,6 +33,7 @@ export class TourCreate {
     defaultNumStops: number = 10;
     allowedNumStops: Array<number> = [3,5,10,15,20];
     difficultyRange: Array<number> = [1,2,3,4,5,0];//this is the order they'll show up in the UI
+    minStops: number = 0;
 
     startFromHere: boolean = true;
     startingAddress: string = '';
@@ -98,7 +99,7 @@ export class TourCreate {
         this.allowedNumStops = this.allowedNumStops.filter((elem,idx,array) => {
             return (elem >= area['min_custom_traipse_locations']);
         });
-
+        this.minStops = area['min_custom_traipse_locations'];
     }
 
     //figure out matching stops, then show confirmation/refinement modal 
@@ -118,6 +119,7 @@ export class TourCreate {
                     startingLocation: position, //TODO: address input
                     locations: stops,
                     categories: this.filter.categories,
+                    minStops: this.minStops,
                     tourLength: (this.filter.numberOfStops > 0) ? this.filter.numberOfStops : this.defaultNumStops
                 };
                 if(position['formatted_address']) {
@@ -192,50 +194,28 @@ export class TourCreate {
 
                         // figure out which challenge we should be looking at
                         let challenge: any = null;
-                        if(loc.challenges.length == 1) {
-                            // only one choice...
-                            challenge = loc.challenges[0];
+                        let foundIsPrimary: boolean = false;
 
-                            // check categories
-                            challenge = this.filterChallengeCats(challenge);
-                        } else {
-                            let foundIsPrimary: boolean = false;
+                        for(let chal of loc.challenges) {
+                            if(chal.tour_id || chal.tour_id == 0) {
+                                //this is a tour specific challenge and must be skipped
+                                continue;
+                            }
 
-                            for(let chal of loc.challenges) {
-                                if(chal.tour_id || chal.tour_id == 0) {
-                                    //this is a tour specific challenge and must be skipped
-                                    continue;
+                            if(chal.primary) {
+                                challenge = this.filterChallengeCats(chal);
+                                if(challenge != null) {
+                                    foundIsPrimary = true;
                                 }
-
-                                //if foundIsPrimary already set, we already found a non-interior primary
-                                //challenge, which we should keep
-                                if(isOpen && chal.interior && !foundIsPrimary) {
+                            } else {
+                                // store this for now, but we'll also loop through again
+                                // and it might get replaced by a primary challenge
+                                if(!foundIsPrimary) {
                                     challenge = this.filterChallengeCats(chal);
-                                    //IFF we didn't get null back, it passed category filters and 
-                                    //we check if we need to keep it as a primary as well
-                                    if(challenge != null && challenge.primary) {
-                                        foundIsPrimary = true;
-                                    }
-                                }
-                                if(!isOpen && chal.interior) {
-                                    continue;
-                                }
-                                if(chal.primary) {
-                                    // if we got here, the interior filters didn't skip it so it 
-                                    // must be the right one (if categories also match...)
-                                    challenge = this.filterChallengeCats(chal);
-                                    if(challenge != null) {
-                                        foundIsPrimary = true;
-                                    }
-                                } else {
-                                    // store this for now, but we'll also loop through again
-                                    // and it might get replaced by a primary challenge
-                                    if(!foundIsPrimary) {
-                                        challenge = this.filterChallengeCats(chal);
-                                    }
                                 }
                             }
                         }
+
                         if(challenge == null) {
                             //console.log('PROBLEM finding a working challenge for stop',loc.id,'when trying to make a tour! skipping it...');
                             continue;
