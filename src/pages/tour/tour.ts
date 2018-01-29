@@ -163,9 +163,6 @@ export class TourPage {
             this.myAccuracy = data.coords.accuracy;
         });
 
-        // cache this - might be needed
-        this.traipseData.setCurrentBonusChallenge({completed: this.completedStops, challenge: this.bonusChallenge});
-
         // check for completed bonus challenge
         if(this.traipseData.getSolvedChallenges().indexOf(this.bonusChallenge.id) != -1) {
             this.bonusCompleted = true;
@@ -184,6 +181,10 @@ export class TourPage {
                     this.getStopById(chal.stopId).status = 'completed';
                 }
             }
+
+            // cache this - will be needed 
+            // needs to be done here so that this.completedStops will be right
+            this.traipseData.setCurrentBonusChallenge({completed: this.completedStops, challenge: this.bonusChallenge});
 
             setTimeout(() => {
                 this.utils.calcTourScore(updatedTour, this.traipseData).then((score) => {
