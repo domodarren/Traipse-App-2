@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, LoadingController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, LoadingController, AlertController } from 'ionic-angular';
 import { TraipseUser } from '../../traipse-user.service';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseData } from '../../traipse-data.service';
@@ -37,6 +37,7 @@ export class ModalTourCreate {
 		private navCtrl: NavController,
 		private params: NavParams,
 		private viewCtrl: ViewController,
+		private alertCtrl: AlertController,
 		private loadingCtrl: LoadingController,
         private utils: TraipseUtils,
         private traipseData: TraipseData,
@@ -110,7 +111,7 @@ export class ModalTourCreate {
             name = 'Custom tour of ' + this.utils.friendlyDatestamp();
         }
         
-        let desc = 'Generated on ' + this.utils.friendlyDatestamp(true) + ' at ' + this.utils.friendlyTimestamp();
+        let desc = 'Created on ' + this.utils.friendlyDatestamp(true) + ' at ' + this.utils.friendlyTimestamp();
         this.traipseData.createCustomTraipse(selectedStops, this.categories, name, desc)
             .then((newTour) => {
                 console.log('created custom traipse:',newTour);
@@ -119,6 +120,7 @@ export class ModalTourCreate {
             })
             .catch((err) => {
                 console.log('error creating custom traipse!',err);
+                this.showCreateError();
                 loading.dismiss();
             });
 	}
@@ -136,6 +138,21 @@ export class ModalTourCreate {
         this.navCtrl.push(TourPage, {
             customId: id
         }).then(() => loading.dismiss());
+    }
+
+    // show an error popup
+    showCreateError() {
+        this.alertCtrl.create({
+            title: 'Error creating tour',
+            message: 'There\'s been a problem creating your custom tour. Please repeat your search and try again, or contact info@traipse.co if you continue to have problems.',
+            enableBackdropDismiss: true,
+            cssClass: 'primary',
+            buttons: [{
+                text: 'Ok',
+                cssClass: 'secondary',
+                handler: () => {}
+            }]
+        }).present();
     }
 
 	//*****************

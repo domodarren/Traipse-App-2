@@ -77,13 +77,15 @@ export class HomePage {
                     let name;
                     if(ev.instance.pageName) {
                         name = ev.instance.pageName;
-                    } else {
-                        console.log('warn: no pageName!');
-                        name = ev.component.name;
-                    }
-                    console.log('--->name:',name);
+                        console.log('--->name:',name);
 
-                    this.ga.trackView(name);
+                        this.ga.trackView(name);
+                    } else {
+                        //console.log('warn: no pageName!');
+                        //name = ev.component.name;
+                        // anything that doesn't have a name isn't actually something we want/need to track
+                        // (e.g., loading spinner)
+                    }
                 } 
             }
         });

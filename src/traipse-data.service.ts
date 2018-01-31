@@ -208,6 +208,7 @@ export class TraipseData {
     //credentials are destroyed.
     hasLoggedOut(): Promise<any> {
         return new Promise((resolve,reject) => {
+            this.setOnline(); //clear error state that can be created by bad credentials
             this.isTraipseAdmin = false;
             this.getAreas().then(data => {
                 this.pushCurrentArea();
