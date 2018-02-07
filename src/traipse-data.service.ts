@@ -515,9 +515,15 @@ export class TraipseData {
                         .post(saveUrl, postData, { headers: this.utils.postHeaders() })
                         .subscribe(
                             (data) => {
-                                let out = data.json()['custom_traipse'];
-                                this.customTraipses.push(out);
-                                resolve(this.cloneData(out));
+                                let result = data.json();
+                                console.log(result);
+                                if(!result['success']) {
+                                    reject(result['error']);
+                                } else {
+                                    let out = result['custom_traipse'];
+                                    this.customTraipses.push(out);
+                                    resolve(this.cloneData(out));
+                                }
                             },
                             (err) => {
                                 console.log('error creating custom traipse!',err);

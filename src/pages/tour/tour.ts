@@ -101,7 +101,7 @@ export class TourPage {
         }
 
         if(this.navParams.get('suppressCompleted')) {
-            //this.alreadyFinished = true;
+            this.alreadyFinished = true;
         }
 
         this.fetchTour().then((tour) => {
@@ -201,6 +201,13 @@ export class TourPage {
                 }
             }, 500);
         });
+    }
+
+    ionViewDidLeave() {
+        // make sure the completed page won't pop up again when we return, if we should have already shown it
+        if(this.completedStops == this.stops.length && this.bonusCompleted) {
+            this.alreadyFinished = true;
+        }
     }
 
     showCompleted() {

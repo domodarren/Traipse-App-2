@@ -54,7 +54,7 @@
     "ajv": "^5.5.2",
     "cordova": "^8.0.0",
     "cordova-android": "~6.3.0",
-    "cordova-ios": "^4.5.4",
+    "cordova-ios": "4.5.4",
     "cordova-plugin-android-permissions": "^1.0.0",
     "cordova-plugin-app-event": "^1.2.1",
     "cordova-plugin-app-version": "^0.1.9",
