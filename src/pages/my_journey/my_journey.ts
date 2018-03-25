@@ -4,6 +4,7 @@ import { TraipseData } from '../../traipse-data.service';
 import { TraipseUtils } from '../../traipse-utils.service';
 import { TraipseUser } from '../../traipse-user.service';
 import { TourDetailPage } from '../tour_detail/tour_detail';
+import { TourPage } from '../tour/tour';
 import { AccountPage } from '../account/account';
 
 declare var window: any;
@@ -24,6 +25,7 @@ export class MyJourney {
     initialLoading: any = null;
     //areaLoading: any = null;
     tourDetailPage: any;
+    tourPage: any;
     accountPage: any;
 
     loggedIn: boolean = false;
@@ -43,6 +45,7 @@ export class MyJourney {
         window.pushArea = this.traipseData.pushCurrentArea;
 
         this.tourClass = 'secondary';
+        this.tourPage = TourPage;
 
         if(this.traipseData.getSlideshowSeen()) {
             this.initialLoading = this.loadingCtrl.create({
@@ -86,7 +89,10 @@ export class MyJourney {
                     }));
                 }
 
-                Promise.all(pArr).then(() => tourLoading.dismiss()).catch((e) => tourLoading.dismiss());
+                Promise.all(pArr).then(() => {
+                    tourLoading.dismiss();
+                    this.checkForInProgressTour();
+                }).catch((e) => tourLoading.dismiss());
             });
         });
     }
@@ -155,6 +161,20 @@ export class MyJourney {
         });
     }
 
+    checkForInProgressTour() {
+        let progressData = this.traipseData.getCurrentTour();
+
+        // three hours ago in ms
+        let ageThreshold = (new Date().getTime())-(3*60*60*1000);
+
+        if(progressData['tourId'] !== null && progressData['timestamp'] > ageThreshold) {
+            this.openTourDirectly(progressData);
+        } else {
+            // remove any in-progress tour data - either there's nothing valid here or it's expired 
+            this.traipseData.clearCurrentTour();
+        }
+    }
+
     private updateCustomTours() {
         console.log('in updateCustomTours');
 
@@ -195,6 +215,23 @@ export class MyJourney {
         console.log('myJourney going to run tabVisibleUpdates');
         //...actually just run ionViewWillEnter in this case, that's really all we need
         this.ionViewWillEnter();
+    }
+
+    openTourDirectly(progressData: Object) {
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Loading tour'
+        });
+        
+        let data = {
+        };
+        if(progressData['custom']) {
+            data['customId'] = progressData['tourId'];
+        } else {
+            data['id'] = progressData['tourId'];
+        }
+
+        this.navCtrl.parent.parent.push(this.tourPage, data).then(() => loading.dismiss());
     }
 
     viewTourDetails(item: Object) {

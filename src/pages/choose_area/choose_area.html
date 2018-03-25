@@ -37,15 +37,15 @@
 
 	<ion-list class="area_list primary">
         <ng-template ngFor let-item [ngForOf]="areas">
-            <button padding-horizontal ion-item *ngIf="item.num_tours > 0" (click)="chooseArea(item)" [ngClass]="item.num_tours == 0 ? 'no_tours' : ''">
+            <button padding-horizontal ion-item *ngIf="item.num_active_tours > 0" (click)="chooseArea(item)" [ngClass]="item.num_active_tours == 0 ? 'no_tours' : ''">
 			<ion-label class="no_tours">
-				<ion-badge circle *ngIf="item.num_tours" item-start color="secondary">{{item.num_tours}}</ion-badge>
+				<ion-badge circle *ngIf="item.num_active_tours" item-start color="secondary">{{item.num_active_tours}}</ion-badge>
 
 				<div class="info">
 					<div class="label">{{item.name}}</div>
 
-					<div class="sub_label" *ngIf="item.num_tours">{{item.num_tours}} Tour{{item.num_tours == 1 ? '' : 's'}}</div>
-					<div class="sub_label" *ngIf="!item.num_tours">-</div>
+					<div class="sub_label" *ngIf="item.num_active_tours">{{item.num_active_tours}} Tour{{item.num_active_tours == 1 ? '' : 's'}}</div>
+					<div class="sub_label" *ngIf="!item.num_active_tours">-</div>
 				</div>
 			</ion-label>
 		</button>

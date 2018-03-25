@@ -133,6 +133,32 @@ export class TraipseData {
         localStorage.setItem('slideshow_seen', state);
     }
 
+    getCurrentTour(): Object {
+        let id = localStorage.getItem('activeTour');
+        let ts = localStorage.getItem('activeTourTs');
+        let custom = localStorage.getItem('activeTourCustom');
+        if(id!==null) id = parseInt(id);
+        if(ts!==null) ts = parseInt(ts);
+        if(custom!==null) custom = (custom=="true"); //cast to boolean
+        return {
+            tourId: id,
+            timestamp: ts,
+            custom: custom
+        };
+    }
+
+    setCurrentTour(tourId: number, timestamp: number, custom: boolean) {
+        localStorage.setItem('activeTour', tourId);
+        localStorage.setItem('activeTourTs', timestamp);
+        localStorage.setItem('activeTourCustom', custom);
+    }
+
+    clearCurrentTour(): void {
+        localStorage.removeItem('activeTour');
+        localStorage.removeItem('activeTourTs');
+        localStorage.removeItem('activeTourCustom');
+    }
+
     // completedTours manipulation
     getCompletedTours(): Array<number> {
         return this.cloneData(this.completedTours);
@@ -215,6 +241,10 @@ export class TraipseData {
                 resolve();
             });
         });
+    }
+
+    isAdmin(): boolean {
+        return this.isTraipseAdmin;
     }
 
     // pokes the observable so listers re-load their area data

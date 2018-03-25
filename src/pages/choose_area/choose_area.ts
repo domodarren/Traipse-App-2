@@ -45,6 +45,18 @@ export class ChooseAreaPage {
     ionViewDidLoad() {
         this.traipseData.getAreas().then(data => {
             this.allAreas = data['all'];
+            
+            // fix up counts based on admin status
+            for(let area of this.allAreas) {
+                console.log(area);
+                if(this.traipseData.isAdmin()) {
+                    area.num_active_tours = area.num_tours;
+                }
+                if(typeof area.num_active_tours == 'undefined') {
+                    area.num_active_tours = area.num_tours;
+                }
+            }
+
             // copy master area list in
             this.areas = this.filterAreas(null);
             console.log(this.areas);

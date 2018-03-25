@@ -5,14 +5,14 @@
         </button>
 
         <ion-buttons end>
-            <button ion-button icon-only>
+            <button ion-button icon-only (click)="chooseArea()">
                 <ion-icon name="traipse-logo" *ngIf="!traipseData.getOfflineStatus()" color="text"></ion-icon>
                 <ion-icon name="traipse-logo" *ngIf="traipseData.getOfflineStatus()" color="dark"></ion-icon>
             </button>
         </ion-buttons>
 
         <div #area_selector class="area_selector_button">
-            <div class="label">Traipsing around in</div>
+            <div class="label" (click)="chooseArea()">Traipsing around in</div>
             <div #current_area class="current_area" (click)="chooseArea()">
                 <div>
                     <ion-icon ios="md-arrow-dropdown" md="md-arrow-dropdown" color="primary_light"></ion-icon>

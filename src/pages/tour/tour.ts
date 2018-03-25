@@ -167,6 +167,9 @@ export class TourPage {
         if(this.traipseData.getSolvedChallenges().indexOf(this.bonusChallenge.id) != -1) {
             this.bonusCompleted = true;
         }
+
+        // save "I'm in a tour" thing in local storage
+        this.traipseData.setCurrentTour(this.tourId, new Date().getTime(), this.isCustomTour);
     }
 
     ionViewDidEnter() {
@@ -192,6 +195,9 @@ export class TourPage {
 
                     if(this.completedStops == this.stops.length && this.bonusCompleted && !this.alreadyFinished) {
                         this.showCompleted();
+                        // if we're completed, remove the data that would make the user auto re-enter this 
+                        // tour after app restart (even if they didn't explicitly leave the tour)
+                        this.traipseData.clearCurrentTour();
                     }
                 });
 
@@ -236,6 +242,7 @@ export class TourPage {
     confirmClose() {
         if(this.completedStops == this.stops.length && this.bonusCompleted) {
             // tour is finished, so actually just close immediately
+            this.traipseData.clearCurrentTour();
             this.navCtrl.pop();
             if(!this.alreadyFinished) { 
                 setTimeout(() => { //get this off the main thread so the page will close...
@@ -250,6 +257,7 @@ export class TourPage {
                 text: 'Yes',
                 cssClass: 'secondary',
                 handler: () => {
+                    this.traipseData.clearCurrentTour();
                     this.navCtrl.pop();
                     setTimeout(() => { //get this off the main thread so the page will close...
                         this.traipseData.sendTabMessage('reloadTourData');
@@ -404,13 +412,23 @@ export class TourPage {
     }
 
     viewStopDetails(idx) {
-        this.navCtrl.push(StopDetailPage, {
-            stopId: this.stops[idx]['id'],
-            tourId: this.tourId,
-            stopNumber: idx,
-            tourName: this.tour.name_clean,
-            fromTourDetail: false
+        let loading = this.loadingCtrl.create({
+            spinner: 'dots',
+            content: 'Loading'
         });
+        loading.present()
+            .then(() => {
+                this.navCtrl.push(StopDetailPage, {
+                    stopId: this.stops[idx]['id'],
+                    tourId: this.tourId,
+                    stopNumber: idx,
+                    tourName: this.tour.name_clean,
+                    fromTourDetail: false
+                });
+            })
+            .then(() => {
+                loading.dismiss();
+            });
     }
     
     populateStops() {
