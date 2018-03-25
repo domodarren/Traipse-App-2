@@ -9,7 +9,8 @@
 	<ion-list class="stops_list" margin-top *ngIf="locations.length > 0">
         <ng-template ngFor let-loc [ngForOf]="locations">
 		    <div ion-item *ngIf="loc.selected" (click)="toggleStop(loc)" [ngClass]="loc.checked == true ? 'checked' : ''">
-			    <ion-icon name="traipse-checkmark" color="text" *ngIf="loc.checked == true"></ion-icon>
+			    <ion-icon name="traipse-checkmark-box" color="text" *ngIf="loc.checked == true"></ion-icon>
+			    <ion-icon name="traipse-empty-box" color="text" *ngIf="loc.checked != true"></ion-icon>
 			    <div class="info">{{loc.name}}</div>
 		    </div>
         </ng-template>

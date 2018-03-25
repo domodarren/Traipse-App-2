@@ -349,15 +349,18 @@ export class StopDetailPage {
             return Promise.resolve(outUrl);
         } else if(this.platform.is('ios')) {
             let gMapsScheme = 'comgooglemaps-x-callback://';
+            // pre-set this to the default URL to use if google maps isn't available
+            let outUrl = 'maps:daddr=' + this.stop.lat.toString() + ',' + this.stop.lng.toString();
 
             return this.appAvail.check(gMapsScheme).then((avail) => {
                 if(avail) {
                     outUrl = gMapsScheme + '?daddr=' + this.stop.lat.toString() + ',' + this.stop.lng.toString() + '&directionsmode=walking&x-source=Traipse&x-success=go-traipse://?resume=1';
-                } else {
-                    outUrl = 'maps:daddr=' + this.stop.lat.toString() + ',' + this.stop.lng.toString();
-                }
+                } 
 
-                return outUrl;
+                return Promise.resolve(outUrl);
+            }).catch((err) => {
+                console.log('error on gmaps url check:',err);
+                return Promise.resolve(outUrl);
             });
         }
     }

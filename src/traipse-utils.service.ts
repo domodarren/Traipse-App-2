@@ -468,7 +468,7 @@ export class TraipseUtils {
     isStopOpen(loc: any, requestedTime: Date = null) {
         // first make sure availability data exists...if it doesn't, assumed to always be available
         if(!loc.availability || loc.availability.length == 0) {
-            console.log('decided that',loc,'is available on initial check');
+            //console.log('decided that',loc,'is available on initial check');
             return true;
         }
 
@@ -491,17 +491,17 @@ export class TraipseUtils {
 
                 if(startHr <= hour) {
                     if(endHr > hour) {
-                        console.log('decided that',loc,'is available due to matched hours');
+                        //console.log('decided that',loc,'is available due to matched hours');
                         return true;
                     } else if(endHr == hour && (startMin <= min && endMin > min)) {
-                        console.log('decided that',loc,'is available due to matched mins');
+                        //console.log('decided that',loc,'is available due to matched mins');
                         return true;
                     }
                 } 
             }
         }
 
-        console.log('decided that',loc,'is NOT available');
+        //console.log('decided that',loc,'is NOT available');
         return false;
     }
 

@@ -145,6 +145,22 @@ ion-icon {
 		}
 	}
 
+	&[class*="traipse-checkmark-box"] {
+		$url: url-encode($svg_traipse_checkmark_box);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
+	&[class*="traipse-empty-box"] {
+		$url: url-encode($svg_traipse_empty_box);
+
+		mask: {
+			image: url("data:image/svg+xml;charset=utf-8,#{$url}");
+		}
+	}
+
 	&[class*="traipse-close"] {
 		$url: url-encode($svg_traipse_close);
 
