@@ -1,0 +1,14 @@
+configurations.all {
+    resolutionStrategy {
+        force 'com.android.support:support-v4:25.+'
+        force 'com.android.support:appcompat-v7:25.+'
+        force 'com.google.firebase:firebase-crash:11.+'
+        force 'com.google.firebase:firebase-core:11.+'
+        force 'com.google.firebase:firebase-messaging:11.+'
+        force 'com.google.firebase:firebase-config:11.+'
+        force 'com.google.android.gms:play-services-basement:11.+'
+        force 'com.google.android.gms:play-services-analytics:11.+'
+        force 'com.google.android.gms:play-services-auth:11.+'
+        force 'com.google.android.gms:play-services-identity:11.+'
+    }
+}

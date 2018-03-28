@@ -39,4 +39,7 @@ module.exports = function(ctx) {
             }
         } 
     }
+
+    // also copy in this file that fixes a gradle issue - should probably make this a separate hook 
+    fs.copyFileSync(ctx.opts.projectRoot + '/build-extras.gradle', ctx.opts.projectRoot + '/platforms/android/build-extras.gradle');
 }

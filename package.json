@@ -70,7 +70,7 @@
     "cordova-plugin-file": "^4.3.3",
     "cordova-plugin-file-transfer": "^1.7.0",
     "cordova-plugin-firebase": "^0.1.24",
-    "cordova-plugin-geolocation": "^2.4.3",
+    "cordova-plugin-geolocation": "^4.0.1",
     "cordova-plugin-globalization": "^1.0.9",
     "cordova-plugin-google-analytics": "^1.8.3",
     "cordova-plugin-googleplus": "^5.2.1",
@@ -134,9 +134,6 @@
       },
       "cordova-plugin-file": {},
       "cordova-plugin-file-transfer": {},
-      "cordova-plugin-geolocation": {
-        "GEOLOCATION_USAGE_DESCRIPTION": " "
-      },
       "cordova-plugin-googleplus": {
         "REVERSED_CLIENT_ID": "com.googleusercontent.apps.706265412352-0q438sem4rfvjl097do99ma6d4au7c9b"
       },
@@ -178,7 +175,8 @@
       "cordova-plugin-statusbar": {},
       "cordova-plugin-compat": {},
       "cordova-plugin-firebase": {},
-      "cordova-plugin-ios-disableshaketoedit": {}
+      "cordova-plugin-ios-disableshaketoedit": {},
+      "cordova-plugin-geolocation": {}
     },
     "platforms": [
       "android",
