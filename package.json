@@ -42,7 +42,7 @@
     "@ionic-native/google-analytics": "^4.5.2",
     "@ionic-native/google-plus": "^4.5.2",
     "@ionic-native/in-app-browser": "^4.5.2",
-    "@ionic-native/local-notifications": "^4.5.2",
+    "@ionic-native/local-notifications": "^4.20.0",
     "@ionic-native/network": "^4.5.2",
     "@ionic-native/social-sharing": "^4.5.2",
     "@ionic-native/splash-screen": "^4.5.2",
@@ -97,7 +97,7 @@
     "ng2-haversine": "^0.1.1",
     "ng2-youtube-player-mini": "^2.2.4",
     "ngc": "^1.0.0",
-    "rxjs": "5.4.0",
+    "rxjs": "^5.5.12",
     "sw-toolbox": "3.6.0",
     "zone.js": "0.8.12"
   },
@@ -115,7 +115,7 @@
     "localforage": "^1.5.6",
     "lodash": "^4.17.4",
     "node-sass": "^4.7.2",
-    "typescript": "2.3.4",
+    "typescript": "^2.9.2",
     "webpack": "^3.10.0"
   },
   "config": {

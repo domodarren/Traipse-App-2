@@ -90,12 +90,13 @@ export class MyApp {
                     });
     
                 // local notifications setup
-                this.localNotifications.on('trigger', (data) => {
+                /*this.localNotifications.on('trigger', (data) => {
                     this.processNotification(data, this.seenNotifications);
                 });
                 this.localNotifications.on('click', (data) => {
                     this.processNotification(data, this.seenNotifications);
                 });
+                */
     
                 // check for launch data (for cold start)
                 if(window.cordova && window.cordova.plugins.notification.local.launchDetails) {

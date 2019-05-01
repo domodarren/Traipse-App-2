@@ -1423,7 +1423,8 @@ export class TraipseData {
             let path = this.findAreaPath(id);
 
             if(path === null) {
-                return Promise.reject('no_such_area');
+            //return Promise.reject('no_such_area');
+            return null;
             }
 
             let blobUrl = this.env.apiEndpoint + path;

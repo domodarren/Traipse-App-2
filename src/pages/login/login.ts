@@ -29,6 +29,8 @@ export class Login {
 
     termsPage: any;
 
+    allowSocialLogin: boolean = false;
+
     constructor(
         @Inject(EnvVariables) public env,
         private navCtrl: NavController,

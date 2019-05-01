@@ -1,0 +1,18 @@
+
+    <plugin name="cordova-plugin-facebook4" spec="*">
+        <variable name="APP_ID" value="295114874186367" />
+        <variable name="APP_NAME" value="Traipse" />
+    </plugin>
+
+
+    <plugin name="cordova-plugin-googleplus" spec="*">
+        <variable name="REVERSED_CLIENT_ID" value="com.googleusercontent.apps.706265412352-0q438sem4rfvjl097do99ma6d4au7c9b" />
+    </plugin>
+
+
+    <plugin name="ionic-plugin-deeplinks" spec="~1.0.15">
+        <variable name="URL_SCHEME" value="traipse" />
+        <variable name="DEEPLINK_SCHEME" value="https" />
+        <variable name="DEEPLINK_HOST" value="traipse.co" />
+        <variable name="ANDROID_PATH_PREFIX" value="/" />
+    </plugin>
