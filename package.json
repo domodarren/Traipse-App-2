@@ -102,19 +102,19 @@
     "zone.js": "0.8.12"
   },
   "devDependencies": {
-    "@angular/cli": "^1.6.5",
-    "@ionic/app-scripts": "^2.0.2",
+    "@angular/cli": "^1.7.4",
+    "@ionic/app-scripts": "^3.2.3",
     "@types/localforage": "0.0.34",
     "@types/node": "^8.5.9",
     "fs-extra": "^5.0.0",
     "gulp": "^3.9.1",
     "gulp-clean-css": "^3.9.2",
     "gulp-rename": "^1.2.2",
-    "gulp-sass": "^3.1.0",
+    "gulp-sass": "^4.0.2",
     "ionic": "^3.19.1",
     "localforage": "^1.5.6",
     "lodash": "^4.17.4",
-    "node-sass": "^4.7.2",
+    "node-sass": "^4.12.0",
     "typescript": "2.3.4",
     "webpack": "^3.10.0"
   },
