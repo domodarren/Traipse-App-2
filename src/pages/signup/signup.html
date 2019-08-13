@@ -1,71 +1,135 @@
 <ion-content id="signupForm" padding class="dark">
-	<p margin-bottom class="light normal_case" *ngIf="!loggedIn">By registering, you agree to our Terms of Use and Privacy Policy.</p>
-    <h5 no-margin padding class="light normal_case" *ngIf="errorState">{{errorState}}</h5>
+	<p margin-bottom class="light normal_case" *ngIf="!loggedIn">
+		By registering, you agree to our Terms of Use and Privacy Policy.
+	</p>
+	<h5 no-margin padding class="light normal_case" *ngIf="errorState">
+		{{ errorState }}
+	</h5>
 	<ion-list no-margin class="plain">
-        <span *ngIf="!loggedIn">
-            <ion-item>
-                <ion-grid class="split_buttons">
-				    <ion-row>
-					    <ion-col col-12>
-						    <h5 margin-top text-center class="normal_case">You can register using</h5>
-					    </ion-col>
-				    </ion-row>
-				    <ion-row>
-					    <ion-col col-6>
-						    <h5>
-							    <button ion-button full color="facebook" (click)="registerFacebook()"><ion-icon name="traipse-facebook" icon-large></ion-icon> Facebook</button>
-						    </h5>
-					    </ion-col>
-					    <ion-col col-6>
+		<span *ngIf="!loggedIn">
+			<ion-item>
+				<ion-grid class="split_buttons">
+					<ion-row>
+						<ion-col col-12>
+							<h5 margin-top text-center class="normal_case">
+								You can register using
+							</h5>
+						</ion-col>
+					</ion-row>
+					<ion-row>
+						<ion-col col-6>
+							<h5>
+								<button
+									ion-button
+									full
+									color="facebook"
+									(click)="registerFacebook()"
+								>
+									<ion-icon
+										name="traipse-facebook"
+										icon-large
+									></ion-icon>
+									Facebook
+								</button>
+							</h5>
+						</ion-col>
+						<!-- <ion-col col-6>
 						    <h5>
 							    <button ion-button full color="selected" (click)="registerGoogle()"><ion-icon name="traipse-google" icon-large></ion-icon> Google</button>
 						    </h5>
-					    </ion-col>
-				    </ion-row>
-			    </ion-grid>
-            </ion-item>
+					    </ion-col> -->
+					</ion-row>
+				</ion-grid>
+			</ion-item>
 
-            <ion-item>
-		        <h5 margin-top text-center class="normal_case">Or sign up below</h5>
-            </ion-item>
+			<ion-item>
+				<h5 margin-top text-center class="normal_case">
+					Or sign up below
+				</h5>
+			</ion-item>
 
-		    <ion-item>
-			    <ion-input type="text" placeholder="Name" [(ngModel)]="formData.name"></ion-input>
-		    </ion-item>
-    
-		    <ion-item margin-top>
-			    <ion-input type="email" placeholder="Email" [(ngModel)]="formData.email"></ion-input>
-		    </ion-item>
-    
-		    <ion-item margin-top>
-			    <ion-input type="password" placeholder="Password" [(ngModel)]="formData.password"></ion-input>
-		    </ion-item>
-    
-		    <ion-item margin-top>
-			    <ion-input type="password" placeholder="Confirm Password" [(ngModel)]="formData.password2"></ion-input>
-		    </ion-item>
-    
-            <ion-item margin-top text-center>
-                Already have an account? <a href="#" (click)="switchToLogin()">Log in!</a>
-            </ion-item>
+			<ion-item>
+				<ion-input
+					type="text"
+					placeholder="Name"
+					[(ngModel)]="formData.name"
+				></ion-input>
+			</ion-item>
 
-		    <ion-item>
-			    <button ion-button full padding color="primary" (click)="register()">Register</button>
-    
-		    </ion-item>
-        </span>
-        <span *ngIf="loggedIn">
-            <p no-margin class="light normal_case">Logged in as <span [innerHTML]="traipseUser.getEmail()"></span></p>
-		    <ion-item>
-			    <button ion-button full padding color="primary" (click)="logout()">Logout</button>
-            </ion-item>
-        </span>
+			<ion-item margin-top>
+				<ion-input
+					type="email"
+					placeholder="Email"
+					[(ngModel)]="formData.email"
+				></ion-input>
+			</ion-item>
+
+			<ion-item margin-top>
+				<ion-input
+					type="password"
+					placeholder="Password"
+					[(ngModel)]="formData.password"
+				></ion-input>
+			</ion-item>
+
+			<ion-item margin-top>
+				<ion-input
+					type="password"
+					placeholder="Confirm Password"
+					[(ngModel)]="formData.password2"
+				></ion-input>
+			</ion-item>
+
+			<ion-item margin-top text-center>
+				Already have an account?
+				<a href="#" (click)="switchToLogin()">Log in!</a>
+			</ion-item>
+
+			<ion-item>
+				<button
+					ion-button
+					full
+					padding
+					color="primary"
+					(click)="register()"
+				>
+					Register
+				</button>
+			</ion-item>
+		</span>
+		<span *ngIf="loggedIn">
+			<p no-margin class="light normal_case">
+				Logged in as <span [innerHTML]="traipseUser.getEmail()"></span>
+			</p>
+			<ion-item>
+				<button
+					ion-button
+					full
+					padding
+					color="primary"
+					(click)="logout()"
+				>
+					Logout
+				</button>
+			</ion-item>
+		</span>
 
 		<div margin-top>
-			<button ion-button no-margin full clear (click)="viewTermsOfUse()">Terms of Use</button>
-			<button ion-button no-margin full clear (click)="viewPrivacyPolicy()">Privacy Policy</button>
-			<button ion-button no-margin full clear (click)="viewFAQ()">Frequently Asked Questions</button>
+			<button ion-button no-margin full clear (click)="viewTermsOfUse()">
+				Terms of Use
+			</button>
+			<button
+				ion-button
+				no-margin
+				full
+				clear
+				(click)="viewPrivacyPolicy()"
+			>
+				Privacy Policy
+			</button>
+			<button ion-button no-margin full clear (click)="viewFAQ()">
+				Frequently Asked Questions
+			</button>
 		</div>
 	</ion-list>
 </ion-content>
-
