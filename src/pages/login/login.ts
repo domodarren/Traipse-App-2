@@ -153,57 +153,78 @@ export class Login {
 	}
 
 	loginGoogle() {
+        window.console.log = (...args) => {
+            window.alert(args.map(a => {
+                if (typeof a === 'object') {
+                    return JSON.stringify(a);
+                } else {
+                    return a.toString();
+                }
+            }).join(' / '));
+        }
+
         let loading = this.loadingCtrl.create({
             spinner: 'dots',
             content: 'Logging in'
         });
         loading.present();
 
-        this.gPlus
-            .login({
-                webClientId: this.env.googleWebClientId,
-                offline: true
-            })
-            .then(res => {
-                console.log('google login intermediate result',res);
-                this.traipseUser
-                    .googleLogin(res)
-                    .then(email => {
-                        console.log(email,'google logged in successfully');
-                        this.errorState = '';
-        
-                        this.loggedIn = true;
-        
-                        this.traipseData.loginData().then(() => {
-                            this.traipseData
-                                .loadData()
-                                .then(() => {
-                                    console.log('player data load');
-                                    loading.dismiss();
-                                    this.closeTimeout();
-                                })
-                                .catch((e) => {
-                                    console.log('data load failed',e);
-                                    loading.dismiss();
-                                    this.closeTimeout();
-                                });
-                        });
+        console.log('this.env.googleWebClientId: ' + this.env.googleWebClientId);
+        window['plugins'].googleplus.login({webClientId: this.env.googleWebClientId,
+            offline: true
+        }, () => window.alert('success'), err => window.alert('failure ' + err.message));
+        console.log('issued call to window.plugins.googlePlusLogin');
 
-                    })
-                    .catch(err => {
-                        console.log('google login failure',err);
-                        this.errorState = 'Google login failed';
-                        this.content.scrollToTop();
-                        loading.dismiss();
-                    });
+        // try {
+        //     this.gPlus
+        //         .login({
+        //             webClientId: this.env.googleWebClientId,
+        //             offline: true
+        //         })
+        //         .then(res => {
+        //             console.log('google login intermediate result',res);
+        //             this.traipseUser
+        //                 .googleLogin(res)
+        //                 .then(email => {
+        //                     console.log(email,'google logged in successfully');
+        //                     this.errorState = '';
+            
+        //                     this.loggedIn = true;
+            
+        //                     this.traipseData.loginData().then(() => {
+        //                         this.traipseData
+        //                             .loadData()
+        //                             .then(() => {
+        //                                 console.log('player data load');
+        //                                 loading.dismiss();
+        //                                 this.closeTimeout();
+        //                             })
+        //                             .catch((e) => {
+        //                                 console.log('data load failed',e);
+        //                                 loading.dismiss();
+        //                                 this.closeTimeout();
+        //                             });
+        //                     });
 
-            })
-            .catch(e => {
-                console.log('google login network error',e)
-                this.errorState = 'Google login failed';
-                this.content.scrollToTop();
-                loading.dismiss();
-            });
+        //                 })
+        //                 .catch(err => {
+        //                     console.log('google login failure',err);
+        //                     this.errorState = 'Google login failed';
+        //                     this.content.scrollToTop();
+        //                     loading.dismiss();
+        //                 });
+
+        //         })
+        //         .catch(e => {
+        //             alert('google login network error ' + e.message);
+        //             console.log('google login network error',e)
+        //             this.errorState = 'Google login failed';
+        //             this.content.scrollToTop();
+        //             loading.dismiss();
+        //         });
+        // } catch (err) {
+        //     alert('failed ' + err.message);
+        // }
 	}
 
     logout(force: boolean = false) {
