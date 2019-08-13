@@ -292,7 +292,7 @@ export class TraipseUser {
             let resetUrl = this.apiBase + '/reset_password';
 
             let params = new TraipseSearchParams();
-            params.set('email', this.email);
+            params.set('email', email);
 
             let headers = new Headers();
             headers.append('Content-Type', 'application/x-www-form-urlencoded');
