@@ -61,6 +61,7 @@
     "cordova-plugin-apprate": "^1.4.0",
     "cordova-plugin-badge": "^0.8.8",
     "cordova-plugin-browsertab": "^0.2.0",
+    "cordova-plugin-cocoapod-support": "1.6.2",
     "cordova-plugin-device": "^2.0.3",
     "cordova-plugin-dialogs": "^2.0.2",
     "cordova-plugin-facebook4": "^5.0.0",
@@ -68,6 +69,7 @@
     "cordova-plugin-file-transfer": "^1.7.1",
     "cordova-plugin-geolocation": "^4.0.1",
     "cordova-plugin-globalization": "^1.11.0",
+    "cordova-plugin-googleplus": "8.1.1",
     "cordova-plugin-inappbrowser": "^3.0.0",
     "cordova-plugin-ios-disableshaketoedit": "^1.0.0",
     "cordova-plugin-nativestorage": "^2.3.2",
@@ -180,7 +182,12 @@
       "cordova.plugins.diagnostic": {
         "ANDROID_SUPPORT_VERSION": "28.+"
       },
-      "de.appplant.cordova.plugin.local-notification": {}
+      "de.appplant.cordova.plugin.local-notification": {},
+      "cordova-plugin-googleplus": {
+        "REVERSED_CLIENT_ID": "com.googleusercontent.apps.706265412352-0q438sem4rfvjl097do99ma6d4au7c9b",
+        "PLAY_SERVICES_VERSION": "15.0.1"
+      },
+      "cordova-plugin-cocoapod-support": {}
     }
   }
 }

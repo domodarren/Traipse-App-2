@@ -110,6 +110,9 @@
         <edit-config file="*-Info.plist" mode="merge" target="NSLocationAlwaysUsageDescription">
             <string>Traipse uses your location to determine nearby stops and tours.</string>
         </edit-config>
+		<preference name="pods_ios_min_version" value="9.0" />
+		<preference name="pods_use_frameworks" value="true" />
+		<pod name="GoogleSignIn" version="4.4.0" />
     </platform>
     <hook src="hooks/setup-firebase.js" type="before_prepare" />
     <hook src="hooks/ios-plist-edits.js" type="after_prepare" />
