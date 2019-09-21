@@ -7,7 +7,6 @@ import { TraipseGeoNotify } from '../../traipse-geo-notify.service';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { Diagnostic } from '@ionic-native/diagnostic';
 import { GoogleAnalytics } from '@ionic-native/google-analytics';
-import { Firebase } from '@ionic-native/firebase';
 
 //tab content
 import { MyJourney } from '../my_journey/my_journey';
@@ -43,8 +42,6 @@ export class HomePage {
 
     loggedIn: boolean = false;
 
-    firebaseToken: string;
-
     @ViewChild('homeTabs') homeTabs: Tabs;
     @ViewChild('myJourneyTab') myJourneyTab: Tab;
 
@@ -58,7 +55,6 @@ export class HomePage {
         public splashScreen: SplashScreen,
         public alertCtrl: AlertController,
         private ga: GoogleAnalytics,
-        private firebase: Firebase,
         private diag: Diagnostic,
         private app: App
     ) {
@@ -120,78 +116,6 @@ export class HomePage {
             .catch((e) => {
                 console.log('error loading player data; may cause weird results...:',e);
                 this.runAreaInit();
-            });
-    }
-
-    private pushRegistration() {
-        // do nothing if in desktop browser
-        if(!this.platform.is('cordova')) {
-            console.log('not on a device, skipping push setup');
-            return;
-        }
-
-        if(this.platform.is('ios')) {
-            this.firebase.grantPermission()
-                .then(() => this.finishPushSetup())
-                .catch((err) => console.log('--->>firebase permissions failed!'));
-        } else {
-            this.firebase.grantPermission();
-            this.finishPushSetup();
-        }
-    }
-
-    private finishPushSetup() {
-        this.firebase.hasPermission()
-            .then((permStatus) => {
-                console.log('firebase permissions',permStatus);
-                if(permStatus.isEnabled) {
-                    // just request a token and see what happens for now
-                    this.firebase.getBadgeNumber()
-                        .then((num) => {
-                            console.log('--->>firebase current badge number',num);
-                            this.firebase.setBadgeNumber(0); // clear it on start
-                        });
-            
-                    this.firebase.getToken()
-                        .then((token) => {
-                            if(!token) {
-                                console.log('--->>firebase reg reports success, but no token?!');
-                            }
-                        })
-                        .catch((err) => console.log('--->>firebase reg got error',err));
-            
-                    this.firebase.onTokenRefresh()
-                        .subscribe(
-                            (token) => {
-                                if(this.firebaseToken != token) {
-                                    this.traipseData.registerPushToken(token)
-                                        .then((result) => console.log('-->>push token send to API:',result))
-                                        .catch((err) => console.log('-->>err sending push token:',err));
-                                }
-                            },
-                            (error) => console.log('--->>firebase got a token error',error)
-                        );
-            
-                    this.firebase.onNotificationOpen()
-                        .subscribe(
-                            (data) => {
-                                console.log('--->>user opened notification',data);
-                                this.traipseData.fetchNotification(parseInt(data['id']))
-                                    .then((notification) => {
-                                        console.log('--->>API fetched notification',notification);
-                                        this.navCtrl.push(LocalNotificationPage, {
-                                            data: notification
-                                        });
-                                    })
-                                    .catch((err) => {
-                                        console.log('--->>problem getting notification from API!',err);
-                                    });
-                            },
-                            (error) => console.log('-->>notification error',error)
-                        );
-                } else {
-                    console.log('--->>!!! firebase detects no push permissions!');
-                }
             });
     }
 
@@ -265,13 +189,9 @@ export class HomePage {
             this.traipseData.setCurrentArea(-1); //magic value that tells the loader to go away
         }
 
-        this.traipseUser.isLoggedIn()
-            .then((status) => {
-                this.loggedIn = status;
-                if(status) {
-                    this.pushRegistration();
-                }
-            });
+        this.traipseUser.isLoggedIn().then(status => {
+			this.loggedIn = status;
+		});
 
         // propagate this event to myJourney page, which won't get the viewWillEnter event
         // if it's already the selected tab
