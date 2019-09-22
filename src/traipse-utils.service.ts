@@ -62,8 +62,12 @@ export class TraipseUtils {
     loadImgViaCache(url) {
         if(url.match(/^assets.*missing\.png$/)) {
             url = this.file.applicationDirectory+'www/'+url;
-        }
-        return this.imgLoader.getImagePath(url).then((path) => path);
+		}
+
+		return Promise.resolve(url);
+		
+		// ionic-image-loader doesn't seem to work, commenting out
+        //return this.imgLoader.getImagePath(url).then((path) => path);
     }
 
     formatOrdinal(number) {
