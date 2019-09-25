@@ -9,6 +9,10 @@ def dependencyMap = [
 ]
 
 allprojects {
+	project.ext {
+		defaultMinSdkVersion = 19
+	}
+
     repositories {
             google()
             jcenter()
