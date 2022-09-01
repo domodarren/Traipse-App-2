@@ -11,7 +11,7 @@ module.exports = function(ctx) {
     var fs = require('fs-extra');
     //var fs = require('fs');
     var path = require('path');
-    var et = ctx.requireCordovaModule('elementtree');
+    var et = require('elementtree');
 
     var configXml = path.join(ctx.opts.projectRoot,'config.xml');
     var xmlData = fs.readFileSync(configXml).toString();

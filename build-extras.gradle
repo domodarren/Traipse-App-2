@@ -1,14 +1,38 @@
-configurations.all {
-    resolutionStrategy {
-        force 'com.android.support:support-v4:25.+'
-        force 'com.android.support:appcompat-v7:25.+'
-        force 'com.google.firebase:firebase-crash:11.+'
-        force 'com.google.firebase:firebase-core:11.+'
-        force 'com.google.firebase:firebase-messaging:11.+'
-        force 'com.google.firebase:firebase-config:11.+'
-        force 'com.google.android.gms:play-services-basement:11.+'
-        force 'com.google.android.gms:play-services-analytics:11.+'
-        force 'com.google.android.gms:play-services-auth:11.+'
-        force 'com.google.android.gms:play-services-identity:11.+'
+def dependencyMap = [
+        "com.google.firebase:firebase-core": "16.0.8",
+        "com.google.firebase:firebase-iid": "17.1.1",
+        "com.google.firebase:firebase-messaging": "17.5.0",
+        "com.google.firebase:firebase-config": "16.4.0",
+        "com.google.firebase:firebase-perf": "16.2.4",
+        "com.google.android.gms:play-services-tagmanager": "16.0.8",
+        "com.google.firebase:firebase-auth": "16.2.0"
+]
+
+allprojects {
+	project.ext {
+		defaultMinSdkVersion = 28
+	}
+
+    repositories {
+            google()
+            jcenter()
+            mavenLocal()
     }
+
+    configurations.all {
+
+        resolutionStrategy {
+
+            eachDependency { DependencyResolveDetails details ->
+                def group = details.requested.group
+                def name = details.requested.name
+                def fullName =  group + ":" + name
+                print fullName
+                if (dependencyMap.containsKey(fullName)) {
+                    details.useVersion dependencyMap[fullName]
+                }
+            }
+        }
+    }
+
 }
