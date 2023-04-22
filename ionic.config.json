@@ -1,10 +1,9 @@
 {
   "name": "Traipse",
-  "app_id": "",
-  "type": "ionic-angular",
-  "watchPatterns": [],
   "integrations": {
     "gulp": {},
     "cordova": {}
-  }
+  },
+  "type": "ionic-angular",
+  "watchPatterns": []
 }

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="213000" id="co.traipse.app" ios-CFBundleVersion="3" version="2.1.1" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget android-versionCode="214000" id="co.traipse.app" ios-CFBundleVersion="3" version="2.1.4" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Traipse</name>
     <description>
         Explore the area through fun guided tours.
@@ -20,8 +20,8 @@
     <allow-intent href="mailto:*" />
     <allow-intent href="geo:*" />
     <preference name="AndroidPersistentFileLocation" value="Compatibility" />
-    <preference name="android-minSdkVersion" value="28" />
-	<preference name="android-targetSdkVersion" value="28" />
+    <preference name="android-minSdkVersion" value="29" />
+    <preference name="android-targetSdkVersion" value="32" />
     <preference name="webviewbounce" value="false" />
     <preference name="UIWebViewBounce" value="false" />
     <preference name="DisallowOverscroll" value="true" />
@@ -111,13 +111,13 @@
         <edit-config file="*-Info.plist" mode="merge" target="NSLocationAlwaysUsageDescription">
             <string>Traipse uses your location to determine nearby stops and tours.</string>
         </edit-config>
-		<preference name="pods_ios_min_version" value="9.0" />
-		<preference name="pods_use_frameworks" value="true" />
-		<pod name="GoogleSignIn" version="4.4.0" />
+        <preference name="pods_ios_min_version" value="9.0" />
+        <preference name="pods_use_frameworks" value="true" />
+        <pod name="GoogleSignIn" version="4.4.0" />
     </platform>
     <hook src="hooks/setup-firebase.js" type="before_prepare" />
     <hook src="hooks/ios-plist-edits.js" type="after_prepare" />
     <hook src="hooks/android-tweaks.js" type="after_prepare" />
-	<engine name="android" spec="8.0.0" />
+    <engine name="android" spec="8.0.0" />
     <engine name="ios" spec="4.5.4" />
 </widget>
